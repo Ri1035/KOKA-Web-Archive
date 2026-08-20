@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import FamilyMascot from "./FamilyMascot";
+import FamilyParticles, { FAMILY_PARTICLES_CONFIG } from "./FamilyParticles";
 import { Sparkles, ArrowDown } from "lucide-react";
 
 interface Particle {
@@ -54,6 +55,12 @@ export default function Hero() {
       id="top"
       className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-b from-cream-100 via-cream-50 to-cream-100 pt-24 pb-20"
     >
+      {/* 家族成员粒子扩散背景（Canvas 高性能，中心向外发散） */}
+      <FamilyParticles
+        config={FAMILY_PARTICLES_CONFIG}
+        className="z-0"
+      />
+
       {/* 背景装饰大圆 */}
       <div className="pointer-events-none absolute -left-24 top-16 h-72 w-72 rounded-full bg-candy-pink/30 blur-3xl anim-glow" />
       <div className="pointer-events-none absolute -right-20 bottom-24 h-80 w-80 rounded-full bg-candy-mint/30 blur-3xl anim-glow" style={{ animationDelay: "1.2s" }} />
