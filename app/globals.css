@@ -1,0 +1,170 @@
+@import "tailwindcss";
+
+@theme {
+  /* 奶油糖果色系 */
+  --color-cream-50: #fffdf9;
+  --color-cream-100: #fff8ef;
+  --color-cream-200: #fdf0df;
+
+  --color-candy-pink: #ffb3c6;
+  --color-candy-pink-deep: #ff8fab;
+  --color-candy-mint: #a8e6cf;
+  --color-candy-mint-deep: #6bc5a0;
+  --color-candy-lavender: #d5c6f5;
+  --color-candy-lavender-deep: #a98fd8;
+  --color-candy-lemon: #ffef9e;
+  --color-candy-lemon-deep: #f7d84e;
+  --color-candy-peach: #ffccb3;
+  --color-candy-peach-deep: #ff9f6e;
+  --color-candy-blue: #b3e0ff;
+  --color-candy-blue-deep: #6cb6f0;
+
+  --color-choco: #6b4a3a;
+  --color-choco-soft: #8d6b58;
+
+  --radius-candy: 2rem;
+
+  --font-sweet: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    "Noto Sans SC", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    font-family: var(--font-sweet);
+    background-color: var(--color-cream-50);
+    color: var(--color-choco);
+    overflow-x: hidden;
+  }
+  ::selection {
+    background: var(--color-candy-pink);
+    color: #fff;
+  }
+}
+
+@layer utilities {
+  /* 柔和漂浮 */
+  .anim-float {
+    animation: floaty 5s ease-in-out infinite;
+  }
+  .anim-float-slow {
+    animation: floaty 7s ease-in-out infinite;
+  }
+  /* 轻微摇摆 */
+  .anim-wiggle {
+    animation: wiggle 3.2s ease-in-out infinite;
+    transform-origin: 50% 85%;
+  }
+  /* 弹跳 */
+  .anim-bounce-soft {
+    animation: bounceSoft 2.4s ease-in-out infinite;
+  }
+  /* 旋转（装饰圆点） */
+  .anim-spin-slow {
+    animation: spinSlow 22s linear infinite;
+  }
+  .anim-spin-slower {
+    animation: spinSlow 34s linear infinite reverse;
+  }
+  /* 呼吸光晕 */
+  .anim-glow {
+    animation: glowPulse 4s ease-in-out infinite;
+  }
+  /* 滚动渐现 */
+  .reveal {
+    opacity: 0;
+    transform: translateY(34px);
+    transition:
+      opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-delay-1 {
+    transition-delay: 0.12s;
+  }
+  .reveal-delay-2 {
+    transition-delay: 0.24s;
+  }
+  .reveal-delay-3 {
+    transition-delay: 0.36s;
+  }
+}
+
+@keyframes floaty {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-18px) rotate(1.5deg);
+  }
+}
+
+@keyframes wiggle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-3deg);
+  }
+  75% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes bounceSoft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-12px);
+  }
+  60% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes glowPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-float,
+  .anim-float-slow,
+  .anim-wiggle,
+  .anim-bounce-soft,
+  .anim-spin-slow,
+  .anim-spin-slower,
+  .anim-glow {
+    animation: none;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
