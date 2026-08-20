@@ -8,6 +8,7 @@
 /out/
 /build
 /.next_broken/
+/.next_old/
 
 # edgeone makers cache
 /.edgeone/
