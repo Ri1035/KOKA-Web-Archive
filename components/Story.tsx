@@ -43,7 +43,8 @@ export default function Story() {
           <Reveal className="relative order-2 md:order-1">
             <div className="absolute -inset-6 rounded-[3rem] bg-gradient-to-br from-candy-lemon/40 via-candy-pink/30 to-candy-lavender/40 -rotate-2" />
             <div className="relative rounded-[2.5rem] border border-white bg-white/80 p-10 shadow-[0_20px_50px_rgba(107,74,58,0.08)] backdrop-blur">
-              <FamilyMascot member="bingwang" className="mx-auto h-64 w-auto sm:h-72 text-candy-blue-deep anim-wiggle drop-shadow-[0_18px_30px_rgba(108,182,240,0.35)]" />
+              <FamilyMascot member="bingwang" className="mx-auto h-64 w-auto sm:h-72 text-candy-blue-deep anim-nod drop-shadow-[0_18px_30px_rgba(108,182,240,0.35)]" />
+              <span className="absolute right-10 top-8 text-2xl anim-heartbeat select-none">💙</span>
               <p className="mt-6 text-center text-sm font-medium text-choco-soft">
                 “别怕，有我在呢！”
                 <span className="mt-1 block text-xs text-choco-soft/60">—— 兵王 · 家族守护者</span>

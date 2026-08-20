@@ -30,6 +30,7 @@ function makeParticles(count: number): Particle[] {
 
 export default function Hero() {
   const [particles] = useState<Particle[]>(() => makeParticles(26));
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
     // 首屏进入即触发渐现（Reveal 依赖滚动，Hero 特殊处理）
@@ -37,6 +38,15 @@ export default function Hero() {
     if (el) {
       requestAnimationFrame(() => el.classList.add("is-visible"));
     }
+
+    // 鼠标视差：公仔与光晕随光标轻微移动
+    const onMove = (e: MouseEvent) => {
+      const nx = e.clientX / window.innerWidth - 0.5;
+      const ny = e.clientY / window.innerHeight - 0.5;
+      setOffset({ x: nx * 18, y: ny * 14 });
+    };
+    window.addEventListener("mousemove", onMove, { passive: true });
+    return () => window.removeEventListener("mousemove", onMove);
   }, []);
 
   return (
@@ -79,8 +89,14 @@ export default function Hero() {
 
         {/* KOKA 发光登场 */}
         <div className="relative mb-10">
-          <div className="absolute inset-0 scale-125 rounded-full bg-gradient-to-br from-candy-pink/50 via-candy-lavender/50 to-candy-mint/50 blur-2xl anim-glow" />
-          <div className="relative">
+          <div
+            className="absolute inset-0 scale-125 rounded-full bg-gradient-to-br from-candy-pink/50 via-candy-lavender/50 to-candy-mint/50 blur-2xl anim-glow"
+            style={{ transform: `translate(${offset.x * -0.6}px, ${offset.y * -0.6}px)` }}
+          />
+          <div
+            className="relative transition-transform duration-300 ease-out"
+            style={{ transform: `translate(${offset.x}px, ${offset.y}px)` }}
+          >
             <FamilyMascot member="koka" className="h-64 w-auto sm:h-80 md:h-96 drop-shadow-[0_24px_40px_rgba(255,143,171,0.4)] anim-float text-candy-pink-deep" />
           </div>
           {/* 头顶小星星 */}

@@ -1,5 +1,6 @@
 import Reveal from "./Reveal";
 import FamilyMascot from "./FamilyMascot";
+import TiltCard from "./TiltCard";
 import { FAMILY_META, ALL_MEMBERS } from "./family_meta";
 import type { FamilyKey } from "./FamilyMascot";
 
@@ -50,29 +51,31 @@ export default function FamilyShowcase() {
             const meta = FAMILY_META[key];
             return (
               <Reveal key={key} delay={((i % 4) + 1) as 1 | 2 | 3}>
-                <div
-                  className={`group relative overflow-hidden rounded-[2rem] bg-white/80 border border-white p-7 text-center shadow-[0_10px_30px_rgba(107,74,58,0.06)] backdrop-blur transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_20px_44px_rgba(107,74,58,0.14)]`}
-                >
+                <TiltCard className="h-full" maxTilt={6}>
                   <div
-                    className={`pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full ${MEMBER_DECOS[key]} transition-transform duration-500 group-hover:scale-150`}
-                  />
-                  {key === "koka" && (
-                    <span className="absolute left-5 top-5 rounded-full bg-candy-pink-deep px-3 py-1 text-xs font-semibold text-white">
-                      大当家
-                    </span>
-                  )}
-                  <div className="relative mb-5 mx-auto grid h-32 w-32 place-items-center">
-                    <FamilyMascot
-                      member={key}
-                      className={`h-24 w-auto ${MEMBER_COLORS[key]} transition-transform duration-500 group-hover:scale-110 group-hover:rotate-3`}
+                    className={`group relative h-full overflow-hidden rounded-[2rem] bg-white/80 border border-white p-7 text-center shadow-[0_10px_30px_rgba(107,74,58,0.06)] backdrop-blur transition-all duration-300 hover:-translate-y-2 hover:shadow-[0_20px_44px_rgba(107,74,58,0.14)]`}
+                  >
+                    <div
+                      className={`pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full ${MEMBER_DECOS[key]} transition-transform duration-500 group-hover:scale-150`}
                     />
+                    {key === "koka" && (
+                      <span className="absolute left-5 top-5 rounded-full bg-candy-pink-deep px-3 py-1 text-xs font-semibold text-white">
+                        大当家
+                      </span>
+                    )}
+                    <div className="relative mb-5 mx-auto grid h-32 w-32 place-items-center" style={{ transform: "translateZ(24px)" }}>
+                      <FamilyMascot
+                        member={key}
+                        className={`h-24 w-auto ${MEMBER_COLORS[key]} transition-transform duration-500 group-hover:scale-110 group-hover:rotate-3`}
+                      />
+                    </div>
+                    <h3 className="relative mb-0.5 text-lg font-bold text-choco" style={{ transform: "translateZ(14px)" }}>{meta.name}</h3>
+                    <p className="relative mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-choco-soft/50" style={{ transform: "translateZ(12px)" }}>
+                      {meta.role}
+                    </p>
+                    <p className="relative text-sm leading-relaxed text-choco-soft" style={{ transform: "translateZ(8px)" }}>{meta.desc}</p>
                   </div>
-                  <h3 className="relative mb-0.5 text-lg font-bold text-choco">{meta.name}</h3>
-                  <p className="relative mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-choco-soft/50">
-                    {meta.role}
-                  </p>
-                  <p className="relative text-sm leading-relaxed text-choco-soft">{meta.desc}</p>
-                </div>
+                </TiltCard>
               </Reveal>
             );
           })}

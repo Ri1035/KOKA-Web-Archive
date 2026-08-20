@@ -1,5 +1,6 @@
 import Reveal from "./Reveal";
 import FamilyMascot from "./FamilyMascot";
+import TiltCard from "./TiltCard";
 import type { FamilyKey } from "./FamilyMascot";
 
 const SERIES: {
@@ -72,29 +73,31 @@ export default function Series() {
         <div className="grid gap-8 md:grid-cols-3">
           {SERIES.map((item, i) => (
             <Reveal key={item.name} delay={(i + 1) as 1 | 2 | 3}>
-              <div
-                className={`group relative flex h-full flex-col items-center rounded-[2.5rem] ${item.bg} border-2 border-transparent p-8 text-center transition-all duration-300 hover:-translate-y-2 ${item.border} ${item.shadow}`}
-              >
-                <span
-                  className={`absolute right-5 top-5 rounded-full ${item.chip} px-3 py-1 text-xs font-semibold text-white`}
+              <TiltCard className="h-full">
+                <div
+                  className={`group relative flex h-full flex-col items-center rounded-[2.5rem] ${item.bg} border-2 border-transparent p-8 text-center transition-all duration-300 hover:-translate-y-2 ${item.border} ${item.shadow}`}
                 >
-                  {item.tag}
-                </span>
-                <div className="mb-6 grid h-44 w-44 place-items-center">
-                  <FamilyMascot
-                    member={item.member}
-                    className={`h-36 w-auto ${item.mascot} transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-3 drop-shadow-[0_16px_26px_rgba(107,74,58,0.18)]`}
-                  />
+                  <span
+                    className={`absolute right-5 top-5 rounded-full ${item.chip} px-3 py-1 text-xs font-semibold text-white`}
+                  >
+                    {item.tag}
+                  </span>
+                  <div className="mb-6 grid h-44 w-44 place-items-center" style={{ transform: "translateZ(28px)" }}>
+                    <FamilyMascot
+                      member={item.member}
+                      className={`h-36 w-auto ${item.mascot} transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-3 drop-shadow-[0_16px_26px_rgba(107,74,58,0.18)]`}
+                    />
+                  </div>
+                  <h3 className="mb-1 text-2xl font-bold text-choco" style={{ transform: "translateZ(18px)" }}>{item.name}</h3>
+                  <p className="mb-1 text-xs font-semibold uppercase tracking-[0.25em] text-choco-soft/50" style={{ transform: "translateZ(14px)" }}>
+                    {item.en}
+                  </p>
+                  <p className="mt-3 leading-relaxed text-choco-soft" style={{ transform: "translateZ(10px)" }}>{item.desc}</p>
+                  <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-choco opacity-0 transition-all duration-300 group-hover:opacity-100" style={{ transform: "translateZ(16px)" }}>
+                    去看看 <span aria-hidden>→</span>
+                  </span>
                 </div>
-                <h3 className="mb-1 text-2xl font-bold text-choco">{item.name}</h3>
-                <p className="mb-1 text-xs font-semibold uppercase tracking-[0.25em] text-choco-soft/50">
-                  {item.en}
-                </p>
-                <p className="mt-3 leading-relaxed text-choco-soft">{item.desc}</p>
-                <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-choco opacity-0 transition-all duration-300 group-hover:opacity-100">
-                  去看看 <span aria-hidden>→</span>
-                </span>
-              </div>
+              </TiltCard>
             </Reveal>
           ))}
         </div>

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import MouseGlow from "@/components/MouseGlow";
+import ScrollProgress from "@/components/ScrollProgress";
 
 export const metadata: Metadata = {
   title: "KOKA · 把每一天都抱在怀里",
@@ -23,6 +25,8 @@ export default function RootLayout({
   return (
     <html lang="zh-CN">
       <body>
+        <ScrollProgress />
+        <MouseGlow />
         <Navbar />
         <main>{children}</main>
         <Footer />
