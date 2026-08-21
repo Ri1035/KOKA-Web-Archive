@@ -9,6 +9,7 @@ const NAV_LINKS = [
   { href: "#series", label: "系列产品" },
   { href: "#detail", label: "成员档案" },
   { href: "#family", label: "KOKA 家族" },
+  { href: "#game", label: "小游戏" },
   { href: "#contact", label: "联系我们" },
 ];
 

@@ -4,6 +4,7 @@ import Series from "@/components/Series";
 import MemberDetail from "@/components/MemberDetail";
 import FamilyShowcase from "@/components/FamilyShowcase";
 import Stats from "@/components/Stats";
+import MascotGame from "@/components/MascotGame";
 
 export default function Home() {
   return (
@@ -14,6 +15,7 @@ export default function Home() {
       <MemberDetail />
       <FamilyShowcase />
       <Stats />
+      <MascotGame />
     </>
   );
 }

@@ -73,6 +73,7 @@ export default function Footer() {
                 ["#series", "系列产品"],
                 ["#detail", "成员档案"],
                 ["#family", "KOKA 家族"],
+                ["#game", "迷你游戏"],
               ].map(([href, label]) => (
                 <li key={href}>
                   <a href={href} className="transition-colors hover:text-candy-pink-deep">
