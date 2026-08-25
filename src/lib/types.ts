@@ -92,6 +92,22 @@ export interface Stats {
 
 // ============ 吊牌货架（仓库找货） ============
 
+export interface Department {
+  id: string
+  name: string
+  createdAt: number
+  updatedAt: number
+}
+
+export interface Shop {
+  id: string
+  departmentId: string
+  name: string
+  createdAt: number
+  updatedAt: number
+  departmentName?: string
+}
+
 export interface Rack {
   id: string
   name: string
@@ -105,6 +121,8 @@ export interface TagSeries {
   code: string
   name: string
   cardCount: number
+  departmentId: string
+  shopId: string
   rackId: string
   level: number
   slot: number
@@ -114,4 +132,6 @@ export interface TagSeries {
   updatedAt: number
   rackName?: string
   rackCapacity?: number
+  departmentName?: string
+  shopName?: string
 }

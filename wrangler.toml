@@ -7,3 +7,7 @@ binding = "DB"
 database_name = "box-wms-db"
 database_id = "25fc618e-521d-416b-a5bc-8773a7695351"
 migrations_dir = "drizzle"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "box-wms-media"

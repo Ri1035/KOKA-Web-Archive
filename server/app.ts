@@ -1,10 +1,11 @@
 import { Hono } from 'hono'
-import { warehouses, locations, products, inventory, inboundOrders, outboundOrders, racks, tagSeries } from './db/schema'
+import { warehouses, locations, products, inventory, inboundOrders, outboundOrders, racks, tagSeries, departments, shops } from './db/schema'
 import { createDb } from './db'
 import { eq, like, and, sql } from 'drizzle-orm'
 
 type Bindings = {
   DB: D1Database
+  MEDIA: R2Bucket
 }
 
 const app = new Hono<{ Bindings: Bindings }>()
@@ -349,6 +350,73 @@ app.put('/api/outbound/:id/pick', async (c) => {
   return c.json({ success: true })
 })
 
+// ============ 部门 Departments ============
+app.get('/api/departments', async (c) => {
+  const db = createDb(c.env.DB)
+  const rows = await db.select().from(departments).orderBy(departments.name).all()
+  return c.json(rows)
+})
+
+app.post('/api/departments', async (c) => {
+  const body = await c.req.json()
+  const id = genId()
+  const ts = now()
+  const db = createDb(c.env.DB)
+  await db.insert(departments).values({ id, name: body.name, createdAt: ts, updatedAt: ts })
+  const row = await db.select().from(departments).where(eq(departments.id, id)).get()
+  return c.json(row, 201)
+})
+
+app.delete('/api/departments/:id', async (c) => {
+  const id = c.req.param('id')
+  const db = createDb(c.env.DB)
+  await db.delete(departments).where(eq(departments.id, id))
+  return c.json({ success: true })
+})
+
+// ============ 小店 Shops ============
+app.get('/api/shops', async (c) => {
+  const db = createDb(c.env.DB)
+  const departmentId = c.req.query('departmentId')
+  const rows = await db.select({
+    id: shops.id,
+    departmentId: shops.departmentId,
+    name: shops.name,
+    createdAt: shops.createdAt,
+    updatedAt: shops.updatedAt,
+    departmentName: departments.name,
+  })
+    .from(shops)
+    .leftJoin(departments, eq(shops.departmentId, departments.id))
+    .where(departmentId ? eq(shops.departmentId, departmentId) : sql`1=1`)
+    .orderBy(shops.name)
+    .all()
+  return c.json(rows)
+})
+
+app.post('/api/shops', async (c) => {
+  const body = await c.req.json()
+  const id = genId()
+  const ts = now()
+  const db = createDb(c.env.DB)
+  await db.insert(shops).values({
+    id,
+    departmentId: body.departmentId,
+    name: body.name,
+    createdAt: ts,
+    updatedAt: ts,
+  })
+  const row = await db.select().from(shops).where(eq(shops.id, id)).get()
+  return c.json(row, 201)
+})
+
+app.delete('/api/shops/:id', async (c) => {
+  const id = c.req.param('id')
+  const db = createDb(c.env.DB)
+  await db.delete(shops).where(eq(shops.id, id))
+  return c.json({ success: true })
+})
+
 // ============ 货架 Racks ============
 app.get('/api/racks', async (c) => {
   const db = createDb(c.env.DB)
@@ -387,6 +455,8 @@ app.get('/api/tag-series', async (c) => {
     code: tagSeries.code,
     name: tagSeries.name,
     cardCount: tagSeries.cardCount,
+    departmentId: tagSeries.departmentId,
+    shopId: tagSeries.shopId,
     rackId: tagSeries.rackId,
     level: tagSeries.level,
     slot: tagSeries.slot,
@@ -396,9 +466,13 @@ app.get('/api/tag-series', async (c) => {
     updatedAt: tagSeries.updatedAt,
     rackName: racks.name,
     rackCapacity: racks.capacity,
+    departmentName: departments.name,
+    shopName: shops.name,
   })
     .from(tagSeries)
     .leftJoin(racks, eq(tagSeries.rackId, racks.id))
+    .leftJoin(departments, eq(tagSeries.departmentId, departments.id))
+    .leftJoin(shops, eq(tagSeries.shopId, shops.id))
     .orderBy(tagSeries.code)
     .all()
   return c.json(rows)
@@ -414,6 +488,8 @@ app.post('/api/tag-series', async (c) => {
     code: body.code,
     name: body.name,
     cardCount: body.cardCount || 2,
+    departmentId: body.departmentId,
+    shopId: body.shopId,
     rackId: body.rackId,
     level: body.level,
     slot: body.slot,
@@ -434,6 +510,8 @@ app.put('/api/tag-series/:id', async (c) => {
     code: body.code,
     name: body.name,
     cardCount: body.cardCount,
+    departmentId: body.departmentId,
+    shopId: body.shopId,
     rackId: body.rackId,
     level: body.level,
     slot: body.slot,
@@ -450,6 +528,24 @@ app.delete('/api/tag-series/:id', async (c) => {
   const db = createDb(c.env.DB)
   await db.delete(tagSeries).where(eq(tagSeries.id, id))
   return c.json({ success: true })
+})
+
+// ============ 图片上传 Upload ============
+app.post('/api/upload', async (c) => {
+  const body = await c.req.parseBody()
+  const file = body['file']
+  if (!(file instanceof File)) {
+    return c.json({ error: 'No file provided' }, 400)
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    return c.json({ error: 'File too large (max 5MB)' }, 400)
+  }
+  const ext = (file.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '')
+  const key = `tags/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
+  await c.env.MEDIA.put(key, await file.arrayBuffer(), {
+    httpMetadata: { contentType: file.type || 'application/octet-stream' },
+  })
+  return c.json({ url: `/media/${key}` })
 })
 
 // ============ Dashboard Stats ============

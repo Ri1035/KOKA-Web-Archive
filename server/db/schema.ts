@@ -77,7 +77,26 @@ export const outboundOrders = sqliteTable('outbound_orders', {
 
 // ============ 吊牌货架（仓库找货） ============
 
-// 货架：由多组货架组成，每架固定 5 层（含地面层），每层可放 capacity 套
+// 业务层级：部门 → 小店 → 货架
+
+// 部门
+export const departments = sqliteTable('departments', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull().unique(),
+  createdAt: integer('created_at').notNull().default(0),
+  updatedAt: integer('updated_at').notNull().default(0),
+})
+
+// 小店：隶属于部门
+export const shops = sqliteTable('shops', {
+  id: text('id').primaryKey(),
+  departmentId: text('department_id').notNull().references(() => departments.id),
+  name: text('name').notNull(),
+  createdAt: integer('created_at').notNull().default(0),
+  updatedAt: integer('updated_at').notNull().default(0),
+})
+
+// 货架：由多组货架组成，每架固定 5 层（含地面层），每层可放 capacity 套；多个小店共用
 export const racks = sqliteTable('racks', {
   id: text('id').primaryKey(),
   name: text('name').notNull().unique(),
@@ -86,12 +105,14 @@ export const racks = sqliteTable('racks', {
   updatedAt: integer('updated_at').notNull().default(0),
 })
 
-// 吊牌系列：一套 = 一个系列，常规 2 张，少数 1/3/4 张
+// 吊牌系列：一套 = 一个系列，常规 2 张，少数 1/3/4 张；归属于某部门下的小店
 export const tagSeries = sqliteTable('tag_series', {
   id: text('id').primaryKey(),
   code: text('code').notNull().unique(),
   name: text('name').notNull(),
   cardCount: integer('card_count').notNull().default(2),
+  departmentId: text('department_id').notNull().references(() => departments.id),
+  shopId: text('shop_id').notNull().references(() => shops.id),
   rackId: text('rack_id').notNull().references(() => racks.id),
   level: integer('level').notNull(),
   slot: integer('slot').notNull(),

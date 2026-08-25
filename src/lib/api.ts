@@ -1,4 +1,4 @@
-import type { Warehouse, Location, Product, InventoryItem, InboundOrder, OutboundOrder, Stats, Rack, TagSeries } from './types'
+import type { Warehouse, Location, Product, InventoryItem, InboundOrder, OutboundOrder, Stats, Rack, TagSeries, Department, Shop } from './types'
 
 const BASE = '/api'
 
@@ -70,6 +70,21 @@ export const api = {
   // Stats
   getStats: () => request<Stats>('/stats'),
 
+  // Departments（部门）
+  getDepartments: () => request<Department[]>('/departments'),
+  createDepartment: (name: string) =>
+    request<Department>('/departments', { method: 'POST', body: JSON.stringify({ name }) }),
+  deleteDepartment: (id: string) =>
+    request<{ success: boolean }>(`/departments/${id}`, { method: 'DELETE' }),
+
+  // Shops（小店）
+  getShops: (departmentId?: string) =>
+    request<Shop[]>(`/shops${departmentId ? `?departmentId=${departmentId}` : ''}`),
+  createShop: (data: { departmentId: string; name: string }) =>
+    request<Shop>('/shops', { method: 'POST', body: JSON.stringify(data) }),
+  deleteShop: (id: string) =>
+    request<{ success: boolean }>(`/shops/${id}`, { method: 'DELETE' }),
+
   // Racks（货架）
   getRacks: () => request<Rack[]>('/racks'),
   createRack: (data: { name: string; capacity?: number }) =>
@@ -85,4 +100,16 @@ export const api = {
     request<TagSeries>(`/tag-series/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteTagSeries: (id: string) =>
     request<{ success: boolean }>(`/tag-series/${id}`, { method: 'DELETE' }),
+
+  // Upload（图片上传）
+  uploadImage: async (file: File) => {
+    const fd = new FormData()
+    fd.append('file', file)
+    const res = await fetch('/api/upload', { method: 'POST', body: fd })
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ error: 'Upload failed' }))
+      throw new Error(err.error || '上传失败')
+    }
+    return res.json() as Promise<{ url: string }>
+  },
 }

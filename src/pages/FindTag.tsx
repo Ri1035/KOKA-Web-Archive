@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import { api } from '../lib/api'
-import type { Rack, TagSeries } from '../lib/types'
+import type { Rack, TagSeries, Department, Shop } from '../lib/types'
 
 const LEVELS = 5 // 固定 5 层（含地面层）
 
@@ -9,24 +9,54 @@ const EMOJIS = ['🏷️', '🎀', '👗', '👕', '🧢', '👜', '🧣', '👔
 
 const levelLabel = (level: number) => (level === LEVELS ? `第${level}层（地面）` : `第${level}层`)
 
+type FormState = {
+  code: string
+  name: string
+  cardCount: number
+  departmentId: string
+  shopId: string
+  rackId: string
+  level: number
+  slot: number
+  emoji: string
+  imageUrl: string
+}
+
+const emptyForm: FormState = {
+  code: '', name: '', cardCount: 2,
+  departmentId: '', shopId: '', rackId: '',
+  level: 1, slot: 1, emoji: '🏷️', imageUrl: '',
+}
+
 export default function FindTag() {
   const [racks, setRacks] = useState<Rack[]>([])
   const [tags, setTags] = useState<TagSeries[]>([])
+  const [departments, setDepartments] = useState<Department[]>([])
+  const [shops, setShops] = useState<Shop[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
+  const [filterDept, setFilterDept] = useState('')
+  const [filterShop, setFilterShop] = useState('')
+
   const [showForm, setShowForm] = useState(false)
   const [editing, setEditing] = useState<TagSeries | null>(null)
-  const [form, setForm] = useState({ code: '', name: '', cardCount: 2, rackId: '', level: 1, slot: 1, emoji: '🏷️', imageUrl: '' })
+  const [form, setForm] = useState<FormState>(emptyForm)
+  const [uploading, setUploading] = useState(false)
+
   const [showRackForm, setShowRackForm] = useState(false)
   const [rackForm, setRackForm] = useState({ name: '', capacity: 4 })
+  const [showDeptForm, setShowDeptForm] = useState(false)
+  const [deptForm, setDeptForm] = useState({ name: '' })
+  const [showShopForm, setShowShopForm] = useState(false)
+  const [shopForm, setShopForm] = useState({ departmentId: '', name: '' })
   const [toast, setToast] = useState('')
 
   const cardRefs = useRef<Record<string, HTMLDivElement | null>>({})
 
   const load = useCallback(() => {
-    Promise.all([api.getRacks(), api.getTagSeries()])
-      .then(([r, t]) => { setRacks(r); setTags(t) })
+    Promise.all([api.getRacks(), api.getTagSeries(), api.getDepartments(), api.getShops()])
+      .then(([r, t, d, s]) => { setRacks(r); setTags(t); setDepartments(d); setShops(s) })
       .catch(e => setError(e.message))
       .finally(() => setLoading(false))
   }, [])
@@ -38,7 +68,17 @@ export default function FindTag() {
     setTimeout(() => setToast(''), 2500)
   }
 
-  // 搜索匹配
+  // 部门/小店联动
+  const shopsOfDept = useMemo(
+    () => shops.filter(s => !filterDept || s.departmentId === filterDept),
+    [shops, filterDept],
+  )
+  const formShops = useMemo(
+    () => shops.filter(s => !form.departmentId || s.departmentId === form.departmentId),
+    [shops, form.departmentId],
+  )
+
+  // 搜索匹配：编码/俗名
   const matchedIds = useMemo(() => {
     const q = search.trim().toLowerCase()
     if (!q) return new Set<string>()
@@ -48,6 +88,13 @@ export default function FindTag() {
     })
     return set
   }, [search, tags])
+
+  // 筛选匹配：部门/小店
+  const isDimmed = useCallback((t: TagSeries) => {
+    if (filterDept && t.departmentId !== filterDept) return true
+    if (filterShop && t.shopId !== filterShop) return true
+    return false
+  }, [filterDept, filterShop])
 
   const hasMatch = matchedIds.size > 0
 
@@ -65,16 +112,12 @@ export default function FindTag() {
 
   const openCreate = (rackId?: string, level?: number, slot?: number) => {
     setEditing(null)
-    const r = racks[0]
     setForm({
-      code: '',
-      name: '',
-      cardCount: 2,
-      rackId: rackId || r?.id || '',
+      ...emptyForm,
+      rackId: rackId || racks[0]?.id || '',
       level: level || 1,
       slot: slot || 1,
       emoji: EMOJIS[Math.floor(Math.random() * EMOJIS.length)],
-      imageUrl: '',
     })
     setShowForm(true)
   }
@@ -82,21 +125,17 @@ export default function FindTag() {
   const openEdit = (t: TagSeries) => {
     setEditing(t)
     setForm({
-      code: t.code,
-      name: t.name,
-      cardCount: t.cardCount,
-      rackId: t.rackId,
-      level: t.level,
-      slot: t.slot,
-      emoji: t.emoji || '🏷️',
-      imageUrl: t.imageUrl || '',
+      code: t.code, name: t.name, cardCount: t.cardCount,
+      departmentId: t.departmentId, shopId: t.shopId,
+      rackId: t.rackId, level: t.level, slot: t.slot,
+      emoji: t.emoji || '🏷️', imageUrl: t.imageUrl || '',
     })
     setShowForm(true)
   }
 
   const submit = async () => {
-    if (!form.code || !form.name || !form.rackId) {
-      alert('请填写编码、俗名并选择货架')
+    if (!form.code || !form.name || !form.departmentId || !form.shopId || !form.rackId) {
+      alert('请完整填写：编码、俗名、部门、小店、货架')
       return
     }
     if (editing) {
@@ -117,6 +156,24 @@ export default function FindTag() {
     load()
   }
 
+  const handleImageUpload = async (file: File) => {
+    if (!file) return
+    if (file.size > 5 * 1024 * 1024) {
+      alert('图片不能超过 5MB')
+      return
+    }
+    setUploading(true)
+    try {
+      const { url } = await api.uploadImage(file)
+      setForm({ ...form, imageUrl: url })
+      showToast('图片已上传')
+    } catch (e) {
+      alert('上传失败：' + (e as Error).message)
+    } finally {
+      setUploading(false)
+    }
+  }
+
   const submitRack = async () => {
     if (!rackForm.name) return
     await api.createRack(rackForm)
@@ -132,6 +189,25 @@ export default function FindTag() {
     load()
   }
 
+  const submitDept = async () => {
+    if (!deptForm.name) return
+    await api.createDepartment(deptForm.name)
+    setShowDeptForm(false)
+    setDeptForm({ name: '' })
+    load()
+  }
+
+  const submitShop = async () => {
+    if (!shopForm.departmentId || !shopForm.name) {
+      alert('请选择部门并填写小店名称')
+      return
+    }
+    await api.createShop(shopForm)
+    setShowShopForm(false)
+    setShopForm({ departmentId: '', name: '' })
+    load()
+  }
+
   const createDefaultRacks = async () => {
     for (const name of ['A', 'B', 'C']) {
       await api.createRack({ name, capacity: 4 })
@@ -142,21 +218,18 @@ export default function FindTag() {
 
   if (loading) return <div className="p-8 text-gray-500">加载中...</div>
 
-  // 当前货架的槽位可用性
-  const slotOccupied = (rackId: string, level: number, slot: number, excludeId?: string) =>
-    tags.some(t => t.rackId === rackId && t.level === level && t.slot === slot && t.id !== excludeId)
-
   const renderTagCard = (t: TagSeries | null, rackId: string, level: number, slot: number) => {
     const isMatched = t ? matchedIds.has(t.id) : false
+    const dimmed = t ? isDimmed(t) : false
 
     if (!t) {
       return (
         <button
           onClick={() => openCreate(rackId, level, slot)}
-          className="w-full aspect-[3/4] rounded-lg border-2 border-dashed border-gray-200 hover:border-blue-400 hover:bg-blue-50/50 transition-colors flex flex-col items-center justify-center gap-1 text-gray-300 hover:text-blue-500 group"
+          className="w-full min-h-[104px] rounded-lg border-2 border-dashed border-gray-200 hover:border-blue-400 hover:bg-blue-50/50 transition-colors flex flex-col items-center justify-center gap-1 text-gray-300 hover:text-blue-500"
           title="点击新增吊牌套"
         >
-          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 4v16m8-8H4" />
           </svg>
           <span className="text-[10px]">空位</span>
@@ -167,51 +240,46 @@ export default function FindTag() {
     return (
       <div
         ref={el => { cardRefs.current[t.id] = el }}
-        className={`w-full aspect-[3/4] rounded-lg border overflow-hidden flex flex-col transition-all relative ${
-          isMatched
-            ? 'border-amber-400 ring-4 ring-amber-200 shadow-lg shadow-amber-100 animate-pulse'
-            : 'border-gray-200 shadow-sm hover:shadow-md'
+        className={`w-full min-h-[104px] rounded-lg border overflow-hidden flex flex-col transition-all relative ${
+          dimmed
+            ? 'border-gray-100 opacity-40'
+            : isMatched
+              ? 'border-amber-400 ring-4 ring-amber-200 shadow-lg shadow-amber-100 animate-pulse'
+              : 'border-gray-200 shadow-sm hover:shadow-md'
         }`}
         style={isMatched ? { zIndex: 10 } : undefined}
+        title={`${t.code} · ${t.name} · ${t.departmentName || ''}${t.shopName ? ' · ' + t.shopName : ''}`}
       >
-        {/* 图片占位区：emoji 占位，预留图片插槽 */}
-        <div className="flex-1 bg-gradient-to-br from-slate-50 to-slate-100 relative flex items-center justify-center overflow-hidden">
+        {/* 图片区：有 imageUrl 显示真实图，否则 emoji 占位；保留上传插槽 */}
+        <div className="h-14 bg-gradient-to-br from-slate-50 to-slate-100 relative flex items-center justify-center overflow-hidden flex-shrink-0">
           {t.imageUrl ? (
-            <img src={t.imageUrl} alt={t.name} className="w-full h-full object-cover" />
+            <img src={t.imageUrl} alt={t.name} className="w-full h-full object-cover" loading="lazy" />
           ) : (
-            <span className="text-3xl">{t.emoji || '🏷️'}</span>
+            <span className="text-2xl leading-none">{t.emoji || '🏷️'}</span>
           )}
-          {/* 图片上传插槽角标（预留，后续接入真实上传） */}
           <span
-            className="absolute bottom-1 right-1 w-5 h-5 rounded-md bg-white/80 border border-gray-200 flex items-center justify-center text-[10px] text-gray-400"
-            title="图片上传插槽（预留）"
-          >
-            📷
-          </span>
+            className="absolute bottom-0.5 right-0.5 w-4 h-4 rounded bg-white/80 border border-gray-200 flex items-center justify-center text-[8px] text-gray-400"
+            title="图片插槽（支持上传）"
+          >📷</span>
         </div>
         {/* 信息区 */}
-        <div className={`px-2 py-1.5 ${isMatched ? 'bg-amber-50' : 'bg-white'}`}>
+        <div className={`px-2 py-1.5 flex-1 flex flex-col justify-center ${isMatched ? 'bg-amber-50' : 'bg-white'}`}>
           <p className="font-mono text-xs font-bold text-gray-800 truncate">{t.code}</p>
           <p className="text-[11px] text-gray-500 truncate">{t.name}</p>
           <p className="text-[10px] text-blue-600 mt-0.5">{t.cardCount} 张/套</p>
+          {(t.departmentName || t.shopName) && (
+            <p className="text-[9px] text-gray-400 truncate mt-0.5">
+              {t.departmentName || ''}{t.shopName ? ` · ${t.shopName}` : ''}
+            </p>
+          )}
         </div>
         {/* 操作 */}
-        <div className={`absolute top-1 right-1 flex gap-1 opacity-0 hover:opacity-100 transition-opacity`}>
-          <button
-            onClick={() => openEdit(t)}
-            className="w-6 h-6 rounded bg-blue-500 text-white text-xs flex items-center justify-center shadow"
-            title="编辑"
-          >✎</button>
-          <button
-            onClick={() => remove(t)}
-            className="w-6 h-6 rounded bg-red-500 text-white text-xs flex items-center justify-center shadow"
-            title="删除"
-          >✕</button>
+        <div className="absolute top-1 right-1 flex gap-1 opacity-0 hover:opacity-100 transition-opacity">
+          <button onClick={() => openEdit(t)} className="w-5 h-5 rounded bg-blue-500 text-white text-[10px] flex items-center justify-center shadow" title="编辑">✎</button>
+          <button onClick={() => remove(t)} className="w-5 h-5 rounded bg-red-500 text-white text-[10px] flex items-center justify-center shadow" title="删除">✕</button>
         </div>
         {isMatched && (
-          <span className="absolute -top-2 left-1/2 -translate-x-1/2 bg-amber-500 text-white text-[10px] px-2 py-0.5 rounded-full whitespace-nowrap shadow">
-            已找到
-          </span>
+          <span className="absolute -top-2 left-1/2 -translate-x-1/2 bg-amber-500 text-white text-[10px] px-2 py-0.5 rounded-full whitespace-nowrap shadow">已找到</span>
         )}
       </div>
     )
@@ -220,29 +288,23 @@ export default function FindTag() {
   return (
     <div className="p-8">
       {/* 顶部工具栏 */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
         <div>
           <h2 className="text-2xl font-bold text-gray-800">仓库找货</h2>
-          <p className="text-gray-500 text-sm mt-1">吊牌货架可视化 · 共 {racks.length} 组货架 · {tags.length} 个系列</p>
+          <p className="text-gray-500 text-sm mt-1">
+            {departments.length} 个部门 · {shops.length} 个小店 · {racks.length} 组货架 · {tags.length} 个系列
+          </p>
         </div>
         <div className="flex gap-2">
-          <button
-            onClick={() => setShowRackForm(true)}
-            className="px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-50"
-          >
-            + 新增货架
-          </button>
-          <button
-            onClick={() => openCreate()}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700"
-          >
-            + 新增吊牌套
-          </button>
+          <button onClick={() => setShowDeptForm(true)} className="px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-50">+ 新增部门</button>
+          <button onClick={() => setShowShopForm(true)} className="px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-50">+ 新增小店</button>
+          <button onClick={() => setShowRackForm(true)} className="px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-50">+ 新增货架</button>
+          <button onClick={() => openCreate()} className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700">+ 新增吊牌套</button>
         </div>
       </div>
 
-      {/* 搜索栏 */}
-      <div className="mb-6 flex gap-3">
+      {/* 搜索 + 筛选栏 */}
+      <div className="mb-6 flex flex-wrap gap-3 items-center">
         <div className="relative flex-1 max-w-md">
           <svg className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -254,15 +316,36 @@ export default function FindTag() {
             className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500"
           />
         </div>
-        {search && (
-          <button onClick={() => setSearch('')} className="px-3 py-2 text-sm text-gray-500 hover:text-gray-700">
-            清除
-          </button>
+        <select
+          value={filterDept}
+          onChange={e => { setFilterDept(e.target.value); setFilterShop('') }}
+          className="px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white focus:outline-none focus:border-blue-500"
+        >
+          <option value="">全部部门</option>
+          {departments.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+        </select>
+        <select
+          value={filterShop}
+          onChange={e => setFilterShop(e.target.value)}
+          className="px-3 py-2 border border-gray-200 rounded-lg text-sm bg-white focus:outline-none focus:border-blue-500"
+          disabled={!filterDept}
+        >
+          <option value="">全部小店</option>
+          {shopsOfDept.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+        </select>
+        {(search || filterDept || filterShop) && (
+          <button
+            onClick={() => { setSearch(''); setFilterDept(''); setFilterShop('') }}
+            className="px-3 py-2 text-sm text-gray-500 hover:text-gray-700"
+          >清除筛选</button>
         )}
         {search && (
           <span className={`self-center text-sm ${hasMatch ? 'text-amber-600' : 'text-gray-400'}`}>
             {hasMatch ? `匹配 ${matchedIds.size} 个系列` : '未找到匹配'}
           </span>
+        )}
+        {!search && (filterDept || filterShop) && (
+          <span className="self-center text-sm text-blue-600">已按部门/小店筛选（灰显非本店吊牌）</span>
         )}
       </div>
 
@@ -275,35 +358,24 @@ export default function FindTag() {
         <div className="bg-white rounded-xl border border-gray-100 p-16 text-center">
           <p className="text-3xl mb-3">🗄️</p>
           <p className="text-gray-500 mb-4">还没有货架，请先创建货架</p>
-          <button
-            onClick={createDefaultRacks}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700"
-          >
+          <button onClick={createDefaultRacks} className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700">
             一键创建默认货架 A / B / C
           </button>
         </div>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto pb-4">
           <div className="flex gap-6 min-w-max">
             {racks.map(rack => (
-              <div key={rack.id} className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 w-56 flex-shrink-0">
+              <div key={rack.id} className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 w-60 flex-shrink-0">
                 {/* 货架头 */}
                 <div className="flex items-center justify-between mb-4">
                   <div>
                     <h3 className="font-bold text-gray-800 text-lg">货架 {rack.name}</h3>
-                    <p className="text-xs text-gray-400">每层 {rack.capacity} 套 · {LEVELS} 层</p>
+                    <p className="text-xs text-gray-400">每层 {rack.capacity} 套 · {LEVELS} 层 · 多店共用</p>
                   </div>
                   <div className="flex gap-1">
-                    <button
-                      onClick={() => setShowRackForm(true)}
-                      className="w-6 h-6 rounded text-xs text-gray-400 hover:text-gray-600"
-                      title="新增货架"
-                    >＋</button>
-                    <button
-                      onClick={() => removeRack(rack)}
-                      className="w-6 h-6 rounded text-xs text-gray-400 hover:text-red-500"
-                      title="删除货架"
-                    >✕</button>
+                    <button onClick={() => setShowRackForm(true)} className="w-6 h-6 rounded text-xs text-gray-400 hover:text-gray-600" title="新增货架">＋</button>
+                    <button onClick={() => removeRack(rack)} className="w-6 h-6 rounded text-xs text-gray-400 hover:text-red-500" title="删除货架">✕</button>
                   </div>
                 </div>
 
@@ -314,14 +386,12 @@ export default function FindTag() {
                     const rackTags = tags.filter(t => t.rackId === rack.id && t.level === level)
                     return (
                       <div key={level} className="relative">
-                        {/* 层标签 */}
                         <div className="flex items-center justify-between mb-1 px-0.5">
                           <span className={`text-[10px] font-medium ${level === LEVELS ? 'text-amber-600' : 'text-gray-400'}`}>
                             {levelLabel(level)}
                           </span>
                           <span className="text-[10px] text-gray-300">{rackTags.length}/{rack.capacity}</span>
                         </div>
-                        {/* 层主体 */}
                         <div className="bg-gradient-to-b from-gray-50 to-gray-100 rounded-lg border border-gray-100 p-1.5">
                           <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${rack.capacity}, minmax(0, 1fr))` }}>
                             {Array.from({ length: rack.capacity }, (_, j) => {
@@ -344,100 +414,121 @@ export default function FindTag() {
       {/* 新增/编辑吊牌套弹窗 */}
       {showForm && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl p-6 w-[520px] shadow-xl max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-xl p-6 w-[560px] shadow-xl max-h-[90vh] overflow-y-auto">
             <h3 className="text-lg font-semibold mb-4">{editing ? `编辑 ${editing.code}` : '新增吊牌套'}</h3>
+
+            {/* 图片预览区 */}
+            <div className="flex gap-4 mb-5">
+              <div className="w-24 h-28 rounded-lg border border-gray-200 bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center overflow-hidden flex-shrink-0 relative">
+                {form.imageUrl ? (
+                  <img src={form.imageUrl} alt="预览" className="w-full h-full object-cover" />
+                ) : (
+                  <span className="text-4xl">{form.emoji || '🏷️'}</span>
+                )}
+                {form.imageUrl && (
+                  <button
+                    onClick={() => setForm({ ...form, imageUrl: '' })}
+                    className="absolute top-1 right-1 w-5 h-5 rounded bg-red-500 text-white text-[10px] flex items-center justify-center"
+                    title="移除图片"
+                  >✕</button>
+                )}
+              </div>
+              <div className="flex-1 flex flex-col justify-center">
+                <p className="text-sm text-gray-600 mb-2">
+                  {form.imageUrl ? '当前已上传图片' : '当前使用 emoji 占位'}
+                </p>
+                <div className="flex gap-2">
+                  <label className={`px-3 py-2 rounded-lg text-sm border cursor-pointer ${uploading ? 'opacity-50 pointer-events-none' : 'bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100'}`}>
+                    {uploading ? '上传中...' : '📷 上传图片'}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={e => {
+                        const f = e.target.files?.[0]
+                        if (f) handleImageUpload(f)
+                        e.target.value = ''
+                      }}
+                    />
+                  </label>
+                </div>
+                <p className="text-[11px] text-gray-400 mt-2">图片存储于对象存储（仅存 URL，不存二进制大图），单张 ≤5MB</p>
+              </div>
+            </div>
+
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm text-gray-600 mb-1">系列编码 *</label>
-                <input
-                  value={form.code}
-                  onChange={e => setForm({ ...form, code: e.target.value.toUpperCase() })}
-                  placeholder="如 QC001"
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500 font-mono"
-                />
+                <input value={form.code} onChange={e => setForm({ ...form, code: e.target.value.toUpperCase() })} placeholder="如 QC001"
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500 font-mono" />
               </div>
               <div>
                 <label className="block text-sm text-gray-600 mb-1">业务俗名 *</label>
-                <input
-                  value={form.name}
-                  onChange={e => setForm({ ...form, name: e.target.value })}
-                  placeholder="如 绿地款"
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500"
-                />
+                <input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="如 绿地款"
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500" />
               </div>
               <div>
-                <label className="block text-sm text-gray-600 mb-1">套张数 *</label>
-                <select
-                  value={form.cardCount}
-                  onChange={e => setForm({ ...form, cardCount: +e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500"
-                >
-                  {[1, 2, 3, 4].map(n => <option key={n} value={n}>{n} 张/套{n === 2 ? '（常规）' : ''}</option>)}
+                <label className="block text-sm text-gray-600 mb-1">所属部门 *</label>
+                <select value={form.departmentId} onChange={e => setForm({ ...form, departmentId: e.target.value, shopId: '' })}
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500">
+                  <option value="">选择部门</option>
+                  {departments.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm text-gray-600 mb-1">所属小店 *</label>
+                <select value={form.shopId} onChange={e => setForm({ ...form, shopId: e.target.value })} disabled={!form.departmentId}
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500 disabled:bg-gray-50 disabled:text-gray-400">
+                  <option value="">选择小店</option>
+                  {formShops.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
                 </select>
               </div>
               <div>
                 <label className="block text-sm text-gray-600 mb-1">存放货架 *</label>
-                <select
-                  value={form.rackId}
-                  onChange={e => setForm({ ...form, rackId: e.target.value, slot: 1 })}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500"
-                >
+                <select value={form.rackId} onChange={e => setForm({ ...form, rackId: e.target.value, slot: 1 })}
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500">
                   <option value="">选择货架</option>
                   {racks.map(r => <option key={r.id} value={r.id}>货架 {r.name}（每层{r.capacity}套）</option>)}
                 </select>
               </div>
               <div>
+                <label className="block text-sm text-gray-600 mb-1">套张数 *</label>
+                <select value={form.cardCount} onChange={e => setForm({ ...form, cardCount: +e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500">
+                  {[1, 2, 3, 4].map(n => <option key={n} value={n}>{n} 张/套{n === 2 ? '（常规）' : ''}</option>)}
+                </select>
+              </div>
+              <div>
                 <label className="block text-sm text-gray-600 mb-1">层数 *</label>
-                <select
-                  value={form.level}
-                  onChange={e => setForm({ ...form, level: +e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500"
-                >
-                  {Array.from({ length: LEVELS }, (_, i) => (
-                    <option key={i + 1} value={i + 1}>{levelLabel(i + 1)}</option>
-                  ))}
+                <select value={form.level} onChange={e => setForm({ ...form, level: +e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500">
+                  {Array.from({ length: LEVELS }, (_, i) => <option key={i + 1} value={i + 1}>{levelLabel(i + 1)}</option>)}
                 </select>
               </div>
               <div>
                 <label className="block text-sm text-gray-600 mb-1">层内位置 *</label>
-                <select
-                  value={form.slot}
-                  onChange={e => setForm({ ...form, slot: +e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500"
-                >
+                <select value={form.slot} onChange={e => setForm({ ...form, slot: +e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500">
                   {(() => {
                     const cap = racks.find(r => r.id === form.rackId)?.capacity || 4
-                    return Array.from({ length: cap }, (_, i) => (
-                      <option key={i + 1} value={i + 1}>
-                        第 {i + 1} 位{slotOccupied(form.rackId, form.level, i + 1, editing?.id) ? '（已占用）' : ''}
-                      </option>
-                    ))
+                    return Array.from({ length: cap }, (_, i) => {
+                      const s = i + 1
+                      const occupied = tags.some(x => x.rackId === form.rackId && x.level === form.level && x.slot === s && x.id !== editing?.id)
+                      return <option key={s} value={s}>第 {s} 位{occupied ? '（已占用）' : ''}</option>
+                    })
                   })()}
                 </select>
               </div>
-              <div>
-                <label className="block text-sm text-gray-600 mb-1">占位图（emoji）</label>
+              <div className="col-span-2">
+                <label className="block text-sm text-gray-600 mb-1">占位图（emoji，无图片时显示）</label>
                 <div className="flex flex-wrap gap-1">
                   {EMOJIS.map(e => (
-                    <button
-                      key={e}
-                      type="button"
-                      onClick={() => setForm({ ...form, emoji: e })}
-                      className={`w-9 h-9 rounded-lg text-lg flex items-center justify-center border ${
-                        form.emoji === e ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:border-gray-300'
-                      }`}
-                    >{e}</button>
+                    <button key={e} type="button" onClick={() => setForm({ ...form, emoji: e })}
+                      className={`w-9 h-9 rounded-lg text-lg flex items-center justify-center border ${form.emoji === e ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:border-gray-300'}`}>
+                      {e}
+                    </button>
                   ))}
                 </div>
-              </div>
-              <div>
-                <label className="block text-sm text-gray-600 mb-1">图片 URL（预留）</label>
-                <input
-                  value={form.imageUrl}
-                  onChange={e => setForm({ ...form, imageUrl: e.target.value })}
-                  placeholder="后续接入真实图片后填写"
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500"
-                />
               </div>
             </div>
             <div className="flex gap-3 mt-6">
@@ -456,20 +547,13 @@ export default function FindTag() {
             <div className="space-y-4">
               <div>
                 <label className="block text-sm text-gray-600 mb-1">货架名称 *</label>
-                <input
-                  value={rackForm.name}
-                  onChange={e => setRackForm({ ...rackForm, name: e.target.value })}
-                  placeholder="如 A、B、C"
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500"
-                />
+                <input value={rackForm.name} onChange={e => setRackForm({ ...rackForm, name: e.target.value })} placeholder="如 A、B、C"
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500" />
               </div>
               <div>
                 <label className="block text-sm text-gray-600 mb-1">每层套数（3 或 4）</label>
-                <select
-                  value={rackForm.capacity}
-                  onChange={e => setRackForm({ ...rackForm, capacity: +e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500"
-                >
+                <select value={rackForm.capacity} onChange={e => setRackForm({ ...rackForm, capacity: +e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500">
                   <option value={4}>4 套/层</option>
                   <option value={3}>3 套/层</option>
                 </select>
@@ -483,11 +567,53 @@ export default function FindTag() {
         </div>
       )}
 
+      {/* 新增部门弹窗 */}
+      {showDeptForm && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-xl p-6 w-[340px] shadow-xl">
+            <h3 className="text-lg font-semibold mb-4">新增部门</h3>
+            <input value={deptForm.name} onChange={e => setDeptForm({ name: e.target.value })} placeholder="部门名称，如 女装部"
+              autoFocus
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500" />
+            <div className="flex gap-3 mt-6">
+              <button onClick={submitDept} className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700">创建</button>
+              <button onClick={() => setShowDeptForm(false)} className="flex-1 px-4 py-2 bg-gray-100 text-gray-600 rounded-lg text-sm hover:bg-gray-200">取消</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 新增小店弹窗 */}
+      {showShopForm && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-xl p-6 w-[340px] shadow-xl">
+            <h3 className="text-lg font-semibold mb-4">新增小店</h3>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm text-gray-600 mb-1">所属部门 *</label>
+                <select value={shopForm.departmentId} onChange={e => setShopForm({ ...shopForm, departmentId: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500">
+                  <option value="">选择部门</option>
+                  {departments.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm text-gray-600 mb-1">小店名称 *</label>
+                <input value={shopForm.name} onChange={e => setShopForm({ ...shopForm, name: e.target.value })} placeholder="如 绿意小店"
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500" />
+              </div>
+            </div>
+            <div className="flex gap-3 mt-6">
+              <button onClick={submitShop} className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700">创建</button>
+              <button onClick={() => setShowShopForm(false)} className="flex-1 px-4 py-2 bg-gray-100 text-gray-600 rounded-lg text-sm hover:bg-gray-200">取消</button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Toast */}
       {toast && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-gray-800 text-white text-sm px-4 py-2 rounded-lg shadow-lg z-50">
-          {toast}
-        </div>
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-gray-800 text-white text-sm px-4 py-2 rounded-lg shadow-lg z-50">{toast}</div>
       )}
     </div>
   )
