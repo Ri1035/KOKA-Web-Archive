@@ -43,6 +43,7 @@ export default function FindTag() {
   const [editing, setEditing] = useState<TagSeries | null>(null)
   const [form, setForm] = useState<FormState>(emptyForm)
   const [uploading, setUploading] = useState(false)
+  const [selectedTag, setSelectedTag] = useState<TagSeries | null>(null)
 
   const [showRackForm, setShowRackForm] = useState(false)
   const [rackForm, setRackForm] = useState({ name: '', capacity: 4 })
@@ -240,15 +241,16 @@ export default function FindTag() {
     return (
       <div
         ref={el => { cardRefs.current[t.id] = el }}
-        className={`w-full min-h-[104px] rounded-lg border overflow-hidden flex flex-col transition-all relative ${
+        onClick={() => setSelectedTag(t)}
+        className={`w-full min-h-[104px] rounded-lg border overflow-hidden flex flex-col transition-all relative cursor-pointer ${
           dimmed
-            ? 'border-gray-100 opacity-40'
+            ? 'border-gray-100 opacity-40 hover:opacity-70'
             : isMatched
-              ? 'border-amber-400 ring-4 ring-amber-200 shadow-lg shadow-amber-100 animate-pulse'
-              : 'border-gray-200 shadow-sm hover:shadow-md'
+              ? 'border-amber-400 ring-4 ring-amber-200 shadow-lg shadow-amber-100 animate-pulse cursor-pointer'
+              : 'border-gray-200 shadow-sm hover:shadow-md hover:border-blue-300'
         }`}
         style={isMatched ? { zIndex: 10 } : undefined}
-        title={`${t.code} · ${t.name} · ${t.departmentName || ''}${t.shopName ? ' · ' + t.shopName : ''}`}
+        title={`点击查看详情：${t.code} · ${t.name}`}
       >
         {/* 图片区：有 imageUrl 显示真实图，否则 emoji 占位；保留上传插槽 */}
         <div className="h-14 bg-gradient-to-br from-slate-50 to-slate-100 relative flex items-center justify-center overflow-hidden flex-shrink-0">
@@ -272,11 +274,6 @@ export default function FindTag() {
               {t.departmentName || ''}{t.shopName ? ` · ${t.shopName}` : ''}
             </p>
           )}
-        </div>
-        {/* 操作 */}
-        <div className="absolute top-1 right-1 flex gap-1 opacity-0 hover:opacity-100 transition-opacity">
-          <button onClick={() => openEdit(t)} className="w-5 h-5 rounded bg-blue-500 text-white text-[10px] flex items-center justify-center shadow" title="编辑">✎</button>
-          <button onClick={() => remove(t)} className="w-5 h-5 rounded bg-red-500 text-white text-[10px] flex items-center justify-center shadow" title="删除">✕</button>
         </div>
         {isMatched && (
           <span className="absolute -top-2 left-1/2 -translate-x-1/2 bg-amber-500 text-white text-[10px] px-2 py-0.5 rounded-full whitespace-nowrap shadow">已找到</span>
@@ -407,6 +404,93 @@ export default function FindTag() {
                 </div>
               </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* 吊牌详情弹窗 */}
+      {selectedTag && (
+        <div
+          className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 cursor-pointer"
+          onClick={() => setSelectedTag(null)}
+        >
+          <div
+            className="bg-white rounded-xl shadow-xl w-[420px] max-h-[90vh] overflow-y-auto cursor-default"
+            onClick={e => e.stopPropagation()}
+          >
+            {/* 大图区 */}
+            <div className="h-64 bg-gradient-to-br from-slate-50 to-slate-200 relative flex items-center justify-center overflow-hidden rounded-t-xl">
+              {selectedTag.imageUrl ? (
+                <img src={selectedTag.imageUrl} alt={selectedTag.name} className="w-full h-full object-contain" />
+              ) : (
+                <span className="text-7xl">{selectedTag.emoji || '🏷️'}</span>
+              )}
+              <button
+                onClick={() => setSelectedTag(null)}
+                className="absolute top-2 right-2 w-8 h-8 rounded-full bg-white/90 shadow border border-gray-200 flex items-center justify-center text-gray-500 hover:text-gray-800"
+                title="收起"
+              >✕</button>
+            </div>
+            {/* 完整参数 */}
+            <div className="p-6">
+              <div className="flex items-start justify-between mb-4">
+                <div>
+                  <h3 className="text-xl font-bold text-gray-800 font-mono">{selectedTag.code}</h3>
+                  <p className="text-gray-500 mt-0.5">{selectedTag.name}</p>
+                </div>
+                <span className="px-2 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-medium">{selectedTag.cardCount} 张/套</span>
+              </div>
+              <div className="bg-gray-50 rounded-lg p-4 space-y-2 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-gray-400">系列编码</span>
+                  <span className="font-mono text-gray-800">{selectedTag.code}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-400">业务俗名</span>
+                  <span className="text-gray-800">{selectedTag.name}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-400">套张数</span>
+                  <span className="text-gray-800">{selectedTag.cardCount} 张</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-400">所属部门</span>
+                  <span className="text-gray-800">{selectedTag.departmentName || '-'}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-400">所属小店</span>
+                  <span className="text-gray-800">{selectedTag.shopName || '-'}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-400">存放货架</span>
+                  <span className="text-gray-800">货架 {selectedTag.rackName || '-'}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-400">层数位置</span>
+                  <span className="text-gray-800">
+                    {levelLabel(selectedTag.level)} · 第 {selectedTag.slot} 位
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-400">占位图</span>
+                  <span className="text-gray-800">{selectedTag.emoji || '🏷️'}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-400">图片 URL</span>
+                  <span className="text-gray-800 font-mono text-xs truncate max-w-[220px]">{selectedTag.imageUrl || '（无，使用 emoji 占位）'}</span>
+                </div>
+              </div>
+              <div className="flex gap-3 mt-6">
+                <button
+                  onClick={() => { openEdit(selectedTag); setSelectedTag(null) }}
+                  className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700"
+                >✎ 编辑</button>
+                <button
+                  onClick={() => { remove(selectedTag); setSelectedTag(null) }}
+                  className="flex-1 px-4 py-2 bg-red-50 text-red-600 border border-red-200 rounded-lg text-sm hover:bg-red-100"
+                >🗑 删除</button>
+              </div>
+            </div>
           </div>
         </div>
       )}
