@@ -6,10 +6,12 @@ import Inventory from './pages/Inventory'
 import Inbound from './pages/Inbound'
 import Outbound from './pages/Outbound'
 import Picking from './pages/Picking'
+import FindTag from './pages/FindTag'
 
-type Page = 'dashboard' | 'warehouses' | 'products' | 'inventory' | 'inbound' | 'outbound' | 'picking'
+type Page = 'findTag' | 'dashboard' | 'warehouses' | 'products' | 'inventory' | 'inbound' | 'outbound' | 'picking'
 
-const navItems: { key: Page; label: string; icon: string }[] = [
+// 仓管面板：收纳原有仓管相关页面
+const warehouseNavItems: { key: Page; label: string; icon: string }[] = [
   { key: 'dashboard', label: '总览面板', icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
   { key: 'warehouses', label: '仓库管理', icon: 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5' },
   { key: 'products', label: '商品管理', icon: 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4' },
@@ -20,7 +22,25 @@ const navItems: { key: Page; label: string; icon: string }[] = [
 ]
 
 function App() {
-  const [page, setPage] = useState<Page>('dashboard')
+  const [page, setPage] = useState<Page>('findTag')
+  const [warehouseOpen, setWarehouseOpen] = useState(false)
+
+  const NavButton = ({ item }: { item: { key: Page; label: string; icon: string } }) => (
+    <button
+      key={item.key}
+      onClick={() => setPage(item.key)}
+      className={`w-full flex items-center gap-3 px-6 py-3 text-sm transition-colors ${
+        page === item.key
+          ? 'bg-blue-600 text-white border-r-2 border-blue-400'
+          : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+      }`}
+    >
+      <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d={item.icon} />
+      </svg>
+      <span>{item.label}</span>
+    </button>
+  )
 
   return (
     <div className="flex h-screen bg-gray-50">
@@ -30,31 +50,60 @@ function App() {
           <h1 className="text-lg font-bold tracking-wide">BOX WMS</h1>
           <p className="text-xs text-slate-400 mt-0.5">仓库管理系统</p>
         </div>
-        <nav className="flex-1 py-2">
-          {navItems.map((item) => (
-            <button
-              key={item.key}
-              onClick={() => setPage(item.key)}
-              className={`w-full flex items-center gap-3 px-6 py-3 text-sm transition-colors ${
-                page === item.key
-                  ? 'bg-blue-600 text-white border-r-2 border-blue-400'
-                  : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-              }`}
-            >
+        <nav className="flex-1 py-2 overflow-y-auto">
+          {/* 仓库找货：独立入口 */}
+          <NavButton item={{ key: 'findTag', label: '仓库找货', icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7' }} />
+
+          {/* 仓管面板：折叠菜单，默认收起 */}
+          <button
+            onClick={() => setWarehouseOpen(!warehouseOpen)}
+            className={`w-full flex items-center justify-between px-6 py-3 text-sm transition-colors ${
+              warehouseOpen ? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+            }`}
+          >
+            <span className="flex items-center gap-3">
               <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d={item.icon} />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
               </svg>
-              <span>{item.label}</span>
-            </button>
-          ))}
+              <span>仓管面板</span>
+            </span>
+            <svg
+              className={`w-4 h-4 transition-transform ${warehouseOpen ? 'rotate-180' : ''}`}
+              fill="none" stroke="currentColor" viewBox="0 0 24 24"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          {warehouseOpen && (
+            <div className="bg-slate-800/60">
+              {warehouseNavItems.map((item) => (
+                <button
+                  key={item.key}
+                  onClick={() => setPage(item.key)}
+                  className={`w-full flex items-center gap-3 pl-14 pr-6 py-2.5 text-sm transition-colors ${
+                    page === item.key
+                      ? 'bg-blue-600 text-white'
+                      : 'text-slate-400 hover:bg-slate-800 hover:text-white'
+                  }`}
+                >
+                  <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d={item.icon} />
+                  </svg>
+                  <span>{item.label}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </nav>
         <div className="px-6 py-4 border-t border-slate-700">
-          <p className="text-xs text-slate-500">v0.1.0 · Cloudflare</p>
+          <p className="text-xs text-slate-500">v0.2.0 · Cloudflare</p>
         </div>
       </aside>
 
       {/* Main Content */}
       <main className="flex-1 overflow-auto">
+        {page === 'findTag' && <FindTag />}
         {page === 'dashboard' && <Dashboard onNavigate={setPage} />}
         {page === 'warehouses' && <Warehouses />}
         {page === 'products' && <Products />}

@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { warehouses, locations, products, inventory, inboundOrders, outboundOrders } from './db/schema'
+import { warehouses, locations, products, inventory, inboundOrders, outboundOrders, racks, tagSeries } from './db/schema'
 import { createDb } from './db'
 import { eq, like, and, sql } from 'drizzle-orm'
 
@@ -346,6 +346,109 @@ app.put('/api/outbound/:id/pick', async (c) => {
   await updateInventory(db, order.productId, locationId, order.warehouseId, -order.quantity, 'subtract')
   await db.update(outboundOrders).set({ status: 'completed', locationId, updatedAt: now() }).where(eq(outboundOrders.id, id))
 
+  return c.json({ success: true })
+})
+
+// ============ 货架 Racks ============
+app.get('/api/racks', async (c) => {
+  const db = createDb(c.env.DB)
+  const rows = await db.select().from(racks).orderBy(racks.name).all()
+  return c.json(rows)
+})
+
+app.post('/api/racks', async (c) => {
+  const body = await c.req.json()
+  const id = genId()
+  const ts = now()
+  const db = createDb(c.env.DB)
+  await db.insert(racks).values({
+    id,
+    name: body.name,
+    capacity: body.capacity || 4,
+    createdAt: ts,
+    updatedAt: ts,
+  })
+  const row = await db.select().from(racks).where(eq(racks.id, id)).get()
+  return c.json(row, 201)
+})
+
+app.delete('/api/racks/:id', async (c) => {
+  const id = c.req.param('id')
+  const db = createDb(c.env.DB)
+  await db.delete(racks).where(eq(racks.id, id))
+  return c.json({ success: true })
+})
+
+// ============ 吊牌系列 Tag Series ============
+app.get('/api/tag-series', async (c) => {
+  const db = createDb(c.env.DB)
+  const rows = await db.select({
+    id: tagSeries.id,
+    code: tagSeries.code,
+    name: tagSeries.name,
+    cardCount: tagSeries.cardCount,
+    rackId: tagSeries.rackId,
+    level: tagSeries.level,
+    slot: tagSeries.slot,
+    emoji: tagSeries.emoji,
+    imageUrl: tagSeries.imageUrl,
+    createdAt: tagSeries.createdAt,
+    updatedAt: tagSeries.updatedAt,
+    rackName: racks.name,
+    rackCapacity: racks.capacity,
+  })
+    .from(tagSeries)
+    .leftJoin(racks, eq(tagSeries.rackId, racks.id))
+    .orderBy(tagSeries.code)
+    .all()
+  return c.json(rows)
+})
+
+app.post('/api/tag-series', async (c) => {
+  const body = await c.req.json()
+  const id = genId()
+  const ts = now()
+  const db = createDb(c.env.DB)
+  await db.insert(tagSeries).values({
+    id,
+    code: body.code,
+    name: body.name,
+    cardCount: body.cardCount || 2,
+    rackId: body.rackId,
+    level: body.level,
+    slot: body.slot,
+    emoji: body.emoji || '🏷️',
+    imageUrl: body.imageUrl || '',
+    createdAt: ts,
+    updatedAt: ts,
+  })
+  const row = await db.select().from(tagSeries).where(eq(tagSeries.id, id)).get()
+  return c.json(row, 201)
+})
+
+app.put('/api/tag-series/:id', async (c) => {
+  const id = c.req.param('id')
+  const body = await c.req.json()
+  const db = createDb(c.env.DB)
+  await db.update(tagSeries).set({
+    code: body.code,
+    name: body.name,
+    cardCount: body.cardCount,
+    rackId: body.rackId,
+    level: body.level,
+    slot: body.slot,
+    emoji: body.emoji,
+    imageUrl: body.imageUrl,
+    updatedAt: now(),
+  }).where(eq(tagSeries.id, id))
+  const row = await db.select().from(tagSeries).where(eq(tagSeries.id, id)).get()
+  return c.json(row)
+})
+
+app.delete('/api/tag-series/:id', async (c) => {
+  const id = c.req.param('id')
+  const db = createDb(c.env.DB)
+  await db.delete(tagSeries).where(eq(tagSeries.id, id))
   return c.json({ success: true })
 })
 

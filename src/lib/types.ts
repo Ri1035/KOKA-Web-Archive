@@ -89,3 +89,29 @@ export interface Stats {
   pendingInbound: number
   pendingOutbound: number
 }
+
+// ============ 吊牌货架（仓库找货） ============
+
+export interface Rack {
+  id: string
+  name: string
+  capacity: number
+  createdAt: number
+  updatedAt: number
+}
+
+export interface TagSeries {
+  id: string
+  code: string
+  name: string
+  cardCount: number
+  rackId: string
+  level: number
+  slot: number
+  emoji: string
+  imageUrl: string | null
+  createdAt: number
+  updatedAt: number
+  rackName?: string
+  rackCapacity?: number
+}

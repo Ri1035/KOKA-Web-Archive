@@ -1,4 +1,4 @@
-import type { Warehouse, Location, Product, InventoryItem, InboundOrder, OutboundOrder, Stats } from './types'
+import type { Warehouse, Location, Product, InventoryItem, InboundOrder, OutboundOrder, Stats, Rack, TagSeries } from './types'
 
 const BASE = '/api'
 
@@ -69,4 +69,20 @@ export const api = {
 
   // Stats
   getStats: () => request<Stats>('/stats'),
+
+  // Racks（货架）
+  getRacks: () => request<Rack[]>('/racks'),
+  createRack: (data: { name: string; capacity?: number }) =>
+    request<Rack>('/racks', { method: 'POST', body: JSON.stringify(data) }),
+  deleteRack: (id: string) =>
+    request<{ success: boolean }>(`/racks/${id}`, { method: 'DELETE' }),
+
+  // Tag Series（吊牌系列）
+  getTagSeries: () => request<TagSeries[]>('/tag-series'),
+  createTagSeries: (data: Partial<TagSeries>) =>
+    request<TagSeries>('/tag-series', { method: 'POST', body: JSON.stringify(data) }),
+  updateTagSeries: (id: string, data: Partial<TagSeries>) =>
+    request<TagSeries>(`/tag-series/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteTagSeries: (id: string) =>
+    request<{ success: boolean }>(`/tag-series/${id}`, { method: 'DELETE' }),
 }
