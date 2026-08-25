@@ -52,6 +52,7 @@ export default function FindTag() {
   const [showShopForm, setShowShopForm] = useState(false)
   const [shopForm, setShopForm] = useState({ departmentId: '', name: '' })
   const [toast, setToast] = useState('')
+  const [adminMode, setAdminMode] = useState(false)
 
   const cardRefs = useRef<Record<string, HTMLDivElement | null>>({})
 
@@ -224,6 +225,17 @@ export default function FindTag() {
     const dimmed = t ? isDimmed(t) : false
 
     if (!t) {
+      // 只读模式：空位不可点击；管理员模式：点击新增
+      if (!adminMode) {
+        return (
+          <div
+            className="w-full min-h-[104px] rounded-lg border-2 border-dashed border-gray-100 bg-gray-50/50 flex flex-col items-center justify-center gap-1 text-gray-300"
+            title="空位"
+          >
+            <span className="text-[10px]">空位</span>
+          </div>
+        )
+      }
       return (
         <button
           onClick={() => openCreate(rackId, level, slot)}
@@ -290,13 +302,32 @@ export default function FindTag() {
           <h2 className="text-2xl font-bold text-gray-800">仓库找货</h2>
           <p className="text-gray-500 text-sm mt-1">
             {departments.length} 个部门 · {shops.length} 个小店 · {racks.length} 组货架 · {tags.length} 个系列
+            {!adminMode && <span className="ml-2 text-gray-400">· 只读模式</span>}
+            {adminMode && <span className="ml-2 text-amber-600 font-medium">· 管理员模式</span>}
           </p>
         </div>
         <div className="flex gap-2">
-          <button onClick={() => setShowDeptForm(true)} className="px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-50">+ 新增部门</button>
-          <button onClick={() => setShowShopForm(true)} className="px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-50">+ 新增小店</button>
-          <button onClick={() => setShowRackForm(true)} className="px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-50">+ 新增货架</button>
-          <button onClick={() => openCreate()} className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700">+ 新增吊牌套</button>
+          {/* 管理员切换按钮 */}
+          <button
+            onClick={() => setAdminMode(!adminMode)}
+            className={`px-4 py-2 rounded-lg text-sm transition-colors ${
+              adminMode
+                ? 'bg-amber-600 text-white hover:bg-amber-700'
+                : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'
+            }`}
+            title={adminMode ? '退出管理员模式，回到只读' : '进入管理员模式，显示管理操作'}
+          >
+            {adminMode ? '🔓 退出管理员' : '🔒 管理员'}
+          </button>
+          {/* 管理操作：仅管理员模式显示 */}
+          {adminMode && (
+            <>
+              <button onClick={() => setShowDeptForm(true)} className="px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-50">+ 新增部门</button>
+              <button onClick={() => setShowShopForm(true)} className="px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-50">+ 新增小店</button>
+              <button onClick={() => setShowRackForm(true)} className="px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-50">+ 新增货架</button>
+              <button onClick={() => openCreate()} className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700">+ 新增吊牌套</button>
+            </>
+          )}
         </div>
       </div>
 
@@ -370,10 +401,12 @@ export default function FindTag() {
                     <h3 className="font-bold text-gray-800 text-lg">货架 {rack.name}</h3>
                     <p className="text-xs text-gray-400">每层 {rack.capacity} 套 · {LEVELS} 层 · 多店共用</p>
                   </div>
-                  <div className="flex gap-1">
-                    <button onClick={() => setShowRackForm(true)} className="w-6 h-6 rounded text-xs text-gray-400 hover:text-gray-600" title="新增货架">＋</button>
-                    <button onClick={() => removeRack(rack)} className="w-6 h-6 rounded text-xs text-gray-400 hover:text-red-500" title="删除货架">✕</button>
-                  </div>
+                  {adminMode && (
+                    <div className="flex gap-1">
+                      <button onClick={() => setShowRackForm(true)} className="w-6 h-6 rounded text-xs text-gray-400 hover:text-gray-600" title="新增货架">＋</button>
+                      <button onClick={() => removeRack(rack)} className="w-6 h-6 rounded text-xs text-gray-400 hover:text-red-500" title="删除货架">✕</button>
+                    </div>
+                  )}
                 </div>
 
                 {/* 5 层 */}
@@ -480,16 +513,22 @@ export default function FindTag() {
                   <span className="text-gray-800 font-mono text-xs truncate max-w-[220px]">{selectedTag.imageUrl || '（无，使用 emoji 占位）'}</span>
                 </div>
               </div>
-              <div className="flex gap-3 mt-6">
-                <button
-                  onClick={() => { openEdit(selectedTag); setSelectedTag(null) }}
-                  className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700"
-                >✎ 编辑</button>
-                <button
-                  onClick={() => { remove(selectedTag); setSelectedTag(null) }}
-                  className="flex-1 px-4 py-2 bg-red-50 text-red-600 border border-red-200 rounded-lg text-sm hover:bg-red-100"
-                >🗑 删除</button>
-              </div>
+              {adminMode ? (
+                <div className="flex gap-3 mt-6">
+                  <button
+                    onClick={() => { openEdit(selectedTag); setSelectedTag(null) }}
+                    className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700"
+                  >✎ 编辑</button>
+                  <button
+                    onClick={() => { remove(selectedTag); setSelectedTag(null) }}
+                    className="flex-1 px-4 py-2 bg-red-50 text-red-600 border border-red-200 rounded-lg text-sm hover:bg-red-100"
+                  >🗑 删除</button>
+                </div>
+              ) : (
+                <div className="mt-6 px-4 py-3 bg-gray-50 border border-gray-100 rounded-lg text-center text-xs text-gray-400">
+                  🔒 只读模式 · 如需管理请点击右上角「管理员」按钮
+                </div>
+              )}
             </div>
           </div>
         </div>
