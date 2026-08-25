@@ -7,8 +7,9 @@ import Inbound from './pages/Inbound'
 import Outbound from './pages/Outbound'
 import Picking from './pages/Picking'
 import FindTag from './pages/FindTag'
+import PersonalHome from './pages/PersonalHome'
 
-type Page = 'findTag' | 'dashboard' | 'warehouses' | 'products' | 'inventory' | 'inbound' | 'outbound' | 'picking'
+type Page = 'home' | 'findTag' | 'dashboard' | 'warehouses' | 'products' | 'inventory' | 'inbound' | 'outbound' | 'picking'
 
 // 仓管面板：收纳原有仓管相关页面
 const warehouseNavItems: { key: Page; label: string; icon: string }[] = [
@@ -22,7 +23,7 @@ const warehouseNavItems: { key: Page; label: string; icon: string }[] = [
 ]
 
 function App() {
-  const [page, setPage] = useState<Page>('findTag')
+  const [page, setPage] = useState<Page>('home')
   const [warehouseOpen, setWarehouseOpen] = useState(false)
 
   const NavButton = ({ item }: { item: { key: Page; label: string; icon: string } }) => (
@@ -51,6 +52,9 @@ function App() {
           <p className="text-xs text-slate-400 mt-0.5">仓库管理系统</p>
         </div>
         <nav className="flex-1 py-2 overflow-y-auto">
+          {/* 个人主页：独立入口，默认页 */}
+          <NavButton item={{ key: 'home', label: '个人主页', icon: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z' }} />
+
           {/* 仓库找货：独立入口 */}
           <NavButton item={{ key: 'findTag', label: '仓库找货', icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7' }} />
 
@@ -97,12 +101,13 @@ function App() {
           )}
         </nav>
         <div className="px-6 py-4 border-t border-slate-700">
-          <p className="text-xs text-slate-500">v0.2.0 · Cloudflare</p>
+          <p className="text-xs text-slate-500">v0.4.0 · Cloudflare</p>
         </div>
       </aside>
 
       {/* Main Content */}
       <main className="flex-1 overflow-auto">
+        {page === 'home' && <PersonalHome onNavigate={setPage} />}
         {page === 'findTag' && <FindTag />}
         {page === 'dashboard' && <Dashboard onNavigate={setPage} />}
         {page === 'warehouses' && <Warehouses />}
