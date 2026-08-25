@@ -1,0 +1,8 @@
+name = "box-wms"
+compatibility_date = "2025-01-01"
+pages_build_output_dir = "dist"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "box-wms-db"
+database_id = "placeholder-will-be-set-after-creation"

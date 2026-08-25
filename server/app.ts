@@ -1,0 +1,413 @@
+import { Hono } from 'hono'
+import { warehouses, locations, products, inventory, inboundOrders, outboundOrders } from './db/schema'
+import { createDb } from './db'
+import { eq, like, and, sql } from 'drizzle-orm'
+
+type Bindings = {
+  DB: D1Database
+}
+
+const app = new Hono<{ Bindings: Bindings }>()
+
+function genId() {
+  return crypto.randomUUID()
+}
+
+function now() {
+  return Date.now()
+}
+
+// ============ Warehouses ============
+app.get('/api/warehouses', async (c) => {
+  const db = createDb(c.env.DB)
+  const rows = await db.select().from(warehouses).all()
+  return c.json(rows)
+})
+
+app.post('/api/warehouses', async (c) => {
+  const body = await c.req.json()
+  const id = genId()
+  const ts = now()
+  const db = createDb(c.env.DB)
+  await db.insert(warehouses).values({
+    id,
+    name: body.name,
+    code: body.code,
+    address: body.address || '',
+    createdAt: ts,
+    updatedAt: ts,
+  })
+  const row = await db.select().from(warehouses).where(eq(warehouses.id, id)).get()
+  return c.json(row, 201)
+})
+
+app.put('/api/warehouses/:id', async (c) => {
+  const id = c.req.param('id')
+  const body = await c.req.json()
+  const db = createDb(c.env.DB)
+  await db.update(warehouses).set({ ...body, updatedAt: now() }).where(eq(warehouses.id, id))
+  const row = await db.select().from(warehouses).where(eq(warehouses.id, id)).get()
+  return c.json(row)
+})
+
+app.delete('/api/warehouses/:id', async (c) => {
+  const id = c.req.param('id')
+  const db = createDb(c.env.DB)
+  await db.delete(warehouses).where(eq(warehouses.id, id))
+  return c.json({ success: true })
+})
+
+// ============ Locations ============
+app.get('/api/locations', async (c) => {
+  const db = createDb(c.env.DB)
+  const warehouseId = c.req.query('warehouseId')
+  if (warehouseId) {
+    const rows = await db.select().from(locations).where(eq(locations.warehouseId, warehouseId)).all()
+    return c.json(rows)
+  }
+  const rows = await db.select().from(locations).all()
+  return c.json(rows)
+})
+
+app.post('/api/locations', async (c) => {
+  const body = await c.req.json()
+  const id = genId()
+  const ts = now()
+  const db = createDb(c.env.DB)
+  await db.insert(locations).values({
+    id,
+    warehouseId: body.warehouseId,
+    code: body.code,
+    zone: body.zone || '',
+    shelf: body.shelf || '',
+    level: body.level || '',
+    position: body.position || '',
+    capacity: body.capacity || 0,
+    createdAt: ts,
+    updatedAt: ts,
+  })
+  const row = await db.select().from(locations).where(eq(locations.id, id)).get()
+  return c.json(row, 201)
+})
+
+app.put('/api/locations/:id', async (c) => {
+  const id = c.req.param('id')
+  const body = await c.req.json()
+  const db = createDb(c.env.DB)
+  await db.update(locations).set({ ...body, updatedAt: now() }).where(eq(locations.id, id))
+  const row = await db.select().from(locations).where(eq(locations.id, id)).get()
+  return c.json(row)
+})
+
+app.delete('/api/locations/:id', async (c) => {
+  const id = c.req.param('id')
+  const db = createDb(c.env.DB)
+  await db.delete(locations).where(eq(locations.id, id))
+  return c.json({ success: true })
+})
+
+// ============ Products ============
+app.get('/api/products', async (c) => {
+  const db = createDb(c.env.DB)
+  const keyword = c.req.query('keyword')
+  if (keyword) {
+    const rows = await db.select().from(products)
+      .where(like(products.name, `%${keyword}%`)).all()
+    return c.json(rows)
+  }
+  const rows = await db.select().from(products).all()
+  return c.json(rows)
+})
+
+app.post('/api/products', async (c) => {
+  const body = await c.req.json()
+  const id = genId()
+  const ts = now()
+  const db = createDb(c.env.DB)
+  await db.insert(products).values({
+    id,
+    sku: body.sku,
+    name: body.name,
+    barcode: body.barcode || '',
+    category: body.category || '',
+    unit: body.unit || '个',
+    spec: body.spec || '',
+    imageUrl: body.imageUrl || '',
+    createdAt: ts,
+    updatedAt: ts,
+  })
+  const row = await db.select().from(products).where(eq(products.id, id)).get()
+  return c.json(row, 201)
+})
+
+app.put('/api/products/:id', async (c) => {
+  const id = c.req.param('id')
+  const body = await c.req.json()
+  const db = createDb(c.env.DB)
+  await db.update(products).set({ ...body, updatedAt: now() }).where(eq(products.id, id))
+  const row = await db.select().from(products).where(eq(products.id, id)).get()
+  return c.json(row)
+})
+
+app.delete('/api/products/:id', async (c) => {
+  const id = c.req.param('id')
+  const db = createDb(c.env.DB)
+  await db.delete(products).where(eq(products.id, id))
+  return c.json({ success: true })
+})
+
+// ============ Inventory ============
+app.get('/api/inventory', async (c) => {
+  const db = createDb(c.env.DB)
+  const warehouseId = c.req.query('warehouseId')
+  const productId = c.req.query('productId')
+
+  const conditions = []
+  if (warehouseId) conditions.push(eq(inventory.warehouseId, warehouseId))
+  if (productId) conditions.push(eq(inventory.productId, productId))
+
+  const query = db.select({
+    id: inventory.id,
+    productId: inventory.productId,
+    locationId: inventory.locationId,
+    warehouseId: inventory.warehouseId,
+    quantity: inventory.quantity,
+    batchNo: inventory.batchNo,
+    status: inventory.status,
+    productName: products.name,
+    productSku: products.sku,
+    locationCode: locations.code,
+    warehouseName: warehouses.name,
+  })
+    .from(inventory)
+    .leftJoin(products, eq(inventory.productId, products.id))
+    .leftJoin(locations, eq(inventory.locationId, locations.id))
+    .leftJoin(warehouses, eq(inventory.warehouseId, warehouses.id))
+
+  const rows = conditions.length > 0
+    ? await query.where(and(...conditions)).all()
+    : await query.all()
+
+  return c.json(rows)
+})
+
+// ============ Inbound Orders ============
+app.get('/api/inbound', async (c) => {
+  const db = createDb(c.env.DB)
+  const rows = await db.select({
+    id: inboundOrders.id,
+    orderNo: inboundOrders.orderNo,
+    warehouseId: inboundOrders.warehouseId,
+    productId: inboundOrders.productId,
+    quantity: inboundOrders.quantity,
+    locationId: inboundOrders.locationId,
+    status: inboundOrders.status,
+    operator: inboundOrders.operator,
+    remark: inboundOrders.remark,
+    createdAt: inboundOrders.createdAt,
+    productName: products.name,
+    productSku: products.sku,
+    warehouseName: warehouses.name,
+    locationCode: locations.code,
+  })
+    .from(inboundOrders)
+    .leftJoin(products, eq(inboundOrders.productId, products.id))
+    .leftJoin(warehouses, eq(inboundOrders.warehouseId, warehouses.id))
+    .leftJoin(locations, eq(inboundOrders.locationId, locations.id))
+    .all()
+  return c.json(rows)
+})
+
+app.post('/api/inbound', async (c) => {
+  const body = await c.req.json()
+  const id = genId()
+  const ts = now()
+  const db = createDb(c.env.DB)
+
+  const orderNo = `IN-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${ts.toString().slice(-6)}`
+
+  await db.insert(inboundOrders).values({
+    id,
+    orderNo,
+    warehouseId: body.warehouseId,
+    productId: body.productId,
+    quantity: body.quantity,
+    locationId: body.locationId || null,
+    status: 'pending',
+    operator: body.operator || '',
+    remark: body.remark || '',
+    createdAt: ts,
+    updatedAt: ts,
+  })
+
+  // If complete immediately, update inventory
+  if (body.complete && body.locationId) {
+    await updateInventory(db, body.productId, body.locationId, body.warehouseId, body.quantity, 'add')
+    await db.update(inboundOrders).set({ status: 'completed', updatedAt: now() }).where(eq(inboundOrders.id, id))
+  }
+
+  const row = await db.select().from(inboundOrders).where(eq(inboundOrders.id, id)).get()
+  return c.json(row, 201)
+})
+
+app.put('/api/inbound/:id/complete', async (c) => {
+  const id = c.req.param('id')
+  const body = await c.req.json()
+  const db = createDb(c.env.DB)
+
+  const order = await db.select().from(inboundOrders).where(eq(inboundOrders.id, id)).get()
+  if (!order) return c.json({ error: 'Order not found' }, 404)
+  if (order.status === 'completed') return c.json({ error: 'Already completed' }, 400)
+
+  const locationId = body.locationId || order.locationId
+  if (!locationId) return c.json({ error: 'Location required' }, 400)
+
+  await updateInventory(db, order.productId, locationId, order.warehouseId, order.quantity, 'add')
+  await db.update(inboundOrders).set({ status: 'completed', locationId, updatedAt: now() }).where(eq(inboundOrders.id, id))
+
+  return c.json({ success: true })
+})
+
+// ============ Outbound Orders ============
+app.get('/api/outbound', async (c) => {
+  const db = createDb(c.env.DB)
+  const rows = await db.select({
+    id: outboundOrders.id,
+    orderNo: outboundOrders.orderNo,
+    warehouseId: outboundOrders.warehouseId,
+    productId: outboundOrders.productId,
+    quantity: outboundOrders.quantity,
+    locationId: outboundOrders.locationId,
+    status: outboundOrders.status,
+    operator: outboundOrders.operator,
+    remark: outboundOrders.remark,
+    createdAt: outboundOrders.createdAt,
+    productName: products.name,
+    productSku: products.sku,
+    warehouseName: warehouses.name,
+    locationCode: locations.code,
+  })
+    .from(outboundOrders)
+    .leftJoin(products, eq(outboundOrders.productId, products.id))
+    .leftJoin(warehouses, eq(outboundOrders.warehouseId, warehouses.id))
+    .leftJoin(locations, eq(outboundOrders.locationId, locations.id))
+    .all()
+  return c.json(rows)
+})
+
+app.post('/api/outbound', async (c) => {
+  const body = await c.req.json()
+  const id = genId()
+  const ts = now()
+  const db = createDb(c.env.DB)
+
+  const orderNo = `OUT-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${ts.toString().slice(-6)}`
+
+  await db.insert(outboundOrders).values({
+    id,
+    orderNo,
+    warehouseId: body.warehouseId,
+    productId: body.productId,
+    quantity: body.quantity,
+    locationId: body.locationId || null,
+    status: 'pending',
+    operator: body.operator || '',
+    remark: body.remark || '',
+    createdAt: ts,
+    updatedAt: ts,
+  })
+
+  return c.json({ id, orderNo }, 201)
+})
+
+app.put('/api/outbound/:id/pick', async (c) => {
+  const id = c.req.param('id')
+  const body = await c.req.json()
+  const db = createDb(c.env.DB)
+
+  const order = await db.select().from(outboundOrders).where(eq(outboundOrders.id, id)).get()
+  if (!order) return c.json({ error: 'Order not found' }, 404)
+  if (order.status === 'completed') return c.json({ error: 'Already completed' }, 400)
+
+  const locationId = body.locationId || order.locationId
+  if (!locationId) return c.json({ error: 'Location required' }, 400)
+
+  // Check inventory
+  const inv = await db.select().from(inventory)
+    .where(and(
+      eq(inventory.productId, order.productId),
+      eq(inventory.locationId, locationId),
+    )).get()
+
+  if (!inv || inv.quantity < order.quantity) {
+    return c.json({ error: 'Insufficient inventory' }, 400)
+  }
+
+  await updateInventory(db, order.productId, locationId, order.warehouseId, -order.quantity, 'subtract')
+  await db.update(outboundOrders).set({ status: 'completed', locationId, updatedAt: now() }).where(eq(outboundOrders.id, id))
+
+  return c.json({ success: true })
+})
+
+// ============ Dashboard Stats ============
+app.get('/api/stats', async (c) => {
+  const db = createDb(c.env.DB)
+  const whCount = await db.select({ count: sql<number>`count(*)` }).from(warehouses).get()
+  const prodCount = await db.select({ count: sql<number>`count(*)` }).from(products).get()
+  const invCount = await db.select({ count: sql<number>`count(*)` }).from(inventory).get()
+  const totalQty = await db.select({ total: sql<number>`coalesce(sum(${inventory.quantity}), 0)` }).from(inventory).get()
+  const pendingIn = await db.select({ count: sql<number>`count(*)` }).from(inboundOrders)
+    .where(eq(inboundOrders.status, 'pending')).get()
+  const pendingOut = await db.select({ count: sql<number>`count(*)` }).from(outboundOrders)
+    .where(eq(outboundOrders.status, 'pending')).get()
+
+  return c.json({
+    warehouses: whCount?.count || 0,
+    products: prodCount?.count || 0,
+    inventoryRecords: invCount?.count || 0,
+    totalQuantity: totalQty?.total || 0,
+    pendingInbound: pendingIn?.count || 0,
+    pendingOutbound: pendingOut?.count || 0,
+  })
+})
+
+// ============ Helper ============
+async function updateInventory(
+  db: ReturnType<typeof createDb>,
+  productId: string,
+  locationId: string,
+  warehouseId: string,
+  quantity: number,
+  action: 'add' | 'subtract',
+) {
+  const existing = await db.select().from(inventory)
+    .where(and(
+      eq(inventory.productId, productId),
+      eq(inventory.locationId, locationId),
+    )).get()
+
+  if (existing) {
+    const newQty = action === 'add' ? existing.quantity + quantity : existing.quantity - quantity
+    if (newQty <= 0) {
+      await db.delete(inventory).where(eq(inventory.id, existing.id))
+    } else {
+      await db.update(inventory).set({ quantity: newQty, updatedAt: now() }).where(eq(inventory.id, existing.id))
+    }
+  } else if (action === 'add') {
+    const id = genId()
+    const ts = now()
+    await db.insert(inventory).values({
+      id,
+      productId,
+      locationId,
+      warehouseId,
+      quantity,
+      batchNo: '',
+      status: 'available',
+      createdAt: ts,
+      updatedAt: ts,
+    })
+  }
+}
+
+export default app
