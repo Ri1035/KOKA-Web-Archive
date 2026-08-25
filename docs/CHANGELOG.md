@@ -2,6 +2,68 @@
 
 > 迭代记录与 AI 开发提示词归档。README 仅做项目整体介绍，详细迭代记录统一归档于此。
 
+## v0.3.0 - 部门/小店层级 + 图片上传（2026-08-25）
+
+**回退节点**：`d3d9bd8`（commit hash）
+
+### 更新内容
+
+1. **业务层级改为 部门 → 小店 → 货架**
+   - 新增 `departments`（部门）、`shops`（小店）两张表
+   - `tag_series` 表新增 `department_id`、`shop_id` 字段，吊牌套归属于某部门下的小店
+   - 货架支持多个小店共用（同一货架不同层/槽位可放不同小店吊牌）
+   - 表单、搜索、筛选、数据表同步加入部门/小店字段
+
+2. **修复货架 UI 预览显示不全/溢出问题**
+   - 卡片改为固定图片区高度 + 内容自适应（不再用 aspect-[3/4] 固定比例导致裁剪）
+   - 文字 truncate 防溢出，卡片 hover 显示完整信息 title
+   - 吊牌卡片新增部门/小店归属标签行
+
+3. **补上图片导入功能（对象存储，只存 URL）**
+   - 配置 Cloudflare R2 存储桶 `box-wms-media`（binding: `MEDIA`）
+   - 新增 `POST /api/upload` 上传接口（≤5MB，返回 `/media/<key>` URL）
+   - 新增 `functions/media/[[route]].ts` 图片访问路由（带缓存头）
+   - 前端表单图片区：真实图片预览 / emoji 占位切换、上传按钮、移除图片按钮
+   - `image_url` 字段为空时继续用 emoji 占位，不存二进制大图
+
+4. **部门/小店管理**
+   - 新增部门弹窗、新增小店弹窗（小店需选所属部门）
+   - 顶部工具栏 + 新增部门/新增小店按钮
+   - 部门/小店筛选联动，非本店吊牌灰显
+
+### 变更文件
+
+| 文件 | 变更 |
+|------|------|
+| `server/db/schema.ts` | 新增 departments、shops 表；tag_series 加 department_id/shop_id |
+| `drizzle/0002_deep_george_stacy.sql` | 新迁移（重建 tag_series，因 SQLite 不支持已有表加 NOT NULL 无默认值列） |
+| `server/app.ts` | 新增 /api/departments、/api/shops CRUD；tag-series 扩展；新增 /api/upload |
+| `functions/media/[[route]].ts` | 新增图片访问路由 |
+| `wrangler.toml` | 新增 R2 binding `MEDIA` |
+| `src/lib/types.ts` | 新增 Department、Shop；TagSeries 扩展字段 |
+| `src/lib/api.ts` | 新增 departments/shops/upload 方法 |
+| `src/pages/FindTag.tsx` | UI 修复、部门/小店筛选与表单、图片上传、多店共用 |
+
+### API 新增
+
+- `GET /api/departments` / `POST /api/departments` / `DELETE /api/departments/:id`
+- `GET /api/shops?departmentId=` / `POST /api/shops` / `DELETE /api/shops/:id`
+- `POST /api/upload`（multipart，字段名 `file`）
+- `GET /media/<key>`（R2 图片访问）
+
+### 回退方法
+
+```bash
+git reset --hard d3d9bd8   # 回退到本次迭代前
+```
+
+### 部署注意
+
+- 部署需要先在 Cloudflare 控制台启用 R2 服务（https://dash.cloudflare.com → R2 对象存储），启用后创建 bucket：`wrangler r2 bucket create box-wms-media`
+- 数据库迁移 0002 已应用（tag_series 已重建，原为空表无数据损失）
+
+---
+
 ## v0.2.0 - 仓库找货可视化（2026-08-25）
 
 **回退节点**：`e9dc47e`（commit hash）
@@ -73,3 +135,11 @@ git reset --hard e9dc47e   # 回退到本次迭代前（需数据库同步回滚
 【强制迭代约束】 1. 增量迭代，不删除现有功能，原有全部页面收纳进【仓管面板】折叠菜单； 2. 侧边栏新增【仓库找货】和仓管面板平级； 3. 图片模块只做占位+预留上传预览UI，不做大图存储；临时使用emoji充当预览； 4. 完成后更新 /docs/CHANGELOG.md，归档本整条提示词，记录版本、更新内容、回退节点。
 
 【输出要求】 1. 输出增量修改代码，给出数据表drizzle schema； 2. 给出Git提交信息； 3. 输出本次迭代日志片段，用于写入CHANGELOG.md； 4. 本地可以正常构建，Cloudflare Pages可以正常部署运行。
+
+---
+
+## v0.3.0 迭代提示词归档
+
+> 以下为 v0.3.0 迭代的原始需求提示词全文归档，供后续回溯。
+
+修复仓库找货页面：1、解决货架UI预览显示不全溢出问题；2、补上图片导入功能，保留图片url字段，不存二进制大图，url为空继续用emoji占位；3、业务层级改为部门‑小店‑货架，货架支持多个小店共用；4、表单、搜索、数据表同步加上部门、小店相关字段；原有全部逻辑、仓管面板菜单结构不变，增量迭代。完成更新CHANGELOG归档本条提示词，输出增量代码、drizzle schema、git提交信息。
