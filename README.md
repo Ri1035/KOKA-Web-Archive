@@ -6,6 +6,8 @@
 
 **项目规范：** [docs/PROJECT_SPEC.md](docs/PROJECT_SPEC.md)
 
+**迭代记录：** [docs/CHANGELOG.md](docs/CHANGELOG.md)
+
 ## 项目简介
 
 BOX WMS 是一套专为电商仓储场景设计的仓库管理系统。系统围绕「仓库 → 库位 → 商品 → 库存」的核心链路，提供入库、出库、配货的完整作业流程，帮助配货员快速定位货品、完成拣货打包，让管理者实时掌握库存动态。

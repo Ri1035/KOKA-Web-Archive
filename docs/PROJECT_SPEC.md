@@ -51,6 +51,7 @@
 | 出库管理 | 出库单创建、库存校验、执行出库自动扣减 |
 | 配货工作台 | 待配货订单卡片流、一键执行配货 |
 | 数据看板 | 仓库/商品/库存/待处理订单统计 |
+| 仓库找货 | 吊牌货架可视化（5层×槽位）、系列编码/俗名检索高亮、吊牌套增改 |
 
 ### 4.2 规划中功能
 
@@ -109,6 +110,8 @@
 | inventory | 库存 | id, product_id, location_id, warehouse_id, quantity, batch_no, status |
 | inbound_orders | 入库单 | id, order_no(唯一), warehouse_id, product_id, quantity, location_id, status |
 | outbound_orders | 出库单 | id, order_no(唯一), warehouse_id, product_id, quantity, location_id, status |
+| racks | 吊牌货架 | id, name(唯一), capacity(每层套数) |
+| tag_series | 吊牌系列 | id, code(唯一), name(俗名), card_count, rack_id, level, slot, emoji, image_url |
 
 ### 规范
 
@@ -182,4 +185,4 @@ npm run deploy
 
 ---
 
-*规范版本：v0.1 · 更新日期：2026-08-25*
+*规范版本：v0.2 · 更新日期：2026-08-25*
