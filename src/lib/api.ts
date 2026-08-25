@@ -1,4 +1,4 @@
-import type { Warehouse, Location, Product, InventoryItem, InboundOrder, OutboundOrder, Stats, Rack, TagSeries, Department, Shop } from './types'
+import type { Warehouse, Location, Product, InventoryItem, InboundOrder, OutboundOrder, Stats, Rack, TagSeries, Department, Shop, RackShop } from './types'
 
 const BASE = '/api'
 
@@ -87,10 +87,15 @@ export const api = {
 
   // Racks（货架）
   getRacks: () => request<Rack[]>('/racks'),
-  createRack: (data: { name: string; capacity?: number }) =>
+  createRack: (data: { name: string; levels?: number; capacity?: number; shopIds?: string[] }) =>
     request<Rack>('/racks', { method: 'POST', body: JSON.stringify(data) }),
+  updateRack: (id: string, data: { name?: string; levels?: number; capacity?: number; shopIds?: string[] }) =>
+    request<Rack>(`/racks/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteRack: (id: string) =>
     request<{ success: boolean }>(`/racks/${id}`, { method: 'DELETE' }),
+  getRackShops: (id: string) => request<RackShop[]>(`/racks/${id}/shops`),
+  setRackShops: (id: string, shopIds: string[]) =>
+    request<{ success: boolean }>(`/racks/${id}/shops`, { method: 'PUT', body: JSON.stringify({ shopIds }) }),
 
   // Tag Series（吊牌系列）
   getTagSeries: () => request<TagSeries[]>('/tag-series'),

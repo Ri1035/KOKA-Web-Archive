@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { warehouses, locations, products, inventory, inboundOrders, outboundOrders, racks, tagSeries, departments, shops } from './db/schema'
+import { warehouses, locations, products, inventory, inboundOrders, outboundOrders, racks, tagSeries, departments, shops, rackShops } from './db/schema'
 import { createDb } from './db'
 import { eq, like, and, sql } from 'drizzle-orm'
 
@@ -418,10 +418,42 @@ app.delete('/api/shops/:id', async (c) => {
 })
 
 // ============ 货架 Racks ============
+// 获取货架列表（含共用小店）
+async function racksWithShops(db: ReturnType<typeof createDb>, id?: string) {
+  const rows = id
+    ? await db.select().from(racks).where(eq(racks.id, id)).all()
+    : await db.select().from(racks).orderBy(racks.name).all()
+  const result = []
+  for (const r of rows) {
+    const shares = await db.select({
+      id: rackShops.id,
+      shopId: rackShops.shopId,
+      name: shops.name,
+      departmentId: shops.departmentId,
+      departmentName: departments.name,
+    })
+      .from(rackShops)
+      .leftJoin(shops, eq(rackShops.shopId, shops.id))
+      .leftJoin(departments, eq(shops.departmentId, departments.id))
+      .where(eq(rackShops.rackId, r.id))
+      .all()
+    result.push({ ...r, shops: shares })
+  }
+  return result
+}
+
+// 覆盖货架共用小店列表
+async function setRackShops(db: ReturnType<typeof createDb>, rackId: string, shopIds: string[]) {
+  await db.delete(rackShops).where(eq(rackShops.rackId, rackId))
+  const ts = now()
+  for (const shopId of shopIds) {
+    await db.insert(rackShops).values({ id: genId(), rackId, shopId, createdAt: ts })
+  }
+}
+
 app.get('/api/racks', async (c) => {
   const db = createDb(c.env.DB)
-  const rows = await db.select().from(racks).orderBy(racks.name).all()
-  return c.json(rows)
+  return c.json(await racksWithShops(db))
 })
 
 app.post('/api/racks', async (c) => {
@@ -432,18 +464,66 @@ app.post('/api/racks', async (c) => {
   await db.insert(racks).values({
     id,
     name: body.name,
+    levels: body.levels || 5,
     capacity: body.capacity || 4,
     createdAt: ts,
     updatedAt: ts,
   })
-  const row = await db.select().from(racks).where(eq(racks.id, id)).get()
-  return c.json(row, 201)
+  if (Array.isArray(body.shopIds) && body.shopIds.length > 0) {
+    await setRackShops(db, id, body.shopIds)
+  }
+  const rows = await racksWithShops(db, id)
+  return c.json(rows[0], 201)
+})
+
+app.put('/api/racks/:id', async (c) => {
+  const id = c.req.param('id')
+  const body = await c.req.json()
+  const db = createDb(c.env.DB)
+  const updates: Record<string, unknown> = { updatedAt: now() }
+  if (body.name !== undefined) updates.name = body.name
+  if (body.levels !== undefined) updates.levels = body.levels
+  if (body.capacity !== undefined) updates.capacity = body.capacity
+  await db.update(racks).set(updates).where(eq(racks.id, id))
+  if (Array.isArray(body.shopIds)) {
+    await setRackShops(db, id, body.shopIds)
+  }
+  const rows = await racksWithShops(db, id)
+  return c.json(rows[0])
 })
 
 app.delete('/api/racks/:id', async (c) => {
   const id = c.req.param('id')
   const db = createDb(c.env.DB)
+  await db.delete(rackShops).where(eq(rackShops.rackId, id))
   await db.delete(racks).where(eq(racks.id, id))
+  return c.json({ success: true })
+})
+
+// 货架共用小店查询 / 更新
+app.get('/api/racks/:id/shops', async (c) => {
+  const id = c.req.param('id')
+  const db = createDb(c.env.DB)
+  const shares = await db.select({
+    id: rackShops.id,
+    shopId: rackShops.shopId,
+    name: shops.name,
+    departmentId: shops.departmentId,
+    departmentName: departments.name,
+  })
+    .from(rackShops)
+    .leftJoin(shops, eq(rackShops.shopId, shops.id))
+    .leftJoin(departments, eq(shops.departmentId, departments.id))
+    .where(eq(rackShops.rackId, id))
+    .all()
+  return c.json(shares)
+})
+
+app.put('/api/racks/:id/shops', async (c) => {
+  const id = c.req.param('id')
+  const body = await c.req.json()
+  const db = createDb(c.env.DB)
+  await setRackShops(db, id, Array.isArray(body.shopIds) ? body.shopIds : [])
   return c.json({ success: true })
 })
 

@@ -96,13 +96,22 @@ export const shops = sqliteTable('shops', {
   updatedAt: integer('updated_at').notNull().default(0),
 })
 
-// 货架：由多组货架组成，每架固定 5 层（含地面层），每层可放 capacity 套；多个小店共用
+// 货架：多组货架组成，每架可配层数与每层套数；多个小店可共用（通过 rack_shops 关联）
 export const racks = sqliteTable('racks', {
   id: text('id').primaryKey(),
   name: text('name').notNull().unique(),
+  levels: integer('levels').notNull().default(5),
   capacity: integer('capacity').notNull().default(4),
   createdAt: integer('created_at').notNull().default(0),
   updatedAt: integer('updated_at').notNull().default(0),
+})
+
+// 货架-小店共用关系（多对多）
+export const rackShops = sqliteTable('rack_shops', {
+  id: text('id').primaryKey(),
+  rackId: text('rack_id').notNull().references(() => racks.id),
+  shopId: text('shop_id').notNull().references(() => shops.id),
+  createdAt: integer('created_at').notNull().default(0),
 })
 
 // 吊牌系列：一套 = 一个系列，常规 2 张，少数 1/3/4 张；归属于某部门下的小店

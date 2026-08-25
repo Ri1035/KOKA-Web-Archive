@@ -108,10 +108,20 @@ export interface Shop {
   departmentName?: string
 }
 
+export interface RackShop {
+  id: string
+  shopId: string
+  name?: string
+  departmentId?: string
+  departmentName?: string
+}
+
 export interface Rack {
   id: string
   name: string
+  levels: number
   capacity: number
+  shops?: RackShop[]
   createdAt: number
   updatedAt: number
 }
