@@ -8,6 +8,8 @@ database_name = "box-wms-db"
 database_id = "25fc618e-521d-416b-a5bc-8773a7695351"
 migrations_dir = "drizzle"
 
-[[r2_buckets]]
-binding = "MEDIA"
-bucket_name = "box-wms-media"
+# R2 对象存储（图片上传）——占位配置，暂未启用
+# 启用步骤：1. Cloudflare 控制台启用 R2 → 2. wrangler r2 bucket create box-wms-media → 3. 取消下方注释
+# [[r2_buckets]]
+# binding = "MEDIA"
+# bucket_name = "box-wms-media"

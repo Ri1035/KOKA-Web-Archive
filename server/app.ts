@@ -532,6 +532,10 @@ app.delete('/api/tag-series/:id', async (c) => {
 
 // ============ 图片上传 Upload ============
 app.post('/api/upload', async (c) => {
+  // R2 未启用时的占位提示（启用后自动可用）
+  if (!c.env.MEDIA) {
+    return c.json({ error: '图片上传功能暂未启用，需先在 Cloudflare 控制台启用 R2 对象存储' }, 503)
+  }
   const body = await c.req.parseBody()
   const file = body['file']
   if (!(file instanceof File)) {
