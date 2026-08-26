@@ -96,8 +96,18 @@ app.post('/api/settings/auth', async (c) => {
   const body = await c.req.json()
   const db = createDb(c.env.DB)
   const enabled = !!body.authEnabled
+  const before = await db.select().from(settings).where(eq(settings.key, 'auth_enabled')).get()
   await db.insert(settings).values({ key: 'auth_enabled', value: enabled ? '1' : '0', updatedAt: now() })
     .onConflictDoUpdate({ target: settings.key, set: { value: enabled ? '1' : '0', updatedAt: now() } })
+  // 日志：管理员开关切换（变更前后内容）
+  const user = c.get('user')
+  if (user && user.id !== 'system') {
+    await logOp(db, {
+      userId: user.id, username: user.username, action: 'update', targetType: 'settings',
+      targetId: 'auth_enabled', targetCode: 'auth_enabled',
+      detail: JSON.stringify({ before: before?.value === '1', after: enabled }), createdAt: now(),
+    })
+  }
   return c.json({ authEnabled: enabled })
 })
 
@@ -110,6 +120,11 @@ app.post('/api/auth/login', async (c) => {
   if (hash !== user.passwordHash) return c.json({ error: '用户名或密码错误' }, 401)
   const token = crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, '')
   await db.update(users).set({ sessionToken: token, updatedAt: now() }).where(eq(users.id, user.id))
+  // 日志：登录
+  await logOp(db, {
+    userId: user.id, username: user.username, action: 'login', targetType: 'auth',
+    targetId: user.id, targetCode: user.username, detail: JSON.stringify({ role: user.role }), createdAt: now(),
+  })
   return c.json({
     id: user.id,
     username: user.username,
@@ -124,6 +139,11 @@ app.post('/api/auth/logout', async (c) => {
   if (user) {
     const db = createDb(c.env.DB)
     await db.update(users).set({ sessionToken: null, updatedAt: now() }).where(eq(users.id, user.id))
+    // 日志：登出
+    await logOp(db, {
+      userId: user.id, username: user.username, action: 'login', targetType: 'auth',
+      targetId: user.id, targetCode: user.username, detail: JSON.stringify({ event: 'logout' }), createdAt: now(),
+    })
   }
   return c.json({ success: true })
 })
@@ -497,18 +517,40 @@ app.get('/api/departments', async (c) => {
 })
 
 app.post('/api/departments', async (c) => {
+  const user = c.get('user')
   const body = await c.req.json()
+  const name = String(body.name || '').trim()
+  if (!name) return c.json({ error: '部门名称不能为空' }, 400)
+  if (name.length > 50) return c.json({ error: '部门名称过长（≤50字）' }, 400)
   const id = genId()
   const ts = now()
   const db = createDb(c.env.DB)
-  await db.insert(departments).values({ id, name: body.name, createdAt: ts, updatedAt: ts })
+  const dup = await db.select().from(departments).where(eq(departments.name, name)).get()
+  if (dup) return c.json({ error: `部门「${name}」已存在` }, 400)
+  await db.insert(departments).values({ id, name, createdAt: ts, updatedAt: ts })
+  // 日志：新增部门
+  await logOp(db, {
+    userId: user.id, username: user.username, action: 'create', targetType: 'department',
+    targetId: id, targetCode: name, detail: JSON.stringify({ name }), createdAt: ts,
+  })
   const row = await db.select().from(departments).where(eq(departments.id, id)).get()
   return c.json(row, 201)
 })
 
 app.delete('/api/departments/:id', async (c) => {
+  const user = c.get('user')
   const id = c.req.param('id')
   const db = createDb(c.env.DB)
+  const old = await db.select().from(departments).where(eq(departments.id, id)).get()
+  // 部门下有小店时禁止删除，避免脏数据
+  const shopCount = await db.select({ count: sql<number>`count(*)` }).from(shops).where(eq(shops.departmentId, id)).get()
+  if ((shopCount?.count || 0) > 0) return c.json({ error: `部门下仍有 ${shopCount?.count} 个小店，请先处理` }, 400)
+  if (old) {
+    await logOp(db, {
+      userId: user.id, username: user.username, action: 'delete', targetType: 'department',
+      targetId: id, targetCode: old.name, detail: JSON.stringify({ name: old.name }), createdAt: now(),
+    })
+  }
   await db.delete(departments).where(eq(departments.id, id))
   return c.json({ success: true })
 })
@@ -534,24 +576,44 @@ app.get('/api/shops', async (c) => {
 })
 
 app.post('/api/shops', async (c) => {
+  const user = c.get('user')
   const body = await c.req.json()
+  const name = String(body.name || '').trim()
+  const departmentId = String(body.departmentId || '').trim()
+  if (!name) return c.json({ error: '小店名称不能为空' }, 400)
+  if (name.length > 50) return c.json({ error: '小店名称过长（≤50字）' }, 400)
+  if (!departmentId) return c.json({ error: '请选择所属部门' }, 400)
   const id = genId()
   const ts = now()
   const db = createDb(c.env.DB)
-  await db.insert(shops).values({
-    id,
-    departmentId: body.departmentId,
-    name: body.name,
-    createdAt: ts,
-    updatedAt: ts,
+  const dept = await db.select().from(departments).where(eq(departments.id, departmentId)).get()
+  if (!dept) return c.json({ error: '所属部门不存在' }, 400)
+  const dup = await db.select().from(shops).where(and(eq(shops.name, name), eq(shops.departmentId, departmentId))).get()
+  if (dup) return c.json({ error: `小店「${name}」已存在` }, 400)
+  await db.insert(shops).values({ id, departmentId, name, createdAt: ts, updatedAt: ts })
+  // 日志：新增小店
+  await logOp(db, {
+    userId: user.id, username: user.username, action: 'create', targetType: 'shop',
+    targetId: id, targetCode: name, detail: JSON.stringify({ name, departmentName: dept.name }), createdAt: ts,
   })
   const row = await db.select().from(shops).where(eq(shops.id, id)).get()
   return c.json(row, 201)
 })
 
 app.delete('/api/shops/:id', async (c) => {
+  const user = c.get('user')
   const id = c.req.param('id')
   const db = createDb(c.env.DB)
+  const old = await db.select().from(shops).where(eq(shops.id, id)).get()
+  // 小店下挂有吊牌套时禁止删除，避免脏数据
+  const tagCount = await db.select({ count: sql<number>`count(*)` }).from(tagSeries).where(eq(tagSeries.shopId, id)).get()
+  if ((tagCount?.count || 0) > 0) return c.json({ error: `小店下仍有 ${tagCount?.count} 个吊牌套，请先处理` }, 400)
+  if (old) {
+    await logOp(db, {
+      userId: user.id, username: user.username, action: 'delete', targetType: 'shop',
+      targetId: id, targetCode: old.name, detail: JSON.stringify({ name: old.name }), createdAt: now(),
+    })
+  }
   await db.delete(shops).where(eq(shops.id, id))
   return c.json({ success: true })
 })
@@ -596,58 +658,93 @@ app.get('/api/racks', async (c) => {
 })
 
 app.post('/api/racks', async (c) => {
+  const user = c.get('user')
   const body = await c.req.json()
+  const name = String(body.name || '').trim()
+  if (!name) return c.json({ error: '货架名称不能为空' }, 400)
+  if (name.length > 50) return c.json({ error: '货架名称过长（≤50字）' }, 400)
+  const levels = Math.max(1, Math.min(20, Number(body.levels) || 5))
+  const capacity = Math.max(1, Math.min(20, Number(body.capacity) || 4))
   const id = genId()
   const ts = now()
   const db = createDb(c.env.DB)
+  const dup = await db.select().from(racks).where(eq(racks.name, name)).get()
+  if (dup) return c.json({ error: `货架「${name}」已存在` }, 400)
   await db.insert(racks).values({
     id,
-    name: body.name,
-    levels: body.levels || 5,
-    capacity: body.capacity || 4,
-    x: body.x ?? 0,
-    z: body.z ?? 0,
-    width: body.width ?? null,
-    depth: body.depth ?? null,
-    coordsSet: body.coordsSet ?? 0,
+    name,
+    levels,
+    capacity,
+    x: Number(body.x) || 0,
+    z: Number(body.z) || 0,
+    width: body.width != null ? Number(body.width) : null,
+    depth: body.depth != null ? Number(body.depth) : null,
+    coordsSet: body.coordsSet ? 1 : 0,
     createdAt: ts,
     updatedAt: ts,
   })
   if (Array.isArray(body.shopIds) && body.shopIds.length > 0) {
     await setRackShops(db, id, body.shopIds)
   }
+  // 日志：新增货架
+  await logOp(db, {
+    userId: user.id, username: user.username, action: 'create', targetType: 'rack',
+    targetId: id, targetCode: name, detail: JSON.stringify({ name, levels, capacity, x: body.x, z: body.z }), createdAt: ts,
+  })
   const rows = await racksWithShops(db, id)
   return c.json(rows[0], 201)
 })
 
 app.put('/api/racks/:id', async (c) => {
+  const user = c.get('user')
   const id = c.req.param('id')
   const body = await c.req.json()
   const db = createDb(c.env.DB)
+  const old = await db.select().from(racks).where(eq(racks.id, id)).get()
+  if (!old) return c.json({ error: '货架不存在' }, 404)
+  if (body.name !== undefined && String(body.name || '').trim() === '') return c.json({ error: '货架名称不能为空' }, 400)
   const updates: Record<string, unknown> = { updatedAt: now() }
-  if (body.name !== undefined) updates.name = body.name
-  if (body.levels !== undefined) updates.levels = body.levels
-  if (body.capacity !== undefined) updates.capacity = body.capacity
-  if (body.x !== undefined) updates.x = body.x
-  if (body.z !== undefined) updates.z = body.z
-  if (body.width !== undefined) updates.width = body.width
-  if (body.depth !== undefined) updates.depth = body.depth
-  if (body.coordsSet !== undefined) updates.coordsSet = body.coordsSet
+  if (body.name !== undefined) updates.name = String(body.name).trim()
+  if (body.levels !== undefined) updates.levels = Math.max(1, Math.min(20, Number(body.levels) || 1))
+  if (body.capacity !== undefined) updates.capacity = Math.max(1, Math.min(20, Number(body.capacity) || 1))
+  if (body.x !== undefined) updates.x = Number(body.x) || 0
+  if (body.z !== undefined) updates.z = Number(body.z) || 0
+  if (body.width !== undefined) updates.width = body.width != null ? Number(body.width) : null
+  if (body.depth !== undefined) updates.depth = body.depth != null ? Number(body.depth) : null
+  if (body.coordsSet !== undefined) updates.coordsSet = body.coordsSet ? 1 : 0
   await db.update(racks).set(updates).where(eq(racks.id, id))
   if (Array.isArray(body.shopIds)) {
     await setRackShops(db, id, body.shopIds)
   }
+  // 日志：修改货架（记录变更前后内容，含 3D 拖拽坐标更新）
+  const after = await db.select().from(racks).where(eq(racks.id, id)).get()
+  await logOp(db, {
+    userId: user.id, username: user.username, action: 'update', targetType: 'rack',
+    targetId: id, targetCode: after?.name || old.name,
+    detail: JSON.stringify({
+      before: { name: old.name, levels: old.levels, capacity: old.capacity, x: old.x, z: old.z, coordsSet: old.coordsSet },
+      after: { name: after?.name, levels: after?.levels, capacity: after?.capacity, x: after?.x, z: after?.z, coordsSet: after?.coordsSet },
+    }),
+  })
   const rows = await racksWithShops(db, id)
   return c.json(rows[0])
 })
 
 app.delete('/api/racks/:id', async (c) => {
+  const user = c.get('user')
   const id = c.req.param('id')
   const db = createDb(c.env.DB)
   // 货架上有吊牌时禁止删除（保持与仓库找货数据一致）
   const hasTags = await db.select({ count: sql<number>`count(*)` }).from(tagSeries).where(eq(tagSeries.rackId, id)).get()
   if ((hasTags?.count || 0) > 0) {
     return c.json({ error: `货架下仍有 ${hasTags?.count} 个吊牌套，请先清空货架再删除` }, 400)
+  }
+  const old = await db.select().from(racks).where(eq(racks.id, id)).get()
+  if (old) {
+    await logOp(db, {
+      userId: user.id, username: user.username, action: 'delete', targetType: 'rack',
+      targetId: id, targetCode: old.name, detail: JSON.stringify({ name: old.name, levels: old.levels, capacity: old.capacity }), createdAt: now(),
+    })
   }
   await db.delete(rackShops).where(eq(rackShops.rackId, id))
   await db.delete(racks).where(eq(racks.id, id))
@@ -721,23 +818,49 @@ app.get('/api/tag-series', async (c) => {
 app.post('/api/tag-series', async (c) => {
   const user = c.get('user')
   const body = await c.req.json()
+  // ---- 输入校验 ----
+  const code = String(body.code || '').trim()
+  const name = String(body.name || '').trim()
+  if (!code) return c.json({ error: '系列编码不能为空' }, 400)
+  if (!name) return c.json({ error: '业务俗名不能为空' }, 400)
+  if (code.length > 500) return c.json({ error: '编码过长（≤500字）' }, 400)
+  if (name.length > 200) return c.json({ error: '俗名过长（≤200字）' }, 400)
+  const deptId = String(body.departmentId || '').trim()
+  const shopId = String(body.shopId || '').trim()
+  const rackId = String(body.rackId || '').trim()
+  if (!deptId || !shopId || !rackId) return c.json({ error: '部门、小店、货架必选' }, 400)
+  const level = Math.max(1, Math.min(20, Number(body.level) || 1))
+  const slot = Math.max(1, Math.min(20, Number(body.slot) || 1))
+  const cardCount = Math.max(1, Math.min(100, Number(body.cardCount) || 2))
   const id = genId()
   const ts = now()
   const db = createDb(c.env.DB)
+  // 引用存在性校验，避免脏数据
+  const [dept, shop, rack] = await Promise.all([
+    db.select().from(departments).where(eq(departments.id, deptId)).get(),
+    db.select().from(shops).where(eq(shops.id, shopId)).get(),
+    db.select().from(racks).where(eq(racks.id, rackId)).get(),
+  ])
+  if (!dept) return c.json({ error: '所选部门不存在' }, 400)
+  if (!shop) return c.json({ error: '所选小店不存在' }, 400)
+  if (!rack) return c.json({ error: '所选货架不存在' }, 400)
+  if (level > rack.levels) return c.json({ error: `层数超出货架最大层数（${rack.levels}）` }, 400)
+  if (slot > rack.capacity) return c.json({ error: `槽位超出货架每层容量（${rack.capacity}）` }, 400)
   // 事务：吊牌 + 操作日志 + 入库台账 原子写入
   await db.batch([
     db.insert(tagSeries).values({
       id,
-      code: body.code,
-      name: body.name,
-      cardCount: body.cardCount || 2,
-      departmentId: body.departmentId,
-      shopId: body.shopId,
-      rackId: body.rackId,
-      level: body.level,
-      slot: body.slot,
+      code,
+      name,
+      cardCount,
+      departmentId: deptId,
+      shopId,
+      rackId,
+      level,
+      slot,
       emoji: body.emoji || '🏷️',
       imageUrl: body.imageUrl || '',
+      stock: Number(body.stock) || 0,
       qrToken: body.qrToken || genId().replace(/-/g, '').slice(0, 12),
       // 电商预留字段（可选）
       platformCode: body.platformCode || null,
@@ -750,13 +873,13 @@ app.post('/api/tag-series', async (c) => {
     }),
     db.insert(operationLogs).values({
       id: genId(), userId: user.id, username: user.username, action: 'create', targetType: 'tag_series',
-      targetId: id, targetCode: body.code,
-      detail: JSON.stringify({ name: body.name, rackId: body.rackId, level: body.level, slot: body.slot }),
+      targetId: id, targetCode: code,
+      detail: JSON.stringify({ name, rackId, level, slot, stock: Number(body.stock) || 0 }),
       createdAt: ts,
     }),
     db.insert(stockMovements).values({
-      id: genId(), type: 'inbound', tagSeriesId: id, code: body.code, quantity: 1,
-      toLocation: JSON.stringify({ rackId: body.rackId, level: body.level, slot: body.slot }),
+      id: genId(), type: 'inbound', tagSeriesId: id, code, quantity: 1,
+      toLocation: JSON.stringify({ rackId, level, slot }),
       operator: user.username, operatorId: user.id, remark: '新增吊牌套（入库）', createdAt: ts,
     }),
   ])
@@ -771,19 +894,47 @@ app.put('/api/tag-series/:id', async (c) => {
   const db = createDb(c.env.DB)
   const old = await db.select().from(tagSeries).where(eq(tagSeries.id, id)).get()
   if (!old) return c.json({ error: 'Not found' }, 404)
-  const updates: Record<string, unknown> = {
-    code: body.code,
-    name: body.name,
-    cardCount: body.cardCount,
-    departmentId: body.departmentId,
-    shopId: body.shopId,
-    rackId: body.rackId,
-    level: body.level,
-    slot: body.slot,
-    emoji: body.emoji,
-    imageUrl: body.imageUrl,
-    updatedAt: now(),
+  // ---- 部分更新：仅更新传入字段（3D 拖拽只传位置，不覆盖其他字段） ----
+  const updates: Record<string, unknown> = { updatedAt: now() }
+  const nextCode = body.code !== undefined ? String(body.code).trim() : old.code
+  if (body.code !== undefined) {
+    if (!nextCode) return c.json({ error: '系列编码不能为空' }, 400)
+    if (nextCode.length > 500) return c.json({ error: '编码过长（≤500字）' }, 400)
+    updates.code = nextCode
   }
+  if (body.name !== undefined) {
+    const n = String(body.name).trim()
+    if (!n) return c.json({ error: '业务俗名不能为空' }, 400)
+    if (n.length > 200) return c.json({ error: '俗名过长（≤200字）' }, 400)
+    updates.name = n
+  }
+  if (body.cardCount !== undefined) updates.cardCount = Math.max(1, Math.min(100, Number(body.cardCount) || 2))
+  if (body.stock !== undefined) updates.stock = Math.max(0, Number(body.stock) || 0)
+  // 位置字段：传入时校验引用与范围
+  const targetRackId = body.rackId !== undefined ? String(body.rackId).trim() : old.rackId
+  const targetLevel = body.level !== undefined ? Math.max(1, Math.min(20, Number(body.level) || 1)) : old.level
+  const targetSlot = body.slot !== undefined ? Math.max(1, Math.min(20, Number(body.slot) || 1)) : old.slot
+  if (body.rackId !== undefined) updates.rackId = targetRackId
+  if (body.level !== undefined) updates.level = targetLevel
+  if (body.slot !== undefined) updates.slot = targetSlot
+  if (body.departmentId !== undefined) {
+    const deptOk = await db.select().from(departments).where(eq(departments.id, String(body.departmentId))).get()
+    if (!deptOk) return c.json({ error: '所选部门不存在' }, 400)
+    updates.departmentId = body.departmentId
+  }
+  if (body.shopId !== undefined) {
+    const shopOk = await db.select().from(shops).where(eq(shops.id, String(body.shopId))).get()
+    if (!shopOk) return c.json({ error: '所选小店不存在' }, 400)
+    updates.shopId = body.shopId
+  }
+  if (body.rackId !== undefined || body.level !== undefined || body.slot !== undefined) {
+    const rack = await db.select().from(racks).where(eq(racks.id, targetRackId)).get()
+    if (!rack) return c.json({ error: '所选货架不存在' }, 400)
+    if (targetLevel > rack.levels) return c.json({ error: `层数超出货架最大层数（${rack.levels}）` }, 400)
+    if (targetSlot > rack.capacity) return c.json({ error: `槽位超出货架每层容量（${rack.capacity}）` }, 400)
+  }
+  if (body.emoji !== undefined) updates.emoji = body.emoji
+  if (body.imageUrl !== undefined) updates.imageUrl = body.imageUrl
   // 电商预留字段（仅在传入时更新）
   if (body.platformCode !== undefined) updates.platformCode = body.platformCode
   if (body.stockStatus !== undefined) updates.stockStatus = body.stockStatus
@@ -792,23 +943,23 @@ app.put('/api/tag-series/:id', async (c) => {
   if (body.lastSyncAt !== undefined) updates.lastSyncAt = body.lastSyncAt
   // 位置变化 → move 日志 + 调货台账；否则 → update 日志（事务写入）
   const ts = now()
-  const moved = old.level !== body.level || old.slot !== body.slot || old.rackId !== body.rackId
+  const moved = old.rackId !== targetRackId || old.level !== targetLevel || old.slot !== targetSlot
   if (moved) {
     await db.batch([
       db.update(tagSeries).set(updates).where(eq(tagSeries.id, id)),
       db.insert(operationLogs).values({
         id: genId(), userId: user.id, username: user.username, action: 'move', targetType: 'tag_series',
-        targetId: id, targetCode: body.code || old.code,
+        targetId: id, targetCode: nextCode,
         detail: JSON.stringify({
           from: { rackId: old.rackId, level: old.level, slot: old.slot },
-          to: { rackId: body.rackId, level: body.level, slot: body.slot },
+          to: { rackId: targetRackId, level: targetLevel, slot: targetSlot },
         }),
         createdAt: ts,
       }),
       db.insert(stockMovements).values({
-        id: genId(), type: 'transfer', tagSeriesId: id, code: body.code || old.code, quantity: 1,
+        id: genId(), type: 'transfer', tagSeriesId: id, code: nextCode, quantity: 1,
         fromLocation: JSON.stringify({ rackId: old.rackId, level: old.level, slot: old.slot }),
-        toLocation: JSON.stringify({ rackId: body.rackId, level: body.level, slot: body.slot }),
+        toLocation: JSON.stringify({ rackId: targetRackId, level: targetLevel, slot: targetSlot }),
         operator: user.username, operatorId: user.id, createdAt: ts,
       }),
     ])
@@ -817,8 +968,8 @@ app.put('/api/tag-series/:id', async (c) => {
       db.update(tagSeries).set(updates).where(eq(tagSeries.id, id)),
       db.insert(operationLogs).values({
         id: genId(), userId: user.id, username: user.username, action: 'update', targetType: 'tag_series',
-        targetId: id, targetCode: body.code || old.code,
-        detail: JSON.stringify({ code: body.code, name: body.name, cardCount: body.cardCount }),
+        targetId: id, targetCode: nextCode,
+        detail: JSON.stringify({ code: nextCode, name: updates.name ?? old.name, cardCount: updates.cardCount ?? old.cardCount, stock: updates.stock ?? old.stock }),
         createdAt: ts,
       }),
     ])
@@ -1111,15 +1262,22 @@ app.post('/api/snapshots', async (c) => {
   const s = await db.select().from(settings).where(eq(settings.key, 'snapshots')).get()
   let list: any[] = []
   try { list = s ? JSON.parse(s.value) : [] } catch { list = [] }
+  const name = String(body.name || '').trim().slice(0, 50) || `方案 ${list.length + 1}`
   const item = {
     id: genId().replace(/-/g, '').slice(0, 10),
-    name: body.name || `方案 ${list.length + 1}`,
+    name,
     data: body.data || {},
     createdAt: now(),
   }
   list.unshift(item)
   await db.insert(settings).values({ key: 'snapshots', value: JSON.stringify(list), updatedAt: now() })
     .onConflictDoUpdate({ target: settings.key, set: { value: JSON.stringify(list), updatedAt: now() } })
+  // 日志：布局快照保存
+  await logOp(db, {
+    userId: user.id, username: user.username, action: 'snapshot', targetType: 'snapshot',
+    targetId: item.id, targetCode: name,
+    detail: JSON.stringify({ racks: (body.data?.racks || []).length, config: body.data?.config || {} }), createdAt: now(),
+  })
   return c.json(item, 201)
 })
 
@@ -1131,9 +1289,17 @@ app.delete('/api/snapshots/:id', async (c) => {
   const s = await db.select().from(settings).where(eq(settings.key, 'snapshots')).get()
   let list: any[] = []
   try { list = s ? JSON.parse(s.value) : [] } catch { list = [] }
+  const target = list.find(x => x.id === id)
   list = list.filter(x => x.id !== id)
   await db.insert(settings).values({ key: 'snapshots', value: JSON.stringify(list), updatedAt: now() })
     .onConflictDoUpdate({ target: settings.key, set: { value: JSON.stringify(list), updatedAt: now() } })
+  // 日志：删除快照
+  if (target) {
+    await logOp(db, {
+      userId: user.id, username: user.username, action: 'delete', targetType: 'snapshot',
+      targetId: id, targetCode: target.name || id, detail: JSON.stringify({ name: target.name }), createdAt: now(),
+    })
+  }
   return c.json({ success: true })
 })
 
@@ -1189,6 +1355,11 @@ app.get('/api/export/:type', async (c) => {
 
   const csv = header + rows.map(r => r.map(csvEscape).join(',')).join('\n')
   const filename = `${type}-${new Date().toISOString().slice(0, 10)}.csv`
+  // 日志：分类型导出
+  await logOp(db, {
+    userId: user.id, username: user.username, action: 'export', targetType: type,
+    targetCode: type, detail: JSON.stringify({ rows: rows.length }), createdAt: now(),
+  })
   return new Response('\uFEFF' + csv, {
     headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="${filename}"` },
   })
@@ -1234,6 +1405,11 @@ app.get('/api/export', async (c) => {
   }
 
   const csv = SINGLE_CSV_HEADER + '\n' + lines.join('\n')
+  // 日志：导出全部数据
+  await logOp(db, {
+    userId: user.id, username: user.username, action: 'export', targetType: 'all',
+    targetCode: 'csv', detail: JSON.stringify({ lines: lines.length, types: ['department', 'shop', 'shelf', 'tag'] }), createdAt: now(),
+  })
   return new Response('\uFEFF' + csv, {
     headers: {
       'Content-Type': 'text/csv; charset=utf-8',
@@ -1361,6 +1537,7 @@ app.post('/api/import', async (c) => {
   for (const r of groups.department) {
     const name = String(r[1] || '').trim()
     if (!name) { departmentR.errors.push(`部门名称为空：${JSON.stringify(r)}`); continue }
+    if (name.length > 50) { departmentR.errors.push(`部门「${name}」名称过长，跳过`); continue }
     const dup = await db.select().from(departments).where(eq(departments.name, name)).get()
     if (dup) { departmentR.skipped++; departmentR.errors.push(`部门「${name}」已存在，跳过`); continue }
     await db.insert(departments).values({ id: genId(), name, createdAt: ts, updatedAt: ts })
@@ -1372,6 +1549,7 @@ app.post('/api/import', async (c) => {
     const deptName = String(r[1] || '').trim()
     const name = String(r[2] || '').trim()
     if (!deptName || !name) { shopR.errors.push(`部门/小店名称为空：${JSON.stringify(r)}`); continue }
+    if (deptName.length > 50 || name.length > 50) { shopR.errors.push(`小店「${name}」名称过长，跳过`); continue }
     const dept = await db.select().from(departments).where(eq(departments.name, deptName)).get()
     if (!dept) { shopR.errors.push(`部门「${deptName}」不存在，跳过小店「${name}」`); continue }
     const dup = await db.select().from(shops).where(and(eq(shops.name, name), eq(shops.departmentId, dept.id))).get()
@@ -1384,12 +1562,13 @@ app.post('/api/import', async (c) => {
   for (const r of groups.shelf) {
     const name = String(r[3] || '').trim()
     if (!name) { shelfR.errors.push(`货架名称为空：${JSON.stringify(r)}`); continue }
+    if (name.length > 50) { shelfR.errors.push(`货架「${name}」名称过长，跳过`); continue }
     const dup = await db.select().from(racks).where(eq(racks.name, name)).get()
     if (dup) { shelfR.skipped++; shelfR.errors.push(`货架「${name}」已存在，跳过`); continue }
     await db.insert(racks).values({
       id: genId(), name,
-      levels: Number(r[4]) || 5,
-      capacity: Number(r[5]) || 4,
+      levels: Math.max(1, Math.min(20, Number(r[4]) || 5)),
+      capacity: Math.max(1, Math.min(20, Number(r[5]) || 4)),
       createdAt: ts, updatedAt: ts,
     })
     shelfR.success++
@@ -1400,6 +1579,7 @@ app.post('/api/import', async (c) => {
     const code = String(r[6] || '').trim()
     const name = String(r[7] || '').trim()
     if (!code || !name) { tagR.errors.push(`编码/俗名为空：${JSON.stringify(r)}`); continue }
+    if (code.length > 500 || name.length > 200) { tagR.errors.push(`吊牌「${code}」编码/俗名过长，跳过`); continue }
     const dup = await db.select().from(tagSeries).where(eq(tagSeries.code, code)).get()
     if (dup) { tagR.skipped++; tagR.errors.push(`吊牌编码「${code}」已存在，跳过`); continue }
     const deptName = String(r[1] || '').trim()

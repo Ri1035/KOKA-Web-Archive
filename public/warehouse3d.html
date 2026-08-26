@@ -345,7 +345,7 @@
 
     // ==================== 状态 ====================
     // 是否管理员编辑入口（URL ?edit=1，由侧边菜单按系统权限传入）
-    const isEditMode = new URLSearchParams(location.search).get('edit') === '1'
+    let isEditMode = new URLSearchParams(location.search).get('edit') === '1'
 
     // 待摆放区（暂存区）：存放未保存 3D 坐标的货架，位于正式仓库后方
     let STAGING = { x: 0, z: -44, w: 60, d: 12 }
@@ -411,23 +411,34 @@
       showToast('视角已重置')
     }
 
-    // ==================== 资源管理（dispose 销毁） ====================
+    // ==================== 资源管理（dispose 销毁，防内存泄漏） ====================
     let sceneObjects = []
     function track(obj) { sceneObjects.push(obj) }
+    function disposeMaterial(m) {
+      if (!m) return
+      try {
+        // 材质贴图（如 CanvasTexture 标签）一并释放
+        if (m.map) { try { m.map.dispose() } catch { /* 忽略 */ } }
+        m.dispose()
+      } catch { /* 忽略 */ }
+    }
     function clearScene() {
       for (const o of sceneObjects) {
-        // 递归 dispose 子对象几何体/材质（货架 group 场景）
+        // 递归 dispose 子对象几何体/材质/贴图（货架 group 场景）
         if (o.traverse) {
           o.traverse((child) => {
             if (child.geometry) { try { child.geometry.dispose() } catch { /* 忽略 */ } }
             if (child.material) {
               const mats = Array.isArray(child.material) ? child.material : [child.material]
-              mats.forEach(m => { try { m.dispose() } catch { /* 忽略 */ } })
+              mats.forEach(disposeMaterial)
             }
           })
         } else {
           if (o.geometry) { try { o.geometry.dispose() } catch { /* 忽略 */ } }
-          if (o.material) { try { o.material.dispose() } catch { /* 忽略 */ } }
+          if (o.material) {
+            const mats = Array.isArray(o.material) ? o.material : [o.material]
+            mats.forEach(disposeMaterial)
+          }
         }
         scene.remove(o)
       }
@@ -825,7 +836,7 @@
 
       // 预留：iframe 内将 sku 回传父页面（对接现有 box-wms 仓库找货）
       if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'BOX3D_TAG_CLICK', sku: box.sku }, '*')
+        window.parent.postMessage({ type: 'BOX3D_TAG_CLICK', sku: box.sku }, window.location.origin)
       }
     }
     $('popup-close').addEventListener('click', () => $('tag-popup').classList.remove('show'))
@@ -837,9 +848,12 @@
     })
 
     // ==================== iframe 跨页面对接（保留 postMessage） ====================
-    // ① 接收父页面 sku 搜索指令：parent.postMessage({ type:'SEARCH_SKU', sku }, '*')
+    // ① 接收父页面 sku 搜索指令：parent.postMessage({ type:'SEARCH_SKU', sku }, origin)
     // ② 点击周转箱已通过 BOX3D_TAG_CLICK 回传
+    // 安全：校验消息来源 origin（仅接受本系统同源页面），防跨站消息伪造
+    const PARENT_ORIGIN = window.location.origin
     window.addEventListener('message', (event) => {
+      if (event.origin !== PARENT_ORIGIN) return   // origin 校验，非本系统来源直接忽略
       const data = event.data
       if (!data || typeof data !== 'object') return
       if (data.type === 'SEARCH_SKU' && data.sku != null) {
@@ -944,8 +958,23 @@
 
     editToggleBtn.addEventListener('click', () => setEditOn(!state.editOn))
     $('edit-close').addEventListener('click', () => setEditOn(false))
-    if (isEditMode) editToggleBtn.style.display = 'inline-block'
-    else editToggleBtn.style.display = 'none'   // 配货员无编辑入口
+
+    // 权限校验：即使 URL 带 ?edit=1，配货员（账号功能启用时）也不能编辑
+    function applyEditVisibility() {
+      if (isEditMode) editToggleBtn.style.display = 'inline-block'
+      else editToggleBtn.style.display = 'none'   // 配货员无编辑入口
+    }
+    async function verifyEditPermission() {
+      if (!isEditMode) return
+      try {
+        const me = await apiFetch('/api/auth/me')
+        if (me.role !== 'admin') {
+          isEditMode = false          // 非管理员：禁用编辑入口（后端写操作仍有 403 兜底）
+          if (state.editOn) setEditOn(false)
+        }
+      } catch { /* 免登录/未登录：后端以 guest/admin 放行，视为可编辑 */ }
+      applyEditVisibility()
+    }
 
     // ==================== 3D 编辑面板 ====================
     function fillEditPanel() {
@@ -1163,6 +1192,8 @@
     })
 
     // ==================== 启动 ====================
+    applyEditVisibility()
+    verifyEditPermission()
     loadData()
     updateHistoryButtons()
   </script>
