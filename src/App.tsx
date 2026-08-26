@@ -25,11 +25,17 @@ const warehouseNavItems: { key: Page; label: string; icon: string }[] = [
 function App() {
   const [page, setPage] = useState<Page>('findTag')
   const [warehouseOpen, setWarehouseOpen] = useState(false)
+  const [mobileOpen, setMobileOpen] = useState(false)
+
+  const navigate = (p: Page) => {
+    setPage(p)
+    setMobileOpen(false)
+  }
 
   const NavButton = ({ item }: { item: { key: Page; label: string; icon: string } }) => (
     <button
       key={item.key}
-      onClick={() => setPage(item.key)}
+      onClick={() => navigate(item.key)}
       className={`w-full flex items-center gap-3 px-6 py-3 text-sm transition-colors ${
         page === item.key
           ? 'bg-blue-600 text-white border-r-2 border-blue-400'
@@ -43,73 +49,103 @@ function App() {
     </button>
   )
 
+  const SidebarContent = (
+    <>
+      <div className="px-6 py-5 border-b border-slate-700">
+        <h1 className="text-lg font-bold tracking-wide">BOX WMS</h1>
+        <p className="text-xs text-slate-400 mt-0.5">仓库管理系统</p>
+      </div>
+      <nav className="flex-1 py-2 overflow-y-auto">
+        {/* 仓库找货：系统主页，导航最顶部 */}
+        <NavButton item={{ key: 'findTag', label: '仓库找货', icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7' }} />
+
+        {/* 个人主页 */}
+        <NavButton item={{ key: 'home', label: '个人主页', icon: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z' }} />
+
+        {/* 仓管面板：折叠菜单，默认收起 */}
+        <button
+          onClick={() => setWarehouseOpen(!warehouseOpen)}
+          className={`w-full flex items-center justify-between px-6 py-3 text-sm transition-colors ${
+            warehouseOpen ? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+          }`}
+        >
+          <span className="flex items-center gap-3">
+            <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+            </svg>
+            <span>仓管面板</span>
+          </span>
+          <svg
+            className={`w-4 h-4 transition-transform ${warehouseOpen ? 'rotate-180' : ''}`}
+            fill="none" stroke="currentColor" viewBox="0 0 24 24"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        {warehouseOpen && (
+          <div className="bg-slate-800/60">
+            {warehouseNavItems.map((item) => (
+              <button
+                key={item.key}
+                onClick={() => navigate(item.key)}
+                className={`w-full flex items-center gap-3 pl-14 pr-6 py-2.5 text-sm transition-colors ${
+                  page === item.key
+                    ? 'bg-blue-600 text-white'
+                    : 'text-slate-400 hover:bg-slate-800 hover:text-white'
+                }`}
+              >
+                <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d={item.icon} />
+                </svg>
+                <span>{item.label}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </nav>
+      <div className="px-6 py-4 border-t border-slate-700">
+        <p className="text-xs text-slate-500">v0.8.0 · Cloudflare</p>
+      </div>
+    </>
+  )
+
   return (
     <div className="flex h-screen bg-gray-50">
-      {/* Sidebar */}
-      <aside className="w-60 bg-slate-900 text-white flex flex-col flex-shrink-0">
-        <div className="px-6 py-5 border-b border-slate-700">
-          <h1 className="text-lg font-bold tracking-wide">BOX WMS</h1>
-          <p className="text-xs text-slate-400 mt-0.5">仓库管理系统</p>
-        </div>
-        <nav className="flex-1 py-2 overflow-y-auto">
-          {/* 仓库找货：系统主页，导航最顶部 */}
-          <NavButton item={{ key: 'findTag', label: '仓库找货', icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7' }} />
-
-          {/* 个人主页 */}
-          <NavButton item={{ key: 'home', label: '个人主页', icon: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z' }} />
-
-          {/* 仓管面板：折叠菜单，默认收起 */}
-          <button
-            onClick={() => setWarehouseOpen(!warehouseOpen)}
-            className={`w-full flex items-center justify-between px-6 py-3 text-sm transition-colors ${
-              warehouseOpen ? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white'
-            }`}
-          >
-            <span className="flex items-center gap-3">
-              <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-              </svg>
-              <span>仓管面板</span>
-            </span>
-            <svg
-              className={`w-4 h-4 transition-transform ${warehouseOpen ? 'rotate-180' : ''}`}
-              fill="none" stroke="currentColor" viewBox="0 0 24 24"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+      {/* 移动端顶栏 */}
+      <div className="md:hidden fixed top-0 inset-x-0 z-40 bg-slate-900 text-white flex items-center justify-between px-4 py-3">
+        <div className="flex items-center gap-2">
+          <button onClick={() => setMobileOpen(true)} className="p-1.5 rounded hover:bg-slate-800" title="打开菜单">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
             </svg>
           </button>
-
-          {warehouseOpen && (
-            <div className="bg-slate-800/60">
-              {warehouseNavItems.map((item) => (
-                <button
-                  key={item.key}
-                  onClick={() => setPage(item.key)}
-                  className={`w-full flex items-center gap-3 pl-14 pr-6 py-2.5 text-sm transition-colors ${
-                    page === item.key
-                      ? 'bg-blue-600 text-white'
-                      : 'text-slate-400 hover:bg-slate-800 hover:text-white'
-                  }`}
-                >
-                  <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d={item.icon} />
-                  </svg>
-                  <span>{item.label}</span>
-                </button>
-              ))}
-            </div>
-          )}
-        </nav>
-        <div className="px-6 py-4 border-t border-slate-700">
-          <p className="text-xs text-slate-500">v0.5.0 · Cloudflare</p>
+          <h1 className="font-bold">BOX WMS</h1>
         </div>
+        <span className="text-xs text-slate-400">仓库找货</span>
+      </div>
+
+      {/* 移动端抽屉遮罩 */}
+      {mobileOpen && (
+        <div className="md:hidden fixed inset-0 bg-black/50 z-40" onClick={() => setMobileOpen(false)} />
+      )}
+
+      {/* 侧边栏：桌面常显，移动端抽屉 */}
+      <aside className={`
+        w-60 bg-slate-900 text-white flex flex-col flex-shrink-0
+        fixed md:static inset-y-0 left-0 z-50 md:z-auto
+        transform transition-transform duration-200
+        ${mobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}
+        pt-14 md:pt-0
+      `}>
+        {SidebarContent}
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-auto">
-        {page === 'home' && <PersonalHome onNavigate={setPage} />}
+      <main className="flex-1 overflow-auto pt-14 md:pt-0">
+        {page === 'home' && <PersonalHome onNavigate={navigate} />}
         {page === 'findTag' && <FindTag />}
-        {page === 'dashboard' && <Dashboard onNavigate={setPage} />}
+        {page === 'dashboard' && <Dashboard onNavigate={navigate} />}
         {page === 'warehouses' && <Warehouses />}
         {page === 'products' && <Products />}
         {page === 'inventory' && <Inventory />}

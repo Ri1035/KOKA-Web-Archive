@@ -49,9 +49,9 @@ export default function PersonalHome({ onNavigate }: { onNavigate: (page: Page) 
   ]
 
   return (
-    <div className="p-8 max-w-4xl">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-4xl">
       {/* 欢迎横幅 */}
-      <div className="bg-gradient-to-r from-slate-800 to-slate-700 rounded-xl p-8 mb-8 text-white shadow-lg">
+      <div className="bg-gradient-to-r from-slate-800 to-slate-700 rounded-xl p-5 sm:p-8 mb-6 sm:mb-8 text-white shadow-lg">
         <p className="text-sm text-slate-300 mb-2">{greeting}，KOKA</p>
         <h2 className="text-2xl font-bold mb-1">BOX WMS 个人主页</h2>
         <p className="text-sm text-slate-400">常用功能一键直达 · {loading ? '加载中...' : `${departments.length} 部门 · ${shops.length} 小店 · ${racks.length} 货架 · ${tags.length} 吊牌系列`}</p>

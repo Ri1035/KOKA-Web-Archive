@@ -43,6 +43,10 @@ export default function FindTag() {
   const [selectedRack, setSelectedRack] = useState<Rack | null>(null)
   const [selectedTag, setSelectedTag] = useState<TagSeries | null>(null)
 
+  // 拖拽调整位置
+  const [draggedTag, setDraggedTag] = useState<TagSeries | null>(null)
+  const [dragOver, setDragOver] = useState<{ level: number; slot: number } | null>(null)
+
   // 吊牌表单
   const [showForm, setShowForm] = useState(false)
   const [editing, setEditing] = useState<TagSeries | null>(null)
@@ -82,13 +86,15 @@ export default function FindTag() {
     [shops, form.departmentId],
   )
 
-  // 搜索匹配：编码/俗名
+  // 搜索匹配：编码/俗名（支持 ; 分隔多值，任一值命中即匹配）
   const matchedIds = useMemo(() => {
     const q = search.trim().toLowerCase()
     if (!q) return new Set<string>()
     const set = new Set<string>()
     tags.forEach(t => {
-      if (t.code.toLowerCase().includes(q) || t.name.toLowerCase().includes(q)) set.add(t.id)
+      const codes = (t.code || '').split(';').map(v => v.trim().toLowerCase())
+      const names = (t.name || '').split(';').map(v => v.trim().toLowerCase())
+      if (codes.some(v => v.includes(q)) || names.some(v => v.includes(q))) set.add(t.id)
     })
     return set
   }, [search, tags])
@@ -242,15 +248,47 @@ export default function FindTag() {
     load()
   }
 
+  // 拖拽落位：移动或交换吊牌套位置
+  const moveTag = async (target: TagSeries | null, rack: Rack, level: number, slot: number) => {
+    const src = draggedTag
+    if (!src) return
+    setDraggedTag(null)
+    setDragOver(null)
+    if (src.id === target?.id) return
+    if (src.rackId === rack.id && src.level === level && src.slot === slot) return
+    try {
+      if (target) {
+        // 目标槽位已占用 → 交换位置
+        await api.updateTagSeries(src.id, { level, slot })
+        await api.updateTagSeries(target.id, { level: src.level, slot: src.slot })
+        showToast(`已交换：${src.code} ↔ ${target.code}`)
+      } else {
+        await api.updateTagSeries(src.id, { level, slot })
+        showToast(`${src.code} 已移至 第${level}层 第${slot}位`)
+      }
+      load()
+    } catch (e) {
+      alert('移动失败：' + (e as Error).message)
+    }
+  }
+
   if (loading) return <div className="p-8 text-gray-500">加载中...</div>
 
-  // 货架详情弹窗内的吊牌槽位渲染
+  // 货架详情弹窗内的吊牌槽位渲染（支持拖拽）
   const renderSlot = (rack: Rack, t: TagSeries | null, level: number, slot: number) => {
+    const isOver = dragOver?.level === level && dragOver?.slot === slot
+
+    const dropProps = adminMode ? {
+      onDragOver: (e: React.DragEvent) => { e.preventDefault(); setDragOver({ level, slot }) },
+      onDragLeave: () => setDragOver(prev => (prev?.level === level && prev?.slot === slot ? null : prev)),
+      onDrop: (e: React.DragEvent) => { e.preventDefault(); moveTag(t, rack, level, slot) },
+    } : {}
+
     if (!t) {
       if (!adminMode) {
         return (
           <div
-            className="w-full min-h-[104px] rounded-lg border-2 border-dashed border-gray-100 bg-gray-50/50 flex flex-col items-center justify-center gap-1 text-gray-300"
+            className={`w-full min-h-[104px] rounded-lg border-2 border-dashed border-gray-100 bg-gray-50/50 flex flex-col items-center justify-center gap-1 text-gray-300 ${isOver ? 'border-blue-400 bg-blue-50' : ''}`}
             title="空位"
           >
             <span className="text-[10px]">空位</span>
@@ -258,80 +296,108 @@ export default function FindTag() {
         )
       }
       return (
-        <button
-          onClick={() => openCreate(rack, level, slot)}
-          className="w-full min-h-[104px] rounded-lg border-2 border-dashed border-gray-200 hover:border-blue-400 hover:bg-blue-50/50 transition-colors flex flex-col items-center justify-center gap-1 text-gray-300 hover:text-blue-500"
-          title="点击新增吊牌套"
+        <div
+          {...dropProps}
+          className={`relative w-full min-h-[104px] rounded-lg border-2 border-dashed transition-colors flex flex-col items-center justify-center gap-1 ${
+            isOver ? 'border-blue-500 bg-blue-50 text-blue-500' : 'border-gray-200 text-gray-300 hover:border-blue-300 hover:bg-blue-50/50'
+          }`}
+          title="点击新增 · 或拖入吊牌至此"
         >
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 4v16m8-8H4" />
-          </svg>
-          <span className="text-[10px]">空位</span>
-        </button>
+          <button
+            onClick={() => openCreate(rack, level, slot)}
+            className="w-full h-full flex flex-col items-center justify-center gap-1"
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 4v16m8-8H4" />
+            </svg>
+            <span className="text-[10px]">空位</span>
+          </button>
+          {isOver && <span className="absolute bottom-1 text-[9px]">放开放置</span>}
+        </div>
       )
     }
 
     const isMatched = matchedIds.has(t.id)
     const dimmed = isDimmed(t)
+    const isDragging = draggedTag?.id === t.id
 
     return (
       <div
-        ref={el => { cardRefs.current[t.id] = el }}
-        onClick={() => setSelectedTag(t)}
-        className={`w-full min-h-[104px] rounded-lg border overflow-hidden flex flex-col transition-all relative cursor-pointer ${
-          dimmed
-            ? 'border-gray-100 opacity-40 hover:opacity-70'
-            : isMatched
-              ? 'border-amber-400 ring-4 ring-amber-200 shadow-lg shadow-amber-100 animate-pulse cursor-pointer'
-              : 'border-gray-200 shadow-sm hover:shadow-md hover:border-blue-300'
+        {...dropProps}
+        className={`relative w-full min-h-[104px] rounded-lg border transition-all ${
+          isOver
+            ? 'border-blue-500 ring-4 ring-blue-200 bg-blue-50'
+            : 'border-transparent'
         }`}
-        style={isMatched ? { zIndex: 10 } : undefined}
-        title={`点击查看详情：${t.code} · ${t.name}`}
+        title={adminMode ? '拖拽此吊牌到其他位置' : undefined}
       >
-        <div className="h-14 bg-gradient-to-br from-slate-50 to-slate-100 relative flex items-center justify-center overflow-hidden flex-shrink-0">
-          {t.imageUrl ? (
-            <img src={t.imageUrl} alt={t.name} className="w-full h-full object-cover" loading="lazy" />
-          ) : (
-            <span className="text-2xl leading-none">{t.emoji || '🏷️'}</span>
+        <div
+          ref={el => { cardRefs.current[t.id] = el }}
+          onClick={() => setSelectedTag(t)}
+          draggable={adminMode}
+          onDragStart={e => {
+            e.stopPropagation()
+            setDraggedTag(t)
+            e.dataTransfer.effectAllowed = 'move'
+          }}
+          onDragEnd={() => { setDraggedTag(null); setDragOver(null) }}
+          className={`w-full min-h-[104px] rounded-lg border overflow-hidden flex flex-col transition-all relative ${
+            isDragging
+              ? 'opacity-40 ring-2 ring-blue-400'
+              : dimmed
+                ? 'border-gray-100 opacity-40 hover:opacity-70'
+                : isMatched
+                  ? 'border-amber-400 ring-4 ring-amber-200 shadow-lg shadow-amber-100 animate-pulse cursor-pointer'
+                  : 'border-gray-200 shadow-sm hover:shadow-md hover:border-blue-300'
+          } ${adminMode ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'}`}
+          style={isMatched ? { zIndex: 10 } : undefined}
+          title={adminMode ? `拖拽调整位置 · ${t.code} · ${t.name}` : `点击查看详情：${t.code} · ${t.name}`}
+        >
+          <div className="h-14 bg-gradient-to-br from-slate-50 to-slate-100 relative flex items-center justify-center overflow-hidden flex-shrink-0">
+            {t.imageUrl ? (
+              <img src={t.imageUrl} alt={t.name} className="w-full h-full object-cover" loading="lazy" />
+            ) : (
+              <span className="text-2xl leading-none">{t.emoji || '🏷️'}</span>
+            )}
+            <span
+              className="absolute bottom-0.5 right-0.5 w-4 h-4 rounded bg-white/80 border border-gray-200 flex items-center justify-center text-[8px] text-gray-400"
+              title="图片插槽（支持上传）"
+            >📷</span>
+          </div>
+          <div className={`px-2 py-1.5 flex-1 flex flex-col justify-center ${isMatched ? 'bg-amber-50' : 'bg-white'}`}>
+            <p className="font-mono text-xs font-bold text-gray-800 truncate">{t.code}</p>
+            <p className="text-[11px] text-gray-500 truncate">{t.name}</p>
+            <p className="text-[10px] text-blue-600 mt-0.5">{t.cardCount} 张/套</p>
+            {(t.departmentName || t.shopName) && (
+              <p className="text-[9px] text-gray-400 truncate mt-0.5">
+                {t.departmentName || ''}{t.shopName ? ` · ${t.shopName}` : ''}
+              </p>
+            )}
+          </div>
+          {isMatched && (
+            <span className="absolute -top-2 left-1/2 -translate-x-1/2 bg-amber-500 text-white text-[10px] px-2 py-0.5 rounded-full whitespace-nowrap shadow">已找到</span>
           )}
-          <span
-            className="absolute bottom-0.5 right-0.5 w-4 h-4 rounded bg-white/80 border border-gray-200 flex items-center justify-center text-[8px] text-gray-400"
-            title="图片插槽（支持上传）"
-          >📷</span>
         </div>
-        <div className={`px-2 py-1.5 flex-1 flex flex-col justify-center ${isMatched ? 'bg-amber-50' : 'bg-white'}`}>
-          <p className="font-mono text-xs font-bold text-gray-800 truncate">{t.code}</p>
-          <p className="text-[11px] text-gray-500 truncate">{t.name}</p>
-          <p className="text-[10px] text-blue-600 mt-0.5">{t.cardCount} 张/套</p>
-          {(t.departmentName || t.shopName) && (
-            <p className="text-[9px] text-gray-400 truncate mt-0.5">
-              {t.departmentName || ''}{t.shopName ? ` · ${t.shopName}` : ''}
-            </p>
-          )}
-        </div>
-        {isMatched && (
-          <span className="absolute -top-2 left-1/2 -translate-x-1/2 bg-amber-500 text-white text-[10px] px-2 py-0.5 rounded-full whitespace-nowrap shadow">已找到</span>
-        )}
       </div>
     )
   }
 
   return (
-    <div className="p-8">
+    <div className="p-4 sm:p-6 lg:p-8">
       {/* 顶部工具栏 */}
-      <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-3">
         <div>
-          <h2 className="text-2xl font-bold text-gray-800">仓库找货</h2>
-          <p className="text-gray-500 text-sm mt-1">
+          <h2 className="text-xl sm:text-2xl font-bold text-gray-800">仓库找货</h2>
+          <p className="text-gray-500 text-xs sm:text-sm mt-1">
             {departments.length} 个部门 · {shops.length} 个小店 · {racks.length} 组货架 · {tags.length} 个系列
             {!adminMode && <span className="ml-2 text-gray-400">· 只读模式</span>}
             {adminMode && <span className="ml-2 text-amber-600 font-medium">· 管理员模式</span>}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             onClick={() => setAdminMode(!adminMode)}
-            className={`px-4 py-2 rounded-lg text-sm transition-colors ${
+            className={`px-3 sm:px-4 py-2 rounded-lg text-sm transition-colors ${
               adminMode
                 ? 'bg-amber-600 text-white hover:bg-amber-700'
                 : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'
@@ -342,11 +408,11 @@ export default function FindTag() {
           </button>
           {adminMode && (
             <>
-              <button onClick={() => setShowDeptForm(true)} className="px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-50">+ 新增部门</button>
-              <button onClick={() => setShowShopForm(true)} className="px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-50">+ 新增小店</button>
-              <button onClick={openCreateRack} className="px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-50">+ 新增货架</button>
+              <button onClick={() => setShowDeptForm(true)} className="px-3 sm:px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-50">+ 部门</button>
+              <button onClick={() => setShowShopForm(true)} className="px-3 sm:px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-50">+ 小店</button>
+              <button onClick={openCreateRack} className="px-3 sm:px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-50">+ 货架</button>
               {racks.length > 0 && (
-                <button onClick={() => openCreate(racks[0])} className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700">+ 新增吊牌套</button>
+                <button onClick={() => openCreate(racks[0])} className="px-3 sm:px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700">+ 吊牌套</button>
               )}
             </>
           )}
@@ -473,7 +539,7 @@ export default function FindTag() {
           onClick={() => { setSelectedRack(null); setSelectedTag(null) }}
         >
           <div
-            className="bg-white rounded-xl shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto cursor-default"
+            className="bg-white rounded-xl shadow-xl w-[calc(100%-2rem)] sm:w-full max-w-4xl max-h-[90vh] overflow-y-auto cursor-default"
             onClick={e => e.stopPropagation()}
           >
             {/* 弹窗头 */}
@@ -538,10 +604,10 @@ export default function FindTag() {
           onClick={() => setSelectedTag(null)}
         >
           <div
-            className="bg-white rounded-xl shadow-xl w-[420px] max-h-[90vh] overflow-y-auto cursor-default"
+            className="bg-white rounded-xl shadow-xl w-[calc(100%-2rem)] sm:w-[420px] max-h-[90vh] overflow-y-auto cursor-default"
             onClick={e => e.stopPropagation()}
           >
-            <div className="h-64 bg-gradient-to-br from-slate-50 to-slate-200 relative flex items-center justify-center overflow-hidden rounded-t-xl">
+            <div className="h-56 sm:h-64 bg-gradient-to-br from-slate-50 to-slate-200 relative flex items-center justify-center overflow-hidden rounded-t-xl">
               {selectedTag.imageUrl ? (
                 <img src={selectedTag.imageUrl} alt={selectedTag.name} className="w-full h-full object-contain" />
               ) : (
@@ -604,7 +670,7 @@ export default function FindTag() {
       {/* 新增/编辑吊牌套弹窗 */}
       {showForm && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl p-6 w-[560px] shadow-xl max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-xl p-6 w-[calc(100%-2rem)] sm:w-[560px] shadow-xl max-h-[90vh] overflow-y-auto">
             <h3 className="text-lg font-semibold mb-4">{editing ? `编辑 ${editing.code}` : '新增吊牌套'}</h3>
             <div className="flex gap-4 mb-5">
               <div className="w-24 h-28 rounded-lg border border-gray-200 bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center overflow-hidden flex-shrink-0 relative">
@@ -643,13 +709,13 @@ export default function FindTag() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm text-gray-600 mb-1">系列编码 *</label>
-                <input value={form.code} onChange={e => setForm({ ...form, code: e.target.value.toUpperCase() })} placeholder="如 QC001"
+                <label className="block text-sm text-gray-600 mb-1">系列编码 *（多个用 ; 分隔）</label>
+                <input value={form.code} onChange={e => setForm({ ...form, code: e.target.value.toUpperCase() })} placeholder="如 QC001 或 QC001;QC002"
                   className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500 font-mono" />
               </div>
               <div>
-                <label className="block text-sm text-gray-600 mb-1">业务俗名 *</label>
-                <input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="如 绿地款"
+                <label className="block text-sm text-gray-600 mb-1">业务俗名 *（多个用 ; 分隔）</label>
+                <input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="如 绿地款 或 绿地款;春日款"
                   className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500" />
               </div>
               <div>
@@ -730,7 +796,7 @@ export default function FindTag() {
       {/* 货架新增/编辑弹窗 */}
       {showRackForm && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl p-6 w-[440px] shadow-xl max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-xl p-6 w-[calc(100%-2rem)] sm:w-[440px] shadow-xl max-h-[90vh] overflow-y-auto">
             <h3 className="text-lg font-semibold mb-4">{editingRack ? `配置货架 ${editingRack.name}` : '新增货架'}</h3>
             <div className="space-y-4">
               <div>
@@ -807,7 +873,7 @@ export default function FindTag() {
       {/* 新增部门弹窗 */}
       {showDeptForm && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl p-6 w-[340px] shadow-xl">
+          <div className="bg-white rounded-xl p-6 w-[calc(100%-2rem)] sm:w-[340px] shadow-xl">
             <h3 className="text-lg font-semibold mb-4">新增部门</h3>
             <input value={deptForm.name} onChange={e => setDeptForm({ name: e.target.value })} placeholder="部门名称，如 女装部" autoFocus
               className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500" />
@@ -822,7 +888,7 @@ export default function FindTag() {
       {/* 新增小店弹窗 */}
       {showShopForm && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl p-6 w-[340px] shadow-xl">
+          <div className="bg-white rounded-xl p-6 w-[calc(100%-2rem)] sm:w-[340px] shadow-xl">
             <h3 className="text-lg font-semibold mb-4">新增小店</h3>
             <div className="space-y-4">
               <div>
