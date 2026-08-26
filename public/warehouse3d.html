@@ -275,6 +275,7 @@
       </div>
       <div class="panel-section">
         <button id="save-all" class="btn-block">💾 保存到系统（同步仓库找货）</button>
+        <button id="save-pos" class="btn-ghost" style="background:#059669;color:#fff;border:none;">📍 保存货架位置（仅坐标入库）</button>
         <div class="action-row">
           <button id="undo-btn">↩ 撤销</button>
           <button id="redo-btn">↪ 重做</button>
@@ -346,9 +347,12 @@
     // 是否管理员编辑入口（URL ?edit=1，由侧边菜单按系统权限传入）
     const isEditMode = new URLSearchParams(location.search).get('edit') === '1'
 
+    // 待摆放区（暂存区）：存放未保存 3D 坐标的货架，位于正式仓库后方
+    let STAGING = { x: 0, z: -44, w: 60, d: 12 }
+
     const state = {
       config: { width: 90, depth: 60, boxW: 1.5, boxH: 0.6, boxD: 1.5, levelH: 1.8 },
-      racks: [],      // [{ id, name, levels, capacity, x, z, width, depth, coordsSet }]
+      racks: [],      // [{ id, name, levels, capacity, x, z, width, depth, coordsSet, _placed }]
       tags: [],       // 吊牌（周转箱）数据，来自仓库找货同源
       tagsOriginal: [], // 加载时的原始位置快照（用于同步 tags 变更）
       boxes: [],      // 渲染后的周转箱引用
@@ -452,6 +456,20 @@
     function calcRackDepth(rack) {
       return rack.depth != null && rack.depth > 0 ? rack.depth : state.config.boxD + 0.5
     }
+    // 待摆放区格子：未保存坐标的货架在框体内按网格排布（不自动进入正式仓库区域）
+    function stagingSlot(rack) {
+      const pending = state.racks.filter(r => !r.coordsSet && !r._placed)
+      const idx = Math.max(0, pending.indexOf(rack))
+      const perRow = Math.max(2, Math.floor(STAGING.w / 12))
+      const cols = Math.max(perRow, Math.ceil(pending.length / 2))
+      const cx = (idx % cols) - (cols - 1) / 2
+      const cz = Math.floor(idx / cols) - 0.5
+      return { x: STAGING.x + cx * 11, z: STAGING.z + cz * 11 }
+    }
+    // 货架渲染位置：已保存/本次已拖拽 → 用坐标；否则 → 待摆放区
+    function renderRackPos(rack) {
+      return (rack.coordsSet || rack._placed) ? { x: rack.x, z: rack.z } : stagingSlot(rack)
+    }
     // 计算某货架某层某槽位的绝对坐标（供拖拽吸附）
     function calcSlotPos(rack, level, slot) {
       const cfg = state.config
@@ -459,13 +477,18 @@
       const len = calcRackLen(rack)
       const y = (level - 1) * cfg.levelH + 0.12 + cfg.boxH / 2
       const localX = -len / 2 + (slot - 1) * (cfg.boxW + gap) + cfg.boxW / 2
-      return new THREE.Vector3(rack.x + localX, y, rack.z)
+      const pos = renderRackPos(rack)
+      return new THREE.Vector3(pos.x + localX, y, pos.z)
     }
 
     function buildScene() {
       clearScene()
       const cfg = state.config
       const gap = cfg.boxW * SLOT_GAP_RATIO
+
+      // 待摆放区位置随仓库尺寸自动定位（正式仓库后方）
+      STAGING.z = -(cfg.depth / 2) - 16
+      STAGING.w = Math.max(40, Math.min(cfg.width * 0.7, 70))
 
       // 地面（长方形）+ 网格辅助线
       const floor = new THREE.Mesh(
@@ -479,12 +502,54 @@
       grid.position.y = 0.01
       scene.add(grid); track(grid)
 
+      // 待摆放区框体（暂存从仓库找货新增、尚未保存坐标的货架）
+      const stagingGeo = new THREE.PlaneGeometry(STAGING.w, STAGING.d)
+      const stagingMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.14, side: THREE.DoubleSide })
+      const stagingFloor = new THREE.Mesh(stagingGeo, stagingMat)
+      stagingFloor.rotation.x = -Math.PI / 2
+      stagingFloor.position.set(STAGING.x, 0.02, STAGING.z)
+      scene.add(stagingFloor); track(stagingFloor)
+      const stagingEdges = new THREE.EdgesGeometry(stagingGeo)
+      const stagingLine = new THREE.LineSegments(stagingEdges, new THREE.LineBasicMaterial({ color: 0xf59e0b }))
+      stagingLine.position.copy(stagingFloor.position)
+      scene.add(stagingLine); track(stagingLine)
+      // 待摆放区标签
+      const labelCanvas = document.createElement('canvas')
+      labelCanvas.width = 320; labelCanvas.height = 80
+      const lctx = labelCanvas.getContext('2d')
+      lctx.fillStyle = '#f59e0b'
+      lctx.font = 'bold 36px "PingFang SC", sans-serif'
+      lctx.textAlign = 'center'
+      lctx.fillText('待摆放区', 160, 50)
+      const labelTex = new THREE.CanvasTexture(labelCanvas)
+      const labelSpr = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTex, depthTest: false }))
+      labelSpr.scale.set(14, 3.5, 1)
+      labelSpr.position.set(STAGING.x, 4, STAGING.z)
+      scene.add(labelSpr); track(labelSpr)
+      // 提示未摆放货架数量
+      const pendingCount = state.racks.filter(r => !r.coordsSet).length
+      if (pendingCount > 0) {
+        const tipCanvas = document.createElement('canvas')
+        tipCanvas.width = 640; tipCanvas.height = 60
+        const tctx = tipCanvas.getContext('2d')
+        tctx.fillStyle = '#b45309'
+        tctx.font = '28px "PingFang SC", sans-serif'
+        tctx.textAlign = 'center'
+        tctx.fillText(`待摆放区有 ${pendingCount} 个货架，拖拽到目标位置后点「保存货架位置」`, 320, 40)
+        const tipTex = new THREE.CanvasTexture(tipCanvas)
+        const tipSpr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tipTex, depthTest: false }))
+        tipSpr.scale.set(30, 2.8, 1)
+        tipSpr.position.set(STAGING.x, 6.5, STAGING.z)
+        scene.add(tipSpr); track(tipSpr)
+      }
+
       for (const rack of state.racks) {
         const len = calcRackLen(rack)
         const dep = calcRackDepth(rack)
         const rackHeight = rack.levels * cfg.levelH + 0.4
         const group = new THREE.Group()
-        group.position.set(rack.x, 0, rack.z)
+        const rpos = renderRackPos(rack)
+        group.position.set(rpos.x, 0, rpos.z)
         group.userData.rackId = rack.id
         group.userData.isRack = true
         scene.add(group)
@@ -636,6 +701,7 @@
           g.group.position.z = p.z
           g.rack.x = p.x
           g.rack.z = p.z
+          g.rack._placed = true   // 本次会话已手动拖拽摆放（未保存坐标前不回待摆放区）
         }
       } else if (dragState.type === 'box') {
         dragState.mesh.position.x = p.x
@@ -785,19 +851,8 @@
     })
 
     // ==================== 数据加载与同步（与仓库找货同源） ====================
-    // 缺失 3D 坐标的货架自动分配默认 X/Z 坐标并排排布
-    function assignDefaultCoords() {
-      const unset = state.racks.filter(r => !r.coordsSet)
-      if (!unset.length) return
-      const total = state.racks.length
-      const perRow = Math.max(3, Math.ceil(Math.sqrt(total)))
-      unset.forEach((r, i) => {
-        r.x = ((i % perRow) - Math.floor(perRow / 2)) * 10
-        r.z = Math.floor(i / perRow) * 10
-      })
-      showToast(`${unset.length} 个货架无 3D 坐标，已自动排布，保存后入库`)
-    }
-
+    // 缺失 3D 坐标（coordsSet=0）的货架自动进入「待摆放区」，
+    // 不自动排布到正式仓库区域；需管理员拖拽 + 保存货架位置后才记录正式坐标
     async function loadData() {
       try {
         const [config, racks, tags] = await Promise.all([
@@ -810,13 +865,14 @@
           id: r.id, name: r.name, levels: r.levels, capacity: r.capacity,
           x: r.x || 0, z: r.z || 0, width: r.width || null, depth: r.depth || null,
           coordsSet: r.coordsSet ? 1 : 0,
+          _placed: false,   // 本次会话是否已手动拖拽摆放
         }))
         state.tags = tags
         state.tagsOriginal = JSON.parse(JSON.stringify(tags))
-        assignDefaultCoords()
+        const pending = state.racks.filter(r => !r.coordsSet).length
+        if (pending > 0) showToast(`${pending} 个货架在「待摆放区」，拖拽到目标位置后点「保存货架位置」`)
         buildScene()
         fillEditPanel()
-        showToast('数据已加载')
       } catch (e) {
         showToast('加载失败：' + e.message)
       }
@@ -832,17 +888,17 @@
         const payload = {
           name: r.name, levels: r.levels, capacity: r.capacity,
           x: r.x, z: r.z, width: r.width || null, depth: r.depth || null,
-          coordsSet: 1,   // 保存后视为已设置 3D 坐标
+          coordsSet: r.coordsSet ? 1 : 0,   // 未保存位置的货架保持 coordsSet=0（仍在待摆放区）
         }
         if (String(r.id).startsWith('tmp_')) {
           const created = await apiFetch('/api/racks', { method: 'POST', body: JSON.stringify({ ...payload, shopIds: [] }) })
-          finalRacks.push({ id: created.id, coordsSet: 1, ...payload })
+          finalRacks.push({ id: created.id, coordsSet: r.coordsSet ? 1 : 0, _placed: false, ...payload })
         } else if (existingMap.has(r.id)) {
           await apiFetch(`/api/racks/${r.id}`, { method: 'PUT', body: JSON.stringify(payload) })
-          finalRacks.push({ id: r.id, coordsSet: 1, ...payload })
+          finalRacks.push({ id: r.id, coordsSet: r.coordsSet ? 1 : 0, _placed: false, ...payload })
         } else {
           const created = await apiFetch('/api/racks', { method: 'POST', body: JSON.stringify({ ...payload, shopIds: [] }) })
-          finalRacks.push({ id: created.id, coordsSet: 1, ...payload })
+          finalRacks.push({ id: created.id, coordsSet: r.coordsSet ? 1 : 0, _placed: false, ...payload })
         }
       }
       // 删除系统中已不在本地的货架
@@ -911,7 +967,7 @@
         item.className = 'rack-item'
         item.innerHTML = `
           <div class="rack-item-head">
-            <span class="rname">${idx + 1}. 货架 ${escapeHtml(rack.name)}${rack.coordsSet ? '' : ' <span style="color:#d97706">(待排布)</span>'}</span>
+            <span class="rname">${idx + 1}. 货架 ${escapeHtml(rack.name)}${rack.coordsSet ? '' : ' <span style="color:#d97706">(待摆放)</span>'}</span>
             <button data-del>删除</button>
           </div>
           <div class="rgrid">
@@ -961,12 +1017,35 @@
         id: 'tmp_' + Date.now() + Math.floor(Math.random() * 1000),
         name: `架${String.fromCharCode(64 + Math.min(n, 26))}`,
         levels: 4, capacity: 4,
-        x: Math.round((Math.random() * 30 - 15) * 10) / 10,
-        z: Math.round((Math.random() * 30 - 15) * 10) / 10,
-        width: null, depth: null, coordsSet: 0,
+        x: 0, z: 0,
+        width: null, depth: null, coordsSet: 0, _placed: false,   // 新增货架进入待摆放区
       })
       buildScene()
       renderRackList()
+      showToast('新货架已放入「待摆放区」，拖拽到目标位置后保存')
+    })
+
+    // 保存货架位置：仅将当前拖拽/编辑后的货架坐标入库并标记 coordsSet=1
+    $('save-pos').addEventListener('click', async () => {
+      const targets = state.racks.filter(r => !String(r.id).startsWith('tmp_'))
+      if (!targets.length) { showToast('没有可保存的货架'); return }
+      pushHistory()
+      try {
+        for (const r of targets) {
+          await apiFetch(`/api/racks/${r.id}`, {
+            method: 'PUT',
+            body: JSON.stringify({ x: r.x, z: r.z, coordsSet: 1 }),
+          })
+          r.coordsSet = 1
+        }
+        buildScene()
+        renderRackList()
+        showToast(`已保存 ${targets.length} 个货架位置，坐标已入库`)
+      } catch (e) {
+        undoStack.pop()
+        updateHistoryButtons()
+        showToast('保存失败：' + e.message)
+      }
     })
 
     $('save-all').addEventListener('click', async () => {
@@ -1035,7 +1114,8 @@
             pushHistory()
             try {
               state.config = { ...state.config, ...(s.data.config || {}) }
-              state.racks = (s.data.racks || []).map(r => ({ ...r, coordsSet: 1 }))
+              // 快照中的货架保留其坐标状态（coordsSet=0 的仍回待摆放区）
+              state.racks = (s.data.racks || []).map(r => ({ ...r, coordsSet: r.coordsSet ? 1 : 0, _placed: false }))
               await syncAll()
               buildScene()
               renderRackList()
