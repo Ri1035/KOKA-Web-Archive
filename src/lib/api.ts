@@ -1,16 +1,43 @@
-import type { Warehouse, Location, Product, InventoryItem, InboundOrder, OutboundOrder, Stats, Rack, TagSeries, Department, Shop, RackShop } from './types'
+import type { Warehouse, Location, Product, InventoryItem, InboundOrder, OutboundOrder, Stats, Rack, TagSeries, Department, Shop, RackShop, User, OperationLog, StockMovement, Stocktake, QuickFilter, DashboardData } from './types'
 
 const BASE = '/api'
+
+// 认证 token 管理（localStorage 持久化）
+export const auth = {
+  getToken: () => localStorage.getItem('box_wms_token') || '',
+  getUser: (): User | null => {
+    const raw = localStorage.getItem('box_wms_user')
+    if (!raw) return null
+    try { return JSON.parse(raw) } catch { return null }
+  },
+  setAuth(token: string, user: User) {
+    localStorage.setItem('box_wms_token', token)
+    localStorage.setItem('box_wms_user', JSON.stringify(user))
+  },
+  clear() {
+    localStorage.removeItem('box_wms_token')
+    localStorage.removeItem('box_wms_user')
+  },
+}
 
 async function request<T>(url: string, options?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${url}`, {
     ...options,
-    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    headers: {
+      'Content-Type': 'application/json',
+      ...(auth.getToken() ? { Authorization: `Bearer ${auth.getToken()}` } : {}),
+      ...options?.headers,
+    },
   })
   if (!res.ok) {
+    // 401 未登录 → 清除本地登录态
+    if (res.status === 401) auth.clear()
     const err = await res.json().catch(() => ({ error: 'Request failed' }))
     throw new Error(err.error || `HTTP ${res.status}`)
   }
+  // 导出接口返回 CSV 文本
+  const ct = res.headers.get('content-type') || ''
+  if (ct.includes('text/csv')) return (await res.text()) as unknown as T
   return res.json()
 }
 
@@ -110,11 +137,60 @@ export const api = {
   uploadImage: async (file: File) => {
     const fd = new FormData()
     fd.append('file', file)
-    const res = await fetch('/api/upload', { method: 'POST', body: fd })
+    const res = await fetch('/api/upload', {
+      method: 'POST',
+      body: fd,
+      headers: auth.getToken() ? { Authorization: `Bearer ${auth.getToken()}` } : {},
+    })
     if (!res.ok) {
       const err = await res.json().catch(() => ({ error: 'Upload failed' }))
       throw new Error(err.error || '上传失败')
     }
     return res.json() as Promise<{ url: string }>
   },
+
+  // ============ v2.0 认证 ============
+  login: (username: string, password: string) =>
+    request<{ id: string; username: string; displayName: string; role: string; token: string }>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ username, password }),
+    }),
+  logout: () =>
+    request<{ success: boolean }>('/auth/logout', { method: 'POST', body: '{}' }),
+  me: () => request<User>('/auth/me'),
+
+  // ============ v2.0 操作日志 ============
+  getLogs: (limit = 100) => request<OperationLog[]>(`/logs?limit=${limit}`),
+
+  // ============ v2.0 库存台账 ============
+  getMovements: (limit = 100) => request<StockMovement[]>(`/movements?limit=${limit}`),
+
+  // ============ v2.0 数据看板 ============
+  getDashboard: (threshold = 5) => request<DashboardData>(`/dashboard?threshold=${threshold}`),
+
+  // ============ v2.0 快捷筛选 ============
+  getFilters: () => request<QuickFilter[]>('/filters'),
+  createFilter: (name: string, filters: Record<string, string>) =>
+    request<QuickFilter>('/filters', { method: 'POST', body: JSON.stringify({ name, filters }) }),
+  deleteFilter: (id: string) =>
+    request<{ success: boolean }>(`/filters/${id}`, { method: 'DELETE' }),
+
+  // ============ v2.0 盘点 ============
+  getStocktakes: () => request<Stocktake[]>('/stocktakes'),
+  createStocktake: (name: string) =>
+    request<{ id: string; name: string; itemCount: number }>('/stocktakes', { method: 'POST', body: JSON.stringify({ name }) }),
+  getStocktake: (id: string) => request<Stocktake & { items: any[] }>(`/stocktakes/${id}`),
+  updateStocktakeItems: (id: string, records: { itemId: string; actualQty: number }[]) =>
+    request<{ success: boolean }>(`/stocktakes/${id}/items`, { method: 'PUT', body: JSON.stringify({ records }) }),
+  completeStocktake: (id: string) =>
+    request<any>(`/stocktakes/${id}/complete`, { method: 'POST', body: '{}' }),
+
+  // ============ v2.0 批量导出/导入 ============
+  exportCsv: (type: 'tag-series' | 'departments' | 'shops' | 'racks') =>
+    request<string>(`/export/${type}`),
+  importCsv: (type: 'tag-series' | 'departments' | 'shops' | 'racks', rows: string[][]) =>
+    request<{ success: number; skipped: number; errors: string[]; totalErrors: number }>(`/import/${type}`, {
+      method: 'POST',
+      body: JSON.stringify({ rows }),
+    }),
 }

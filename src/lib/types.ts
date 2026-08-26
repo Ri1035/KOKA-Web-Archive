@@ -138,6 +138,9 @@ export interface TagSeries {
   slot: number
   emoji: string
   imageUrl: string | null
+  // v2.0 二维码/库存状态
+  qrToken?: string | null
+  status?: string
   // 电商平台预留字段
   platformCode?: string | null
   stockStatus?: string
@@ -150,4 +153,66 @@ export interface TagSeries {
   rackCapacity?: number
   departmentName?: string
   shopName?: string
+}
+
+// ============ v2.0 类型 ============
+
+export interface User {
+  id: string
+  username: string
+  displayName: string
+  role: 'admin' | 'picker'
+}
+
+export interface OperationLog {
+  id: string
+  userId: string | null
+  username: string
+  action: string
+  targetType: string
+  targetId: string | null
+  targetCode: string | null
+  detail: string | null
+  createdAt: number
+}
+
+export interface StockMovement {
+  id: string
+  type: string
+  tagSeriesId: string
+  code: string
+  quantity: number
+  fromLocation: string | null
+  toLocation: string | null
+  operator: string
+  operatorId: string | null
+  remark: string | null
+  createdAt: number
+}
+
+export interface Stocktake {
+  id: string
+  name: string
+  status: string
+  createdBy: string | null
+  createdAt: number
+  completedAt: number | null
+}
+
+export interface QuickFilter {
+  id: string
+  name: string
+  filters: string
+  createdBy: string | null
+  createdAt: number
+}
+
+export interface DashboardData {
+  totalTags: number
+  inStock: number
+  outOfStock: number
+  departments: { name: string; count: number }[]
+  shops: { name: string; dept: string; count: number }[]
+  rackWarnings: { rackId: string; rackName: string; used: number; total: number; empty: number; warn: boolean }[]
+  threshold: number
 }

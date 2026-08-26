@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Dashboard from './pages/Dashboard'
 import Warehouses from './pages/Warehouses'
 import Products from './pages/Products'
@@ -8,8 +8,26 @@ import Outbound from './pages/Outbound'
 import Picking from './pages/Picking'
 import FindTag from './pages/FindTag'
 import PersonalHome from './pages/PersonalHome'
+import Login from './pages/Login'
+import StatsDashboard from './pages/StatsDashboard'
+import Ledger from './pages/Ledger'
+import Stocktake from './pages/Stocktake'
+import Logs from './pages/Logs'
+import DataTools from './pages/DataTools'
+import { auth, api } from './lib/api'
+import type { User } from './lib/types'
 
-type Page = 'home' | 'findTag' | 'dashboard' | 'warehouses' | 'products' | 'inventory' | 'inbound' | 'outbound' | 'picking'
+type Page = 'home' | 'findTag' | 'stats' | 'ledger' | 'stocktake' | 'logs' | 'dataTools'
+  | 'dashboard' | 'warehouses' | 'products' | 'inventory' | 'inbound' | 'outbound' | 'picking'
+
+// v2.0 新菜单（独立）
+const v2NavItems: { key: Page; label: string; icon: string; adminOnly?: boolean }[] = [
+  { key: 'stats', label: '数据看板', icon: 'M4 19V5M4 19h16M8 16l4-4 3 3 5-6' },
+  { key: 'ledger', label: '库存台账', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 14l2 2 4-4' },
+  { key: 'stocktake', label: '盘点管理', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 12h6M9 16h6', adminOnly: true },
+  { key: 'logs', label: '操作日志', icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z' },
+  { key: 'dataTools', label: '数据管理', icon: 'M4 7v10c0 1.1.9 2 2 2h12a2 2 0 002-2V7a2 2 0 00-2-2H6a2 2 0 00-2 2zm4-4v4m8-4v4M4 11h16', adminOnly: true },
+]
 
 // 仓管面板：收纳原有仓管相关页面
 const warehouseNavItems: { key: Page; label: string; icon: string }[] = [
@@ -23,13 +41,38 @@ const warehouseNavItems: { key: Page; label: string; icon: string }[] = [
 ]
 
 function App() {
+  const [user, setUser] = useState<User | null>(auth.getUser())
   const [page, setPage] = useState<Page>('findTag')
   const [warehouseOpen, setWarehouseOpen] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
 
+  const isAdmin = user?.role === 'admin'
+
+  // 扫码定位：解析 ?tag= 参数存入 sessionStorage，供仓库找货页面定位
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const tag = params.get('tag')
+    if (tag) {
+      sessionStorage.setItem('box_wms_scan_tag', tag)
+      window.history.replaceState({}, '', window.location.pathname)
+    }
+  }, [])
+
   const navigate = (p: Page) => {
     setPage(p)
     setMobileOpen(false)
+  }
+
+  const handleLogout = async () => {
+    try { await api.logout() } catch { /* 忽略 */ }
+    auth.clear()
+    setUser(null)
+    setPage('findTag')
+  }
+
+  // 未登录 → 登录页
+  if (!user) {
+    return <Login onLogin={(u) => setUser(u as User)} />
   }
 
   const NavButton = ({ item }: { item: { key: Page; label: string; icon: string } }) => (
@@ -61,6 +104,11 @@ function App() {
 
         {/* 个人主页 */}
         <NavButton item={{ key: 'home', label: '个人主页', icon: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z' }} />
+
+        {/* v2.0 新菜单 */}
+        {v2NavItems.filter(i => !i.adminOnly || isAdmin).map(item => (
+          <NavButton key={item.key} item={{ key: item.key, label: item.label, icon: item.icon }} />
+        ))}
 
         {/* 仓管面板：折叠菜单，默认收起 */}
         <button
@@ -104,8 +152,17 @@ function App() {
           </div>
         )}
       </nav>
-      <div className="px-6 py-4 border-t border-slate-700">
-        <p className="text-xs text-slate-500">v0.8.0 · Cloudflare</p>
+      <div className="px-6 py-4 border-t border-slate-700 space-y-2">
+        <div className="flex items-center justify-between">
+          <p className="text-xs text-slate-400">
+            {user.displayName}
+            <span className={`ml-1.5 px-1.5 py-0.5 rounded text-[10px] ${isAdmin ? 'bg-amber-600/80' : 'bg-slate-600'}`}>
+              {isAdmin ? '管理员' : '配货员'}
+            </span>
+          </p>
+          <button onClick={handleLogout} className="text-[11px] text-slate-500 hover:text-red-400">退出</button>
+        </div>
+        <p className="text-xs text-slate-500">v2.0.0 · Cloudflare</p>
       </div>
     </>
   )
@@ -122,7 +179,7 @@ function App() {
           </button>
           <h1 className="font-bold">BOX WMS</h1>
         </div>
-        <span className="text-xs text-slate-400">仓库找货</span>
+        <span className="text-xs text-slate-400">{user.displayName}</span>
       </div>
 
       {/* 移动端抽屉遮罩 */}
@@ -144,7 +201,12 @@ function App() {
       {/* Main Content */}
       <main className="flex-1 overflow-auto pt-14 md:pt-0">
         {page === 'home' && <PersonalHome onNavigate={navigate} />}
-        {page === 'findTag' && <FindTag />}
+        {page === 'findTag' && <FindTag isAdmin={isAdmin} />}
+        {page === 'stats' && <StatsDashboard />}
+        {page === 'ledger' && <Ledger />}
+        {page === 'stocktake' && <Stocktake />}
+        {page === 'logs' && <Logs />}
+        {page === 'dataTools' && <DataTools />}
         {page === 'dashboard' && <Dashboard onNavigate={navigate} />}
         {page === 'warehouses' && <Warehouses />}
         {page === 'products' && <Products />}

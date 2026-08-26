@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { warehouses, locations, products, inventory, inboundOrders, outboundOrders, racks, tagSeries, departments, shops, rackShops } from './db/schema'
+import { warehouses, locations, products, inventory, inboundOrders, outboundOrders, racks, tagSeries, departments, shops, rackShops, users, operationLogs, stockMovements, stocktakes, stocktakeItems, quickFilters } from './db/schema'
 import { createDb } from './db'
 import { eq, like, and, sql } from 'drizzle-orm'
 
@@ -8,7 +8,9 @@ type Bindings = {
   MEDIA: R2Bucket
 }
 
-const app = new Hono<{ Bindings: Bindings }>()
+type UserRow = typeof users.$inferSelect
+
+const app = new Hono<{ Bindings: Bindings; Variables: { user: UserRow } }>()
 
 function genId() {
   return crypto.randomUUID()
@@ -17,6 +19,116 @@ function genId() {
 function now() {
   return Date.now()
 }
+
+// ============ 认证 / 鉴权 ============
+
+async function hashPassword(password: string) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(password))
+  return 'sha256:' + [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('')
+}
+
+async function getAuthUser(c: { env: Bindings }): Promise<UserRow | null> {
+  const auth = c.req.header('Authorization')
+  if (!auth || !auth.startsWith('Bearer ')) return null
+  const token = auth.slice(7)
+  if (!token) return null
+  const db = createDb(c.env.DB)
+  return (await db.select().from(users).where(eq(users.sessionToken, token)).get()) || null
+}
+
+// 记录操作日志（日志写入不阻断主流程）
+async function logOp(db: ReturnType<typeof createDb>, entry: {
+  userId?: string | null
+  username: string
+  action: string
+  targetType: string
+  targetId?: string | null
+  targetCode?: string | null
+  detail?: string | null
+}) {
+  try {
+    await db.insert(operationLogs).values({
+      id: genId(),
+      userId: entry.userId || null,
+      username: entry.username || 'system',
+      action: entry.action,
+      targetType: entry.targetType,
+      targetId: entry.targetId || null,
+      targetCode: entry.targetCode || null,
+      detail: entry.detail || null,
+      createdAt: now(),
+    })
+  } catch { /* 日志失败不影响主流程 */ }
+}
+
+// 鉴权中间件：除登录外的 /api/* 均需登录；写操作需管理员
+app.use('/api/*', async (c, next) => {
+  if (c.req.path === '/api/auth/login' || c.req.path === '/api/auth/init-admin') return next()
+  const user = await getAuthUser(c)
+  if (!user) return c.json({ error: '未登录或登录已过期' }, 401)
+  c.set('user', user)
+  const method = c.req.method
+  if ((method === 'POST' || method === 'PUT' || method === 'DELETE') && user.role !== 'admin') {
+    return c.json({ error: '权限不足：仅管理员可执行该操作' }, 403)
+  }
+  return next()
+})
+
+app.post('/api/auth/login', async (c) => {
+  const body = await c.req.json()
+  const db = createDb(c.env.DB)
+  const user = await db.select().from(users).where(eq(users.username, body.username)).get()
+  if (!user) return c.json({ error: '用户名或密码错误' }, 401)
+  const hash = await hashPassword(String(body.password || ''))
+  if (hash !== user.passwordHash) return c.json({ error: '用户名或密码错误' }, 401)
+  const token = crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, '')
+  await db.update(users).set({ sessionToken: token, updatedAt: now() }).where(eq(users.id, user.id))
+  return c.json({
+    id: user.id,
+    username: user.username,
+    displayName: user.displayName,
+    role: user.role,
+    token,
+  })
+})
+
+app.post('/api/auth/logout', async (c) => {
+  const user = c.get('user')
+  if (user) {
+    const db = createDb(c.env.DB)
+    await db.update(users).set({ sessionToken: null, updatedAt: now() }).where(eq(users.id, user.id))
+  }
+  return c.json({ success: true })
+})
+
+app.get('/api/auth/me', async (c) => {
+  const user = c.get('user')
+  return c.json({
+    id: user.id,
+    username: user.username,
+    displayName: user.displayName,
+    role: user.role,
+  })
+})
+
+// 创建默认管理员（幂等，首次部署后手动调用或由 seed 脚本执行）
+app.post('/api/auth/init-admin', async (c) => {
+  const body = await c.req.json()
+  const db = createDb(c.env.DB)
+  const existing = await db.select().from(users).where(eq(users.username, body.username || 'admin')).get()
+  if (existing) return c.json({ error: '管理员已存在' }, 400)
+  const ts = now()
+  await db.insert(users).values({
+    id: genId(),
+    username: body.username || 'admin',
+    passwordHash: await hashPassword(body.password || 'admin123'),
+    displayName: body.displayName || '管理员',
+    role: 'admin',
+    createdAt: ts,
+    updatedAt: ts,
+  })
+  return c.json({ success: true, message: '初始管理员已创建（admin / admin123）' }, 201)
+})
 
 // ============ Warehouses ============
 app.get('/api/warehouses', async (c) => {
@@ -564,39 +676,58 @@ app.get('/api/tag-series', async (c) => {
 })
 
 app.post('/api/tag-series', async (c) => {
+  const user = c.get('user')
   const body = await c.req.json()
   const id = genId()
   const ts = now()
   const db = createDb(c.env.DB)
-  await db.insert(tagSeries).values({
-    id,
-    code: body.code,
-    name: body.name,
-    cardCount: body.cardCount || 2,
-    departmentId: body.departmentId,
-    shopId: body.shopId,
-    rackId: body.rackId,
-    level: body.level,
-    slot: body.slot,
-    emoji: body.emoji || '🏷️',
-    imageUrl: body.imageUrl || '',
-    // 电商预留字段（可选）
-    platformCode: body.platformCode || null,
-    stockStatus: body.stockStatus || '',
-    stockQty: body.stockQty ?? null,
-    syncStatus: body.syncStatus || '',
-    lastSyncAt: body.lastSyncAt ?? null,
-    createdAt: ts,
-    updatedAt: ts,
-  })
+  // 事务：吊牌 + 操作日志 + 入库台账 原子写入
+  await db.batch([
+    db.insert(tagSeries).values({
+      id,
+      code: body.code,
+      name: body.name,
+      cardCount: body.cardCount || 2,
+      departmentId: body.departmentId,
+      shopId: body.shopId,
+      rackId: body.rackId,
+      level: body.level,
+      slot: body.slot,
+      emoji: body.emoji || '🏷️',
+      imageUrl: body.imageUrl || '',
+      qrToken: body.qrToken || genId().replace(/-/g, '').slice(0, 12),
+      // 电商预留字段（可选）
+      platformCode: body.platformCode || null,
+      stockStatus: body.stockStatus || '',
+      stockQty: body.stockQty ?? null,
+      syncStatus: body.syncStatus || '',
+      lastSyncAt: body.lastSyncAt ?? null,
+      createdAt: ts,
+      updatedAt: ts,
+    }),
+    db.insert(operationLogs).values({
+      id: genId(), userId: user.id, username: user.username, action: 'create', targetType: 'tag_series',
+      targetId: id, targetCode: body.code,
+      detail: JSON.stringify({ name: body.name, rackId: body.rackId, level: body.level, slot: body.slot }),
+      createdAt: ts,
+    }),
+    db.insert(stockMovements).values({
+      id: genId(), type: 'inbound', tagSeriesId: id, code: body.code, quantity: 1,
+      toLocation: JSON.stringify({ rackId: body.rackId, level: body.level, slot: body.slot }),
+      operator: user.username, operatorId: user.id, remark: '新增吊牌套（入库）', createdAt: ts,
+    }),
+  ])
   const row = await db.select().from(tagSeries).where(eq(tagSeries.id, id)).get()
   return c.json(row, 201)
 })
 
 app.put('/api/tag-series/:id', async (c) => {
+  const user = c.get('user')
   const id = c.req.param('id')
   const body = await c.req.json()
   const db = createDb(c.env.DB)
+  const old = await db.select().from(tagSeries).where(eq(tagSeries.id, id)).get()
+  if (!old) return c.json({ error: 'Not found' }, 404)
   const updates: Record<string, unknown> = {
     code: body.code,
     name: body.name,
@@ -616,15 +747,68 @@ app.put('/api/tag-series/:id', async (c) => {
   if (body.stockQty !== undefined) updates.stockQty = body.stockQty
   if (body.syncStatus !== undefined) updates.syncStatus = body.syncStatus
   if (body.lastSyncAt !== undefined) updates.lastSyncAt = body.lastSyncAt
-  await db.update(tagSeries).set(updates).where(eq(tagSeries.id, id))
+  // 位置变化 → move 日志 + 调货台账；否则 → update 日志（事务写入）
+  const ts = now()
+  const moved = old.level !== body.level || old.slot !== body.slot || old.rackId !== body.rackId
+  if (moved) {
+    await db.batch([
+      db.update(tagSeries).set(updates).where(eq(tagSeries.id, id)),
+      db.insert(operationLogs).values({
+        id: genId(), userId: user.id, username: user.username, action: 'move', targetType: 'tag_series',
+        targetId: id, targetCode: body.code || old.code,
+        detail: JSON.stringify({
+          from: { rackId: old.rackId, level: old.level, slot: old.slot },
+          to: { rackId: body.rackId, level: body.level, slot: body.slot },
+        }),
+        createdAt: ts,
+      }),
+      db.insert(stockMovements).values({
+        id: genId(), type: 'transfer', tagSeriesId: id, code: body.code || old.code, quantity: 1,
+        fromLocation: JSON.stringify({ rackId: old.rackId, level: old.level, slot: old.slot }),
+        toLocation: JSON.stringify({ rackId: body.rackId, level: body.level, slot: body.slot }),
+        operator: user.username, operatorId: user.id, createdAt: ts,
+      }),
+    ])
+  } else {
+    await db.batch([
+      db.update(tagSeries).set(updates).where(eq(tagSeries.id, id)),
+      db.insert(operationLogs).values({
+        id: genId(), userId: user.id, username: user.username, action: 'update', targetType: 'tag_series',
+        targetId: id, targetCode: body.code || old.code,
+        detail: JSON.stringify({ code: body.code, name: body.name, cardCount: body.cardCount }),
+        createdAt: ts,
+      }),
+    ])
+  }
   const row = await db.select().from(tagSeries).where(eq(tagSeries.id, id)).get()
   return c.json(row)
 })
 
 app.delete('/api/tag-series/:id', async (c) => {
+  const user = c.get('user')
   const id = c.req.param('id')
   const db = createDb(c.env.DB)
-  await db.delete(tagSeries).where(eq(tagSeries.id, id))
+  const old = await db.select().from(tagSeries).where(eq(tagSeries.id, id)).get()
+  const ts = now()
+  if (old) {
+    // 事务：删除台账外键记录 + 出库台账 + 删除吊牌
+    await db.batch([
+      db.delete(stockMovements).where(eq(stockMovements.tagSeriesId, id)),
+      db.insert(stockMovements).values({
+        id: genId(), type: 'outbound', tagSeriesId: id, code: old.code, quantity: 1,
+        fromLocation: JSON.stringify({ rackId: old.rackId, level: old.level, slot: old.slot }),
+        operator: user.username, operatorId: user.id, remark: '删除吊牌套（出库）', createdAt: ts,
+      }),
+      db.insert(operationLogs).values({
+        id: genId(), userId: user.id, username: user.username, action: 'delete', targetType: 'tag_series',
+        targetId: id, targetCode: old.code, detail: JSON.stringify({ name: old.name, rackId: old.rackId, level: old.level, slot: old.slot }),
+        createdAt: ts,
+      }),
+      db.delete(tagSeries).where(eq(tagSeries.id, id)),
+    ])
+  } else {
+    await db.delete(tagSeries).where(eq(tagSeries.id, id))
+  }
   return c.json({ success: true })
 })
 
@@ -714,6 +898,369 @@ app.get('/api/stats', async (c) => {
     pendingInbound: pendingIn?.count || 0,
     pendingOutbound: pendingOut?.count || 0,
   })
+})
+
+// ============ v2.0 操作日志 ============
+app.get('/api/logs', async (c) => {
+  const db = createDb(c.env.DB)
+  const limit = Math.min(Number(c.req.query('limit') || 100), 500)
+  const rows = await db.select().from(operationLogs).orderBy(sql`created_at desc`).limit(limit).all()
+  return c.json(rows)
+})
+
+// ============ v2.0 库存台账 ============
+app.get('/api/movements', async (c) => {
+  const db = createDb(c.env.DB)
+  const limit = Math.min(Number(c.req.query('limit') || 100), 500)
+  const rows = await db.select().from(stockMovements).orderBy(sql`created_at desc`).limit(limit).all()
+  return c.json(rows)
+})
+
+// ============ v2.0 数据看板 ============
+app.get('/api/dashboard', async (c) => {
+  const db = createDb(c.env.DB)
+  const threshold = Math.max(1, Number(c.req.query('threshold') || 5))
+  const tags = await db.select({
+    id: tagSeries.id, code: tagSeries.code, name: tagSeries.name,
+    departmentId: tagSeries.departmentId, shopId: tagSeries.shopId,
+    rackId: tagSeries.rackId, level: tagSeries.level, slot: tagSeries.slot,
+    status: tagSeries.status,
+    departmentName: departments.name, shopName: shops.name,
+  })
+    .from(tagSeries)
+    .leftJoin(departments, eq(tagSeries.departmentId, departments.id))
+    .leftJoin(shops, eq(tagSeries.shopId, shops.id))
+    .all()
+
+  const total = tags.length
+  const inStock = tags.filter(t => t.status === 'in_stock').length
+  const outOfStock = tags.filter(t => t.status !== 'in_stock').length
+
+  // 部门分组
+  const deptMap = new Map<string, { name: string; count: number }>()
+  tags.forEach(t => {
+    const key = t.departmentName || '未分组'
+    if (!deptMap.has(key)) deptMap.set(key, { name: key, count: 0 })
+    deptMap.get(key)!.count++
+  })
+
+  // 小店分组
+  const shopMap = new Map<string, { name: string; dept: string; count: number }>()
+  tags.forEach(t => {
+    const key = t.shopName || '未分组'
+    if (!shopMap.has(key)) shopMap.set(key, { name: key, dept: t.departmentName || '', count: 0 })
+    shopMap.get(key)!.count++
+  })
+
+  // 库存预警：货架占用率低于阈值（空槽位过多）或按店维度统计
+  const racksAll = await db.select().from(racks).all()
+  const rackWarnings = racksAll.map(rack => {
+    const rackTags = tags.filter(t => t.rackId === rack.id)
+    const totalSlots = rack.levels * rack.capacity
+    const used = rackTags.filter(t => t.status === 'in_stock').length
+    const emptySlots = totalSlots - used
+    return {
+      rackId: rack.id,
+      rackName: rack.name,
+      used,
+      total: totalSlots,
+      empty: emptySlots,
+      warn: emptySlots >= threshold,
+    }
+  }).filter(r => r.warn)
+
+  return c.json({
+    totalTags: total,
+    inStock,
+    outOfStock,
+    departments: [...deptMap.values()].sort((a, b) => b.count - a.count),
+    shops: [...shopMap.values()].sort((a, b) => b.count - a.count),
+    rackWarnings,
+    threshold,
+  })
+})
+
+// ============ v2.0 快捷筛选 ============
+app.get('/api/filters', async (c) => {
+  const user = c.get('user')
+  const db = createDb(c.env.DB)
+  const rows = await db.select().from(quickFilters)
+    .where(and(eq(quickFilters.createdBy, user.id), sql`1=1`))
+    .orderBy(quickFilters.createdAt)
+    .all()
+  return c.json(rows)
+})
+
+app.post('/api/filters', async (c) => {
+  const user = c.get('user')
+  const body = await c.req.json()
+  const db = createDb(c.env.DB)
+  const id = genId()
+  await db.insert(quickFilters).values({
+    id,
+    name: body.name,
+    filters: JSON.stringify(body.filters || {}),
+    createdBy: user.id,
+    createdAt: now(),
+  })
+  const row = await db.select().from(quickFilters).where(eq(quickFilters.id, id)).get()
+  return c.json(row, 201)
+})
+
+app.delete('/api/filters/:id', async (c) => {
+  const id = c.req.param('id')
+  const db = createDb(c.env.DB)
+  await db.delete(quickFilters).where(eq(quickFilters.id, id))
+  return c.json({ success: true })
+})
+
+// ============ v2.0 批量导出（CSV） ============
+function csvEscape(v: string | number | null | undefined) {
+  if (v == null) return ''
+  const s = String(v)
+  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+}
+
+app.get('/api/export/:type', async (c) => {
+  const user = c.get('user')
+  if (user.role !== 'admin') return c.json({ error: '权限不足：仅管理员可导出' }, 403)
+  const type = c.req.param('type')
+  const db = createDb(c.env.DB)
+  let header = ''
+  let rows: (string | number | null | undefined)[][] = []
+
+  if (type === 'tag-series') {
+    header = '编码,俗名,套张数,部门,小店,货架,层,槽位,占位图,图片URL\n'
+    const tags = await db.select({
+      id: tagSeries.id, code: tagSeries.code, name: tagSeries.name, cardCount: tagSeries.cardCount,
+      level: tagSeries.level, slot: tagSeries.slot, emoji: tagSeries.emoji, imageUrl: tagSeries.imageUrl,
+      departmentName: departments.name, shopName: shops.name, rackName: racks.name,
+    })
+      .from(tagSeries)
+      .leftJoin(departments, eq(tagSeries.departmentId, departments.id))
+      .leftJoin(shops, eq(tagSeries.shopId, shops.id))
+      .leftJoin(racks, eq(tagSeries.rackId, racks.id))
+      .all()
+    rows = tags.map(t => [t.code, t.name, t.cardCount, t.departmentName || '', t.shopName || '', t.rackName || '', t.level, t.slot, t.emoji || '', t.imageUrl || ''])
+  } else if (type === 'departments') {
+    header = '部门\n'
+    const list = await db.select().from(departments).orderBy(departments.name).all()
+    rows = list.map(d => [d.name])
+  } else if (type === 'shops') {
+    header = '部门,小店\n'
+    const list = await db.select({
+      name: shops.name, departmentName: departments.name,
+    })
+      .from(shops)
+      .leftJoin(departments, eq(shops.departmentId, departments.id))
+      .orderBy(shops.name)
+      .all()
+    rows = list.map(s => [s.departmentName || '', s.name])
+  } else if (type === 'racks') {
+    header = '货架名称,层数,每层套数\n'
+    const list = await db.select().from(racks).orderBy(racks.name).all()
+    rows = list.map(r => [r.name, r.levels, r.capacity])
+  } else {
+    return c.json({ error: '未知导出类型' }, 400)
+  }
+
+  const csv = header + rows.map(r => r.map(csvEscape).join(',')).join('\n')
+  const filename = `${type}-${new Date().toISOString().slice(0, 10)}.csv`
+  return new Response('\uFEFF' + csv, {
+    headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="${filename}"` },
+  })
+})
+
+// ============ v2.0 批量导入 ============
+app.post('/api/import/:type', async (c) => {
+  const user = c.get('user')
+  if (user.role !== 'admin') return c.json({ error: '权限不足：仅管理员可导入' }, 403)
+  const type = c.req.param('type')
+  const body = await c.req.json() // { rows: string[][] }
+  const rows = Array.isArray(body.rows) ? body.rows : []
+  const db = createDb(c.env.DB)
+  const ts = now()
+  let success = 0
+  let skipped = 0
+  const errors: string[] = []
+
+  if (type === 'departments') {
+    for (const r of rows) {
+      const name = (r[0] || '').trim()
+      if (!name) { errors.push(`部门名称为空：${JSON.stringify(r)}`); continue }
+      const dup = await db.select().from(departments).where(eq(departments.name, name)).get()
+      if (dup) { skipped++; errors.push(`部门「${name}」已存在，跳过`); continue }
+      await db.insert(departments).values({ id: genId(), name, createdAt: ts, updatedAt: ts })
+      success++
+    }
+  } else if (type === 'shops') {
+    for (const r of rows) {
+      const deptName = (r[0] || '').trim()
+      const name = (r[1] || '').trim()
+      if (!deptName || !name) { errors.push(`部门/小店名称为空：${JSON.stringify(r)}`); continue }
+      const dept = await db.select().from(departments).where(eq(departments.name, deptName)).get()
+      if (!dept) { errors.push(`部门「${deptName}」不存在，跳过小店「${name}」`); continue }
+      const dup = await db.select().from(shops).where(and(eq(shops.name, name), eq(shops.departmentId, dept.id))).get()
+      if (dup) { skipped++; errors.push(`小店「${name}」已存在，跳过`); continue }
+      await db.insert(shops).values({ id: genId(), departmentId: dept.id, name, createdAt: ts, updatedAt: ts })
+      success++
+    }
+  } else if (type === 'racks') {
+    for (const r of rows) {
+      const name = (r[0] || '').trim()
+      if (!name) { errors.push(`货架名称为空：${JSON.stringify(r)}`); continue }
+      const dup = await db.select().from(racks).where(eq(racks.name, name)).get()
+      if (dup) { skipped++; errors.push(`货架「${name}」已存在，跳过`); continue }
+      await db.insert(racks).values({
+        id: genId(), name,
+        levels: Number(r[1]) || 5,
+        capacity: Number(r[2]) || 4,
+        createdAt: ts, updatedAt: ts,
+      })
+      success++
+    }
+  } else if (type === 'tag-series') {
+    for (const r of rows) {
+      const code = (r[0] || '').trim()
+      const name = (r[1] || '').trim()
+      if (!code || !name) { errors.push(`编码/俗名为空：${JSON.stringify(r)}`); continue }
+      // 分号解析（保留原样，检索时按 ; 拆分）
+      const dup = await db.select().from(tagSeries).where(eq(tagSeries.code, code)).get()
+      if (dup) { skipped++; errors.push(`吊牌编码「${code}」已存在，跳过`); continue }
+      const deptName = (r[3] || '').trim()
+      const shopName = (r[4] || '').trim()
+      const rackName = (r[5] || '').trim()
+      const dept = deptName ? await db.select().from(departments).where(eq(departments.name, deptName)).get() : null
+      const shop = shopName ? await db.select().from(shops).where(and(eq(shops.name, shopName), dept ? eq(shops.departmentId, dept.id) : sql`1=1`)).get() : null
+      const rack = rackName ? await db.select().from(racks).where(eq(racks.name, rackName)).get() : null
+      if (!dept || !shop || !rack) {
+        errors.push(`吊牌「${code}」：部门/小店/货架未匹配（${deptName}/${shopName}/${rackName}），跳过`)
+        continue
+      }
+      await db.insert(tagSeries).values({
+        id: genId(), code, name,
+        cardCount: Number(r[2]) || 2,
+        departmentId: dept.id, shopId: shop.id, rackId: rack.id,
+        level: Number(r[6]) || 1, slot: Number(r[7]) || 1,
+        emoji: (r[8] || '').trim() || '🏷️', imageUrl: (r[9] || '').trim(),
+        qrToken: genId().replace(/-/g, '').slice(0, 12),
+        createdAt: ts, updatedAt: ts,
+      })
+      await logOp(db, {
+        userId: user.id, username: user.username, action: 'import', targetType: 'tag_series',
+        targetCode: code, detail: JSON.stringify({ via: 'csv', name }),
+      })
+      success++
+    }
+  } else {
+    return c.json({ error: '未知导入类型' }, 400)
+  }
+
+  await logOp(db, {
+    userId: user.id, username: user.username, action: 'import', targetType: type,
+    detail: JSON.stringify({ success, skipped, errors: errors.slice(0, 20) }),
+  })
+  return c.json({ success, skipped, errors: errors.slice(0, 50), totalErrors: errors.length })
+})
+
+// ============ v2.0 盘点 ============
+app.get('/api/stocktakes', async (c) => {
+  const db = createDb(c.env.DB)
+  const rows = await db.select().from(stocktakes).orderBy(sql`created_at desc`).limit(100).all()
+  return c.json(rows)
+})
+
+// 生成盘点单：基于当前在架/出库吊牌
+app.post('/api/stocktakes', async (c) => {
+  const user = c.get('user')
+  if (user.role !== 'admin') return c.json({ error: '权限不足：仅管理员可盘点' }, 403)
+  const body = await c.req.json()
+  const db = createDb(c.env.DB)
+  const id = genId()
+  const ts = now()
+  await db.insert(stocktakes).values({
+    id,
+    name: body.name || `盘点 ${new Date().toISOString().slice(0, 10)}`,
+    status: 'in_progress',
+    createdBy: user.username,
+    createdAt: ts,
+  })
+  const tags = await db.select({
+    id: tagSeries.id, code: tagSeries.code, name: tagSeries.name,
+    rackId: tagSeries.rackId, level: tagSeries.level, slot: tagSeries.slot,
+    status: tagSeries.status,
+  }).from(tagSeries).all()
+  for (const t of tags) {
+    await db.insert(stocktakeItems).values({
+      id: genId(),
+      stocktakeId: id,
+      tagSeriesId: t.id,
+      code: t.code,
+      name: t.name,
+      location: t.status === 'in_stock' ? JSON.stringify({ rackId: t.rackId, level: t.level, slot: t.slot }) : null,
+      systemQty: t.status === 'in_stock' ? 1 : 0,
+      actualQty: null,
+      diff: null,
+    })
+  }
+  return c.json({ id, name: body.name || '', itemCount: tags.length }, 201)
+})
+
+app.get('/api/stocktakes/:id', async (c) => {
+  const id = c.req.param('id')
+  const db = createDb(c.env.DB)
+  const st = await db.select().from(stocktakes).where(eq(stocktakes.id, id)).get()
+  if (!st) return c.json({ error: 'Not found' }, 404)
+  const items = await db.select().from(stocktakeItems).where(eq(stocktakeItems.stocktakeId, id)).all()
+  return c.json({ ...st, items })
+})
+
+// 录入实物数量（批量）
+app.put('/api/stocktakes/:id/items', async (c) => {
+  const user = c.get('user')
+  if (user.role !== 'admin') return c.json({ error: '权限不足：仅管理员可操作' }, 403)
+  const id = c.req.param('id')
+  const body = await c.req.json() // { records: [{ itemId, actualQty }] }
+  const db = createDb(c.env.DB)
+  for (const rec of body.records || []) {
+    const item = await db.select().from(stocktakeItems).where(eq(stocktakeItems.id, rec.itemId)).get()
+    if (!item) continue
+    const actual = Number(rec.actualQty) || 0
+    await db.update(stocktakeItems).set({
+      actualQty: actual,
+      diff: actual - item.systemQty,
+    }).where(eq(stocktakeItems.id, item.id))
+  }
+  await logOp(db, {
+    userId: user.id, username: user.username, action: 'stocktake', targetType: 'stocktake',
+    targetId: id, detail: JSON.stringify({ records: (body.records || []).length }),
+  })
+  return c.json({ success: true })
+})
+
+// 完成盘点：生成盈亏汇总
+app.post('/api/stocktakes/:id/complete', async (c) => {
+  const user = c.get('user')
+  if (user.role !== 'admin') return c.json({ error: '权限不足：仅管理员可操作' }, 403)
+  const id = c.req.param('id')
+  const db = createDb(c.env.DB)
+  const st = await db.select().from(stocktakes).where(eq(stocktakes.id, id)).get()
+  if (!st) return c.json({ error: 'Not found' }, 404)
+  const items = await db.select().from(stocktakeItems).where(eq(stocktakeItems.stocktakeId, id)).all()
+  const notCounted = items.filter(i => i.actualQty == null)
+  const diffRows = items.filter(i => i.actualQty != null && i.diff !== 0)
+  const summary = {
+    total: items.length,
+    counted: items.filter(i => i.actualQty != null).length,
+    notCounted: notCounted.length,
+    profitLoss: diffRows.map(i => ({ code: i.code, name: i.name, systemQty: i.systemQty, actualQty: i.actualQty, diff: i.diff })),
+  }
+  await db.update(stocktakes).set({ status: 'completed', completedAt: now() }).where(eq(stocktakes.id, id))
+  await logOp(db, {
+    userId: user.id, username: user.username, action: 'stocktake', targetType: 'stocktake',
+    targetId: id, detail: JSON.stringify({ status: 'completed', ...summary }),
+  })
+  return c.json(summary)
 })
 
 // ============ Helper ============

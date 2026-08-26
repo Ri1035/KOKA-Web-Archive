@@ -29,18 +29,27 @@ const emptyForm: FormState = {
 // 取多值（; 分隔）中的第一个值
 const firstValue = (v: string) => (v || '').split(';')[0].trim()
 
-export default function FindTag() {
+export default function FindTag({ isAdmin = true }: { isAdmin?: boolean }) {
   const [racks, setRacks] = useState<Rack[]>([])
   const [tags, setTags] = useState<TagSeries[]>([])
   const [departments, setDepartments] = useState<Department[]>([])
   const [shops, setShops] = useState<Shop[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [search, setSearch] = useState('')
+  // 搜索缓存（localStorage 持久化）
+  const [search, setSearch] = useState(() => localStorage.getItem('box_wms_search') || '')
   const [filterDept, setFilterDept] = useState('')
   const [filterShop, setFilterShop] = useState('')
 
-  const [adminMode, setAdminMode] = useState(false)
+  useEffect(() => { localStorage.setItem('box_wms_search', search) }, [search])
+
+  // 拖拽移动撤销
+  const [lastMove, setLastMove] = useState<{ code: string; src: TagSeries; target: TagSeries | null; fromLevel: number; fromSlot: number } | null>(null)
+  // 快捷筛选
+  const [showSaveFilter, setShowSaveFilter] = useState(false)
+  const [filterName, setFilterName] = useState('')
+  const [savedFilters, setSavedFilters] = useState<any[]>([])
+  useEffect(() => { api.getFilters().then(setSavedFilters).catch(() => {}) }, [])
 
   // 货架详情弹窗 + 嵌套吊牌弹窗
   const [selectedRack, setSelectedRack] = useState<Rack | null>(null)
@@ -66,6 +75,9 @@ export default function FindTag() {
   const [showShopForm, setShowShopForm] = useState(false)
   const [shopForm, setShopForm] = useState({ departmentId: '', name: '' })
   const [toast, setToast] = useState('')
+  // 权限：管理员可切换管理模式；配货员仅只读
+  const [adminMode, setAdminMode] = useState(isAdmin)
+  const effectiveAdmin = isAdmin && adminMode
 
   const cardRefs = useRef<Record<string, HTMLDivElement | null>>({})
 
@@ -77,6 +89,24 @@ export default function FindTag() {
   }, [])
 
   useEffect(load, [load])
+
+  // 扫码定位：sessionStorage 中有 scan_tag 时自动打开对应货架并定位吊牌
+  useEffect(() => {
+    if (loading) return
+    const token = sessionStorage.getItem('box_wms_scan_tag')
+    if (!token) return
+    sessionStorage.removeItem('box_wms_scan_tag')
+    const t = tags.find(x => x.qrToken === token || x.id === token)
+    if (!t) return
+    const rack = racks.find(r => r.id === t.rackId)
+    if (rack) {
+      setSearch(t.code.split(';')[0])
+      setSelectedRack(rack)
+      setTimeout(() => {
+        cardRefs.current[t.id]?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      }, 250)
+    }
+  }, [loading, tags, racks])
 
   const showToast = (msg: string) => {
     setToast(msg)
@@ -167,15 +197,39 @@ export default function FindTag() {
       alert('请完整填写：编码、俗名、部门、小店、货架')
       return
     }
-    if (editing) {
-      await api.updateTagSeries(editing.id, form)
-      showToast('已更新')
-    } else {
-      await api.createTagSeries(form)
-      showToast('已新增')
+    // 空值校验 + 分号去重
+    const codes = form.code.split(';').map(v => v.trim()).filter(Boolean)
+    const names = form.name.split(';').map(v => v.trim()).filter(Boolean)
+    if (codes.length === 0 || names.length === 0) {
+      alert('编码 / 俗名不能为空')
+      return
     }
-    setShowForm(false)
-    load()
+    const uniqCodes = [...new Set(codes)]
+    const uniqNames = [...new Set(names)]
+    if (uniqCodes.length !== codes.length || uniqNames.length !== names.length) {
+      showToast('检测到重复值，已自动去重')
+    }
+    // 重复系列校验（首个编码唯一）
+    const firstCode = uniqCodes[0]
+    const dup = tags.find(t => t.id !== editing?.id && t.code === firstCode)
+    if (dup) {
+      alert(`系列编码「${firstCode}」已存在（${dup.name}），请检查`)
+      return
+    }
+    const cleaned = { ...form, code: uniqCodes.join(';'), name: uniqNames.join(';') }
+    try {
+      if (editing) {
+        await api.updateTagSeries(editing.id, cleaned)
+        showToast('已更新')
+      } else {
+        await api.createTagSeries(cleaned)
+        showToast('已新增')
+      }
+      setShowForm(false)
+      load()
+    } catch (e) {
+      alert('保存失败：' + (e as Error).message)
+    }
   }
 
   const remove = async (t: TagSeries) => {
@@ -270,7 +324,7 @@ export default function FindTag() {
     load()
   }
 
-  // 拖拽落位：移动或交换吊牌套位置
+  // 拖拽落位：移动或交换吊牌套位置（二次确认 + 支持撤销）
   const moveTag = async (target: TagSeries | null, rack: Rack, level: number, slot: number) => {
     const src = draggedTag
     if (!src) return
@@ -278,9 +332,12 @@ export default function FindTag() {
     setDragOver(null)
     if (src.id === target?.id) return
     if (src.rackId === rack.id && src.level === level && src.slot === slot) return
+    const msg = target
+      ? `确认将 ${src.code} 移至 第${level}层 第${slot}位，并与 ${target.code} 交换位置？`
+      : `确认将 ${src.code} 移至 第${level}层 第${slot}位？`
+    if (!confirm(msg)) return
     try {
       if (target) {
-        // 目标槽位已占用 → 交换位置
         await api.updateTagSeries(src.id, { level, slot })
         await api.updateTagSeries(target.id, { level: src.level, slot: src.slot })
         showToast(`已交换：${src.code} ↔ ${target.code}`)
@@ -288,9 +345,27 @@ export default function FindTag() {
         await api.updateTagSeries(src.id, { level, slot })
         showToast(`${src.code} 已移至 第${level}层 第${slot}位`)
       }
+      // 记录撤销信息
+      setLastMove({ code: src.code, src: { ...src }, target: target ? { ...target } : null, fromLevel: src.level, fromSlot: src.slot })
       load()
     } catch (e) {
       alert('移动失败：' + (e as Error).message)
+    }
+  }
+
+  // 撤销上次移动
+  const undoMove = async () => {
+    if (!lastMove) return
+    try {
+      await api.updateTagSeries(lastMove.src.id, { level: lastMove.fromLevel, slot: lastMove.fromSlot })
+      if (lastMove.target) {
+        await api.updateTagSeries(lastMove.target.id, { level: lastMove.src.level, slot: lastMove.src.slot })
+      }
+      showToast(`已撤销移动：${lastMove.code}`)
+      setLastMove(null)
+      load()
+    } catch (e) {
+      alert('撤销失败：' + (e as Error).message)
     }
   }
 
@@ -300,14 +375,14 @@ export default function FindTag() {
   const renderSlot = (rack: Rack, t: TagSeries | null, level: number, slot: number) => {
     const isOver = dragOver?.level === level && dragOver?.slot === slot
 
-    const dropProps = adminMode ? {
+    const dropProps = effectiveAdmin ? {
       onDragOver: (e: React.DragEvent) => { e.preventDefault(); setDragOver({ level, slot }) },
       onDragLeave: () => setDragOver(prev => (prev?.level === level && prev?.slot === slot ? null : prev)),
       onDrop: (e: React.DragEvent) => { e.preventDefault(); moveTag(t, rack, level, slot) },
     } : {}
 
     if (!t) {
-      if (!adminMode) {
+      if (!effectiveAdmin) {
         return (
           <div
             className={`w-full min-h-[104px] rounded-lg border-2 border-dashed border-gray-100 bg-gray-50/50 flex flex-col items-center justify-center gap-1 text-gray-300 ${isOver ? 'border-blue-400 bg-blue-50' : ''}`}
@@ -351,12 +426,12 @@ export default function FindTag() {
             ? 'border-blue-500 ring-4 ring-blue-200 bg-blue-50'
             : 'border-transparent'
         }`}
-        title={adminMode ? '拖拽此吊牌到其他位置' : undefined}
+        title={effectiveAdmin ? '拖拽此吊牌到其他位置' : undefined}
       >
         <div
           ref={el => { cardRefs.current[t.id] = el }}
           onClick={() => setSelectedTag(t)}
-          draggable={adminMode}
+          draggable={effectiveAdmin}
           onDragStart={e => {
             e.stopPropagation()
             setDraggedTag(t)
@@ -371,13 +446,29 @@ export default function FindTag() {
                 : isMatched
                   ? 'border-amber-400 ring-4 ring-amber-200 shadow-lg shadow-amber-100 animate-pulse cursor-pointer'
                   : 'border-gray-200 shadow-sm hover:shadow-md hover:border-blue-300'
-          } ${adminMode ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'}`}
+          } ${effectiveAdmin ? 'cursor-grab active:cursor-grabbing' : 'cursor-pointer'}`}
           style={isMatched ? { zIndex: 10 } : undefined}
-          title={adminMode ? `拖拽调整位置 · ${t.code} · ${t.name}` : `点击查看详情：${t.code} · ${t.name}`}
+          title={effectiveAdmin ? `拖拽调整位置 · ${t.code} · ${t.name}` : `点击查看详情：${t.code} · ${t.name}`}
         >
           <div className="h-14 bg-gradient-to-br from-slate-50 to-slate-100 relative flex items-center justify-center overflow-hidden flex-shrink-0">
             {t.imageUrl ? (
-              <img src={t.imageUrl} alt={t.name} className="w-full h-full object-cover" loading="lazy" />
+              <img
+                src={t.imageUrl}
+                alt={t.name}
+                className="w-full h-full object-cover"
+                loading="lazy"
+                onError={e => {
+                  const target = e.currentTarget
+                  target.style.display = 'none'
+                  const parent = target.parentElement
+                  if (parent) {
+                    const fb = document.createElement('span')
+                    fb.className = 'text-2xl leading-none'
+                    fb.textContent = t.emoji || '🏷️'
+                    parent.appendChild(fb)
+                  }
+                }}
+              />
             ) : (
               <span className="text-2xl leading-none">{t.emoji || '🏷️'}</span>
             )}
@@ -412,23 +503,25 @@ export default function FindTag() {
           <h2 className="text-xl sm:text-2xl font-bold text-gray-800">仓库找货</h2>
           <p className="text-gray-500 text-xs sm:text-sm mt-1">
             {departments.length} 个部门 · {shops.length} 个小店 · {racks.length} 组货架 · {tags.length} 个系列
-            {!adminMode && <span className="ml-2 text-gray-400">· 只读模式</span>}
-            {adminMode && <span className="ml-2 text-amber-600 font-medium">· 管理员模式</span>}
+            {!effectiveAdmin && <span className="ml-2 text-gray-400">· 只读模式</span>}
+            {effectiveAdmin && <span className="ml-2 text-amber-600 font-medium">· 管理员模式</span>}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button
-            onClick={() => setAdminMode(!adminMode)}
-            className={`px-3 sm:px-4 py-2 rounded-lg text-sm transition-colors ${
-              adminMode
-                ? 'bg-amber-600 text-white hover:bg-amber-700'
-                : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'
-            }`}
-            title={adminMode ? '退出管理员模式，回到只读' : '进入管理员模式，显示管理操作'}
-          >
-            {adminMode ? '🔓 退出管理员' : '🔒 管理员'}
-          </button>
-          {adminMode && (
+          {isAdmin && (
+            <button
+              onClick={() => setAdminMode(!adminMode)}
+              className={`px-3 sm:px-4 py-2 rounded-lg text-sm transition-colors ${
+                adminMode
+                  ? 'bg-amber-600 text-white hover:bg-amber-700'
+                  : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'
+              }`}
+              title={adminMode ? '退出管理员模式，回到只读' : '进入管理员模式，显示管理操作'}
+            >
+              {adminMode ? '🔓 退出管理员' : '🔒 管理员'}
+            </button>
+          )}
+          {effectiveAdmin && (
             <>
               <button onClick={() => setShowDeptForm(true)} className="px-3 sm:px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-50">+ 部门</button>
               <button onClick={() => setShowShopForm(true)} className="px-3 sm:px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-50">+ 小店</button>
@@ -450,7 +543,17 @@ export default function FindTag() {
           <input
             value={search}
             onChange={e => setSearch(e.target.value)}
-            placeholder="模糊搜索编码或俗名，支持多值命中"
+            onKeyDown={e => {
+              if (e.key === 'Enter') {
+                e.preventDefault()
+                if (previewResults.length > 0) goToTag(previewResults[0])
+                else if (matchedIds.size > 0) {
+                  const first = tags.find(t => matchedIds.has(t.id))
+                  if (first) goToTag(first)
+                }
+              }
+            }}
+            placeholder="模糊搜索编码或俗名，支持多值命中（回车定位第一条）"
             className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500"
           />
           {/* 搜索结果预览框：最多 5 条，仅展示第一条编号与第一条俗名 */}
@@ -506,6 +609,33 @@ export default function FindTag() {
             className="px-3 py-2 text-sm text-gray-500 hover:text-gray-700"
           >清除筛选</button>
         )}
+        {(search || filterDept || filterShop) && (
+          <button
+            onClick={() => setShowSaveFilter(true)}
+            className="px-3 py-2 text-sm bg-blue-50 border border-blue-200 text-blue-700 rounded-lg hover:bg-blue-100"
+            title="保存当前搜索/筛选为快捷选项"
+          >⚡ 保存筛选</button>
+        )}
+        {savedFilters.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
+            <span className="text-xs text-gray-400">快捷：</span>
+            {savedFilters.map((f: any) => (
+              <button
+                key={f.id}
+                onClick={() => {
+                  try {
+                    const cond = JSON.parse(f.filters)
+                    setSearch(cond.search || '')
+                    setFilterDept(cond.dept || '')
+                    setFilterShop(cond.shop || '')
+                  } catch { /* 忽略 */ }
+                }}
+                className="px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 text-xs hover:bg-gray-200"
+                title={f.name}
+              >{f.name}</button>
+            ))}
+          </div>
+        )}
         {search && (
           <span className={`self-center text-sm ${matchedIds.size > 0 ? 'text-amber-600' : 'text-gray-400'}`}>
             {matchedIds.size > 0 ? `匹配 ${matchedIds.size} 个系列` : '未找到匹配'}
@@ -522,7 +652,7 @@ export default function FindTag() {
         <div className="bg-white rounded-xl border border-gray-100 p-16 text-center">
           <p className="text-3xl mb-3">🗄️</p>
           <p className="text-gray-500 mb-4">还没有货架，请先创建货架</p>
-          {adminMode ? (
+          {effectiveAdmin ? (
             <button onClick={createDefaultRacks} className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700">
               一键创建默认货架 A / B / C
             </button>
@@ -571,7 +701,7 @@ export default function FindTag() {
                     🔍 命中 {matchCount} 个系列
                   </span>
                 )}
-                {adminMode && (
+                {effectiveAdmin && (
                   <div className="flex gap-2 mt-2 pt-3 border-t border-gray-50" onClick={e => e.stopPropagation()}>
                     <button onClick={() => openEditRack(rack)} className="flex-1 px-3 py-1.5 rounded-lg text-xs bg-blue-50 text-blue-700 hover:bg-blue-100">⚙️ 配置</button>
                     <button onClick={() => removeRack(rack)} className="flex-1 px-3 py-1.5 rounded-lg text-xs bg-red-50 text-red-600 hover:bg-red-100">🗑 删除</button>
@@ -599,11 +729,11 @@ export default function FindTag() {
                 <h3 className="text-xl font-bold text-gray-800">货架 {selectedRack.name} 详情</h3>
                 <p className="text-xs text-gray-400 mt-0.5">
                   {selectedRack.levels} 层 · 每层 {selectedRack.capacity} 套
-                  {adminMode && <span className="ml-2 text-amber-600">· 管理员模式</span>}
+                  {effectiveAdmin && <span className="ml-2 text-amber-600">· 管理员模式</span>}
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                {adminMode && (
+                {effectiveAdmin && (
                   <button
                     onClick={() => openEditRack(selectedRack)}
                     className="px-3 py-1.5 rounded-lg text-xs bg-blue-50 text-blue-700 hover:bg-blue-100"
@@ -660,7 +790,24 @@ export default function FindTag() {
           >
             <div className="h-56 sm:h-64 bg-gradient-to-br from-slate-50 to-slate-200 relative flex items-center justify-center overflow-hidden rounded-t-xl">
               {selectedTag.imageUrl ? (
-                <img src={selectedTag.imageUrl} alt={selectedTag.name} className="w-full h-full object-contain" />
+                <img
+                  src={selectedTag.imageUrl}
+                  alt={selectedTag.name}
+                  className="w-full h-full object-contain"
+                  loading="lazy"
+                  onError={e => {
+                    // 图片加载失败 → 兜底显示 emoji
+                    const target = e.currentTarget
+                    target.style.display = 'none'
+                    const parent = target.parentElement
+                    if (parent) {
+                      const fallback = document.createElement('span')
+                      fallback.className = 'text-7xl'
+                      fallback.textContent = selectedTag.emoji || '🏷️'
+                      parent.appendChild(fallback)
+                    }
+                  }}
+                />
               ) : (
                 <span className="text-7xl">{selectedTag.emoji || '🏷️'}</span>
               )}
@@ -696,6 +843,19 @@ export default function FindTag() {
                   <span className="text-gray-400">图片 URL</span>
                   <span className="text-gray-800 font-mono text-xs truncate max-w-[220px]">{selectedTag.imageUrl || '（无，使用 emoji 占位）'}</span>
                 </div>
+                {/* 吊牌二维码：手机扫码定位 */}
+                <div className="flex items-center gap-3 pt-2 mt-1 border-t border-gray-200">
+                  <img
+                    src={`https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(`${window.location.origin}/?tag=${selectedTag.qrToken || selectedTag.id}`)}`}
+                    alt="二维码"
+                    className="w-16 h-16 rounded-lg border border-gray-200 bg-white flex-shrink-0"
+                    loading="lazy"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-gray-700">扫码定位吊牌</p>
+                    <p className="text-[10px] text-gray-400 mt-0.5">手机扫码后自动打开并定位到本吊牌所在货架弹窗</p>
+                  </div>
+                </div>
                 {/* 电商平台预留信息（接入后显示） */}
                 {(selectedTag.platformCode || selectedTag.stockStatus || selectedTag.stockQty != null || selectedTag.syncStatus) && (
                   <>
@@ -728,7 +888,7 @@ export default function FindTag() {
                   </>
                 )}
               </div>
-              {adminMode ? (
+              {effectiveAdmin ? (
                 <div className="flex gap-3 mt-6">
                   <button
                     onClick={() => { openEdit(selectedTag); setSelectedTag(null) }}
@@ -990,6 +1150,50 @@ export default function FindTag() {
             <div className="flex gap-3 mt-6">
               <button onClick={submitShop} className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700">创建</button>
               <button onClick={() => setShowShopForm(false)} className="flex-1 px-4 py-2 bg-gray-100 text-gray-600 rounded-lg text-sm hover:bg-gray-200">取消</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 拖拽撤销提示条 */}
+      {lastMove && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-3 bg-gray-800 text-white text-sm px-4 py-2 rounded-lg shadow-lg z-50">
+          <span>已移动 {lastMove.code}</span>
+          <button onClick={undoMove} className="px-2.5 py-1 rounded bg-blue-600 text-white text-xs hover:bg-blue-700">撤销</button>
+          <button onClick={() => setLastMove(null)} className="text-gray-400 hover:text-gray-200 text-xs">✕</button>
+        </div>
+      )}
+
+      {/* 保存快捷筛选弹窗 */}
+      {showSaveFilter && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl p-6 w-[calc(100%-2rem)] sm:w-[340px] shadow-xl">
+            <h3 className="text-lg font-semibold mb-1">保存快捷筛选</h3>
+            <p className="text-xs text-gray-400 mb-4">
+              当前条件：{filterDept ? departments.find(d => d.id === filterDept)?.name : '全部部门'}
+              {filterShop ? ` / ${shops.find(s => s.id === filterShop)?.name}` : ''}
+              {search ? ` / "${search}"` : ''}
+            </p>
+            <input
+              value={filterName}
+              onChange={e => setFilterName(e.target.value)}
+              placeholder="快捷选项名称，如：HC店的QC系列"
+              autoFocus
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500"
+            />
+            <div className="flex gap-3 mt-6">
+              <button
+                onClick={async () => {
+                  if (!filterName.trim()) return
+                  await api.createFilter(filterName.trim(), { search, dept: filterDept, shop: filterShop })
+                  setShowSaveFilter(false)
+                  setFilterName('')
+                  setSavedFilters(await api.getFilters())
+                  showToast('快捷筛选已保存')
+                }}
+                className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700"
+              >保存</button>
+              <button onClick={() => setShowSaveFilter(false)} className="flex-1 px-4 py-2 bg-gray-100 text-gray-600 rounded-lg text-sm hover:bg-gray-200">取消</button>
             </div>
           </div>
         </div>
