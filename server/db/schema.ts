@@ -216,3 +216,10 @@ export const quickFilters = sqliteTable('quick_filters', {
   createdBy: text('created_by'),
   createdAt: integer('created_at').notNull().default(0),
 })
+
+// 系统设置（key-value）：账号登录开关等
+export const settings = sqliteTable('settings', {
+  key: text('key').primaryKey(),
+  value: text('value'),
+  updatedAt: integer('updated_at').notNull().default(0),
+})

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { api } from '../lib/api'
+import { api, auth } from '../lib/api'
 import type { Stocktake } from '../lib/types'
 
 type StocktakeItem = {
@@ -35,7 +35,7 @@ export default function Stocktake() {
   const [creating, setCreating] = useState(false)
   const [saving, setSaving] = useState(false)
   const [toast, setToast] = useState('')
-  const [isAdmin, setIsAdmin] = useState(() => (localStorage.getItem('box_wms_user') || '').includes('"role":"admin"'))
+  const [isAdmin, setIsAdmin] = useState(auth.isAdmin)
 
   const showToast = (msg: string) => {
     setToast(msg)

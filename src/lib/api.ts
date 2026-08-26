@@ -3,12 +3,22 @@ import type { Warehouse, Location, Product, InventoryItem, InboundOrder, Outboun
 const BASE = '/api'
 
 // 认证 token 管理（localStorage 持久化）
+const AUTH_ENABLED_KEY = 'box_wms_auth_enabled'
+
 export const auth = {
+  // 账号登录功能开关：默认停用；启用需在系统设置中打开
+  isAuthEnabled: () => localStorage.getItem(AUTH_ENABLED_KEY) === '1',
+  setAuthEnabled: (on: boolean) => localStorage.setItem(AUTH_ENABLED_KEY, on ? '1' : ''),
   getToken: () => localStorage.getItem('box_wms_token') || '',
   getUser: (): User | null => {
     const raw = localStorage.getItem('box_wms_user')
     if (!raw) return null
     try { return JSON.parse(raw) } catch { return null }
+  },
+  // 当前是否具备管理员权限（账号功能停用时全员管理员）
+  isAdmin: () => {
+    if (!auth.isAuthEnabled()) return true
+    return auth.getUser()?.role === 'admin'
   },
   setAuth(token: string, user: User) {
     localStorage.setItem('box_wms_token', token)
@@ -193,4 +203,9 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ rows }),
     }),
+
+  // ============ v2.0 系统设置 ============
+  getAuthSetting: () => request<{ authEnabled: boolean }>('/settings/auth'),
+  setAuthSetting: (authEnabled: boolean) =>
+    request<{ authEnabled: boolean }>('/settings/auth', { method: 'POST', body: JSON.stringify({ authEnabled }) }),
 }

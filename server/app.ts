@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { warehouses, locations, products, inventory, inboundOrders, outboundOrders, racks, tagSeries, departments, shops, rackShops, users, operationLogs, stockMovements, stocktakes, stocktakeItems, quickFilters } from './db/schema'
+import { warehouses, locations, products, inventory, inboundOrders, outboundOrders, racks, tagSeries, departments, shops, rackShops, users, operationLogs, stockMovements, stocktakes, stocktakeItems, quickFilters, settings } from './db/schema'
 import { createDb } from './db'
 import { eq, like, and, sql } from 'drizzle-orm'
 
@@ -61,9 +61,20 @@ async function logOp(db: ReturnType<typeof createDb>, entry: {
   } catch { /* 日志失败不影响主流程 */ }
 }
 
-// 鉴权中间件：除登录外的 /api/* 均需登录；写操作需管理员
+// 鉴权中间件：账号功能开启时强制登录，写操作需管理员；停用时免登录放行
 app.use('/api/*', async (c, next) => {
-  if (c.req.path === '/api/auth/login' || c.req.path === '/api/auth/init-admin') return next()
+  if (c.req.path === '/api/auth/login' || c.req.path === '/api/auth/init-admin' || c.req.path === '/api/settings/auth') return next()
+  const db = createDb(c.env.DB)
+  const authSetting = await db.select().from(settings).where(eq(settings.key, 'auth_enabled')).get()
+  const authEnabled = authSetting?.value === '1'
+  // 账号功能停用：免登录模式，全员管理员权限
+  if (!authEnabled) {
+    c.set('user', {
+      id: 'system', username: 'guest', passwordHash: '', displayName: '访客',
+      role: 'admin', sessionToken: null, createdAt: 0, updatedAt: 0,
+    })
+    return next()
+  }
   const user = await getAuthUser(c)
   if (!user) return c.json({ error: '未登录或登录已过期' }, 401)
   c.set('user', user)
@@ -72,6 +83,22 @@ app.use('/api/*', async (c, next) => {
     return c.json({ error: '权限不足：仅管理员可执行该操作' }, 403)
   }
   return next()
+})
+
+// 账号功能开关（设置页读写；auth_enabled 默认停用）
+app.get('/api/settings/auth', async (c) => {
+  const db = createDb(c.env.DB)
+  const s = await db.select().from(settings).where(eq(settings.key, 'auth_enabled')).get()
+  return c.json({ authEnabled: s?.value === '1' })
+})
+
+app.post('/api/settings/auth', async (c) => {
+  const body = await c.req.json()
+  const db = createDb(c.env.DB)
+  const enabled = !!body.authEnabled
+  await db.insert(settings).values({ key: 'auth_enabled', value: enabled ? '1' : '0', updatedAt: now() })
+    .onConflictDoUpdate({ target: settings.key, set: { value: enabled ? '1' : '0', updatedAt: now() } })
+  return c.json({ authEnabled: enabled })
 })
 
 app.post('/api/auth/login', async (c) => {

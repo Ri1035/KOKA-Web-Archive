@@ -14,10 +14,14 @@ import Ledger from './pages/Ledger'
 import Stocktake from './pages/Stocktake'
 import Logs from './pages/Logs'
 import DataTools from './pages/DataTools'
+import Settings from './pages/Settings'
 import { auth, api } from './lib/api'
 import type { User } from './lib/types'
 
-type Page = 'home' | 'findTag' | 'stats' | 'ledger' | 'stocktake' | 'logs' | 'dataTools'
+// 账号登录功能开关：默认停用（无需登录直接使用，全权限）；启用后恢复登录 + RBAC
+const AUTH_KEY = 'box_wms_auth_enabled'
+export const isAuthEnabled = () => localStorage.getItem(AUTH_KEY) === '1'
+type Page = 'home' | 'findTag' | 'stats' | 'ledger' | 'stocktake' | 'logs' | 'dataTools' | 'settings'
   | 'dashboard' | 'warehouses' | 'products' | 'inventory' | 'inbound' | 'outbound' | 'picking'
 
 // v2.0 新菜单（独立）
@@ -27,6 +31,7 @@ const v2NavItems: { key: Page; label: string; icon: string; adminOnly?: boolean 
   { key: 'stocktake', label: '盘点管理', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 12h6M9 16h6', adminOnly: true },
   { key: 'logs', label: '操作日志', icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z' },
   { key: 'dataTools', label: '数据管理', icon: 'M4 7v10c0 1.1.9 2 2 2h12a2 2 0 002-2V7a2 2 0 00-2-2H6a2 2 0 00-2 2zm4-4v4m8-4v4M4 11h16', adminOnly: true },
+  { key: 'settings', label: '系统设置', icon: 'M10.3 4.3l1.2-1.2a1 1 0 011.4 0l1.2 1.2a1 1 0 001.3.1l1.6-1.1a1 1 0 011.4.4l.6 1.6a1 1 0 00.9.6l1.7.1a1 1 0 011 .9l-.1 1.7a1 1 0 00.6.9l1.6.6a1 1 0 01.4 1.4l-1.1 1.6a1 1 0 00.1 1.3l1.2 1.2a1 1 0 010 1.4l-1.2 1.2a1 1 0 00-.1 1.3l1.1 1.6a1 1 0 01-.4 1.4l-1.6.6a1 1 0 00-.6.9l-.1 1.7a1 1 0 01-1 .9l-1.7-.1a1 1 0 00-.9.6l-.6 1.6a1 1 0 01-1.4.4l-1.6-1.1a1 1 0 00-1.3.1l-1.2 1.2a1 1 0 01-1.4 0l-1.2-1.2a1 1 0 00-1.3-.1l-1.6 1.1a1 1 0 01-1.4-.4l-.6-1.6a1 1 0 00-.9-.6l-1.7-.1a1 1 0 01-1-.9l.1-1.7a1 1 0 00-.6-.9l-1.6-.6a1 1 0 01-.4-1.4l1.1-1.6a1 1 0 00-.1-1.3l-1.2-1.2a1 1 0 010-1.4l1.2-1.2a1 1 0 00.1-1.3L3.2 7.2a1 1 0 01.4-1.4l1.6-.6a1 1 0 00.6-.9l.1-1.7a1 1 0 01.9-.9l1.7.1a1 1 0 00.9-.6l.6-1.6a1 1 0 011.4-.4l1.6 1.1a1 1 0 001.3-.1zM15 12a3 3 0 11-6 0 3 3 0 016 0z' },
 ]
 
 // 仓管面板：收纳原有仓管相关页面
@@ -46,7 +51,17 @@ function App() {
   const [warehouseOpen, setWarehouseOpen] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
 
-  const isAdmin = user?.role === 'admin'
+  // 账号登录功能开关：默认停用（无需登录直接使用，全权限）；启用后恢复登录 + RBAC
+  const [authEnabled, setAuthEnabled] = useState(isAuthEnabled())
+  const isAdmin = authEnabled ? user?.role === 'admin' : true
+
+  // 挂载时从后端同步账号功能开关（Settings 页切换后保持一致）
+  useEffect(() => {
+    api.getAuthSetting().then(r => {
+      localStorage.setItem(AUTH_KEY, r.authEnabled ? '1' : '')
+      setAuthEnabled(r.authEnabled)
+    }).catch(() => {})
+  }, [])
 
   // 扫码定位：解析 ?tag= 参数存入 sessionStorage，供仓库找货页面定位
   useEffect(() => {
@@ -70,8 +85,8 @@ function App() {
     setPage('findTag')
   }
 
-  // 未登录 → 登录页
-  if (!user) {
+  // 启用账号功能且未登录 → 登录页；停用时无需登录直接进入
+  if (authEnabled && !user) {
     return <Login onLogin={(u) => setUser(u as User)} />
   }
 
@@ -155,12 +170,16 @@ function App() {
       <div className="px-6 py-4 border-t border-slate-700 space-y-2">
         <div className="flex items-center justify-between">
           <p className="text-xs text-slate-400">
-            {user.displayName}
+            {authEnabled && user ? user.displayName : '免登录模式'}
             <span className={`ml-1.5 px-1.5 py-0.5 rounded text-[10px] ${isAdmin ? 'bg-amber-600/80' : 'bg-slate-600'}`}>
               {isAdmin ? '管理员' : '配货员'}
             </span>
           </p>
-          <button onClick={handleLogout} className="text-[11px] text-slate-500 hover:text-red-400">退出</button>
+          {authEnabled && user ? (
+            <button onClick={handleLogout} className="text-[11px] text-slate-500 hover:text-red-400">退出</button>
+          ) : (
+            <button onClick={() => navigate('settings')} className="text-[11px] text-slate-500 hover:text-blue-400">设置</button>
+          )}
         </div>
         <p className="text-xs text-slate-500">v2.0.0 · Cloudflare</p>
       </div>
@@ -179,7 +198,7 @@ function App() {
           </button>
           <h1 className="font-bold">BOX WMS</h1>
         </div>
-        <span className="text-xs text-slate-400">{user.displayName}</span>
+        <span className="text-xs text-slate-400">{authEnabled && user ? user.displayName : '免登录模式'}</span>
       </div>
 
       {/* 移动端抽屉遮罩 */}
@@ -207,6 +226,7 @@ function App() {
         {page === 'stocktake' && <Stocktake />}
         {page === 'logs' && <Logs />}
         {page === 'dataTools' && <DataTools />}
+        {page === 'settings' && <Settings />}
         {page === 'dashboard' && <Dashboard onNavigate={navigate} />}
         {page === 'warehouses' && <Warehouses />}
         {page === 'products' && <Products />}

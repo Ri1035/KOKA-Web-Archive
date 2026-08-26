@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { api } from '../lib/api'
+import { api, auth } from '../lib/api'
 import type { QuickFilter } from '../lib/types'
 
 // 简单 CSV 解析（支持引号转义）
@@ -59,7 +59,7 @@ export default function DataTools() {
   const [filters, setFilters] = useState<QuickFilter[]>([])
   const [importType, setImportType] = useState<ImportType>('tag-series')
   const [result, setResult] = useState<{ success: number; skipped: number; errors: string[] } | null>(null)
-  const [isAdmin, setIsAdmin] = useState(() => (localStorage.getItem('box_wms_user') || '').includes('"role":"admin"'))
+  const [isAdmin, setIsAdmin] = useState(auth.isAdmin)
 
   const loadFilters = useCallback(() => {
     api.getFilters().then(setFilters).catch(() => {})
