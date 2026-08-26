@@ -25,7 +25,9 @@ type Page = 'home' | 'findTag' | 'stats' | 'ledger' | 'stocktake' | 'logs' | 'da
   | 'dashboard' | 'warehouses' | 'products' | 'inventory' | 'inbound' | 'outbound' | 'picking'
 
 // v2.0 新菜单（独立）
-const v2NavItems: { key: Page; label: string; icon: string; adminOnly?: boolean }[] = [
+// 个人主页折叠菜单：收纳 v2 功能页 + 欢迎页
+const personalNavItems: { key: Page; label: string; icon: string; adminOnly?: boolean }[] = [
+  { key: 'home', label: '个人主页', icon: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z' },
   { key: 'stats', label: '数据看板', icon: 'M4 19V5M4 19h16M8 16l4-4 3 3 5-6' },
   { key: 'ledger', label: '库存台账', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 14l2 2 4-4' },
   { key: 'stocktake', label: '盘点管理', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 12h6M9 16h6', adminOnly: true },
@@ -48,6 +50,7 @@ const warehouseNavItems: { key: Page; label: string; icon: string }[] = [
 function App() {
   const [user, setUser] = useState<User | null>(auth.getUser())
   const [page, setPage] = useState<Page>('findTag')
+  const [personalOpen, setPersonalOpen] = useState(false)
   const [warehouseOpen, setWarehouseOpen] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
 
@@ -117,13 +120,47 @@ function App() {
         {/* 仓库找货：系统主页，导航最顶部 */}
         <NavButton item={{ key: 'findTag', label: '仓库找货', icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7' }} />
 
-        {/* 个人主页 */}
-        <NavButton item={{ key: 'home', label: '个人主页', icon: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z' }} />
+        {/* 个人主页：折叠子菜单（收纳 v2 功能页） */}
+        <button
+          onClick={() => setPersonalOpen(!personalOpen)}
+          className={`w-full flex items-center justify-between px-6 py-3 text-sm transition-colors ${
+            personalOpen ? 'bg-slate-800 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+          }`}
+        >
+          <span className="flex items-center gap-3">
+            <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+            <span>个人主页</span>
+          </span>
+          <svg
+            className={`w-4 h-4 transition-transform ${personalOpen ? 'rotate-180' : ''}`}
+            fill="none" stroke="currentColor" viewBox="0 0 24 24"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
 
-        {/* v2.0 新菜单 */}
-        {v2NavItems.filter(i => !i.adminOnly || isAdmin).map(item => (
-          <NavButton key={item.key} item={{ key: item.key, label: item.label, icon: item.icon }} />
-        ))}
+        {personalOpen && (
+          <div className="bg-slate-800/60">
+            {personalNavItems.filter(i => !i.adminOnly || isAdmin).map(item => (
+              <button
+                key={item.key}
+                onClick={() => navigate(item.key)}
+                className={`w-full flex items-center gap-3 pl-14 pr-6 py-2.5 text-sm transition-colors ${
+                  page === item.key
+                    ? 'bg-blue-600 text-white'
+                    : 'text-slate-400 hover:bg-slate-800 hover:text-white'
+                }`}
+              >
+                <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d={item.icon} />
+                </svg>
+                <span>{item.label}</span>
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* 仓管面板：折叠菜单，默认收起 */}
         <button
