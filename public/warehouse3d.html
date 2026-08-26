@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D 仓库地图 · BOX WMS</title>
+
+  <!-- ============ Three.js 引入：importmap（不使用 npm、无需构建打包） ============ -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      overflow: hidden;
+      background: #eef2f5;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: #334155;
+    }
+    #app { position: fixed; inset: 0; }
+    canvas { display: block; }
+
+    /* ---------- 左上角搜索 UI ---------- */
+    #search-box {
+      position: fixed; top: 14px; left: 14px; z-index: 20;
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.94);
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px;
+      box-shadow: 0 2px 10px rgba(15,23,42,0.08);
+      backdrop-filter: blur(4px);
+    }
+    #search-input {
+      width: 180px;
+      padding: 7px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color .15s;
+    }
+    #search-input:focus { border-color: #3b82f6; }
+    #search-btn {
+      padding: 7px 14px;
+      border: none; border-radius: 8px;
+      background: #3b82f6; color: #fff;
+      font-size: 13px; cursor: pointer;
+      transition: background .15s;
+    }
+    #search-btn:hover { background: #2563eb; }
+    #search-count {
+      font-size: 12px; color: #d97706;
+      padding: 0 4px; white-space: nowrap;
+    }
+    #search-clear {
+      display: none;
+      padding: 6px 10px;
+      border: 1px solid #cbd5e1; border-radius: 8px;
+      background: #fff; color: #64748b;
+      font-size: 12px; cursor: pointer;
+    }
+    #search-clear:hover { background: #f1f5f9; }
+
+    /* ---------- 顶部角标 ---------- */
+    #badge {
+      position: fixed; top: 14px; right: 14px; z-index: 20;
+      background: rgba(255,255,255,0.92);
+      border: 1px solid #e2e8f0; border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 12px; color: #64748b;
+      box-shadow: 0 2px 10px rgba(15,23,42,0.08);
+    }
+
+    /* ---------- 点击周转箱弹出的 DOM 弹窗 ---------- */
+    #tag-popup {
+      position: fixed; left: 50%; top: 50%; z-index: 40;
+      transform: translate(-50%, -50%);
+      display: none;
+      width: 300px;
+      background: #fff;
+      border: 1px solid #e2e8f0; border-radius: 14px;
+      box-shadow: 0 12px 40px rgba(15,23,42,0.18);
+      overflow: hidden;
+    }
+    #tag-popup.show { display: block; }
+    .popup-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid #f1f5f9;
+      font-weight: 600; font-size: 14px; color: #0f172a;
+    }
+    #popup-close {
+      border: none; background: #f1f5f9; color: #64748b;
+      width: 26px; height: 26px; border-radius: 8px; cursor: pointer;
+      font-size: 13px;
+    }
+    #popup-close:hover { background: #e2e8f0; }
+    .popup-body { padding: 16px; display: flex; gap: 14px; align-items: center; }
+    #popup-img {
+      width: 96px; height: 96px; object-fit: cover;
+      border-radius: 10px; background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+    }
+    .popup-info { flex: 1; min-width: 0; }
+    .popup-sku { font-size: 15px; font-weight: 700; color: #0f172a; word-break: break-all; }
+    .popup-label { font-size: 11px; color: #94a3b8; margin-top: 8px; }
+    .popup-stock { font-size: 14px; font-weight: 600; color: #16a34a; margin-top: 2px; }
+    .popup-loc { font-size: 12px; color: #64748b; margin-top: 6px; }
+
+    /* ---------- 右下角操作提示 ---------- */
+    #hint {
+      position: fixed; bottom: 14px; left: 50%; z-index: 20;
+      transform: translateX(-50%);
+      background: rgba(255,255,255,0.92);
+      border: 1px solid #e2e8f0; border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 12px; color: #64748b;
+      box-shadow: 0 2px 10px rgba(15,23,42,0.08);
+      white-space: nowrap;
+    }
+
+    /* ---------- CDN 加载失败提示 ---------- */
+    #load-error {
+      display: none;
+      position: fixed; inset: 0; z-index: 50;
+      align-items: center; justify-content: center;
+      background: #eef2f5;
+      color: #475569; font-size: 14px; text-align: center; line-height: 2;
+      padding: 24px;
+    }
+
+    /* ---------- 多端自适应 ---------- */
+    @media (max-width: 768px) {
+      #search-box { top: 10px; left: 10px; padding: 6px; }
+      #search-input { width: 110px; font-size: 12px; padding: 6px 10px; }
+      #search-btn { font-size: 12px; padding: 6px 10px; }
+      #badge { display: none; }
+      #hint { font-size: 11px; padding: 5px 12px; white-space: normal; max-width: calc(100vw - 24px); }
+      #tag-popup { width: min(300px, calc(100vw - 32px)); }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app"></div>
+
+  <!-- 左上角搜索 UI -->
+  <div id="search-box">
+    <input id="search-input" type="text" placeholder="输入 SKU 搜索，如 QC001" autocomplete="off" />
+    <button id="search-btn">搜索</button>
+    <span id="search-count" style="display:none"></span>
+    <button id="search-clear">清除</button>
+  </div>
+
+  <!-- 顶部角标 -->
+  <div id="badge">BOX WMS · 3D 仓库静态地图（只读）</div>
+
+  <!-- 点击周转箱的 DOM 弹窗 -->
+  <div id="tag-popup">
+    <div class="popup-head">
+      <span>周转箱详情</span>
+      <button id="popup-close">✕</button>
+    </div>
+    <div class="popup-body">
+      <img id="popup-img" alt="货品图片" />
+      <div class="popup-info">
+        <div class="popup-sku" id="popup-sku">-</div>
+        <div class="popup-label">库存数量</div>
+        <div class="popup-stock" id="popup-stock">-</div>
+        <div class="popup-loc" id="popup-loc">-</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右下角操作提示 -->
+  <div id="hint">🖱 左键拖拽旋转 · 滚轮缩放 · 右键平移</div>
+
+  <!-- CDN 加载失败提示 -->
+  <div id="load-error">Three.js 加载失败，请检查网络连接后刷新重试。</div>
+
+  <script type="module">
+    import * as THREE from 'three'
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+
+    // ==================== 1. 内置 mock JSON 数据（仓库静态地图） ====================
+    // 仓库为长方形；货架 X/Z 坐标由数据驱动，支持错落不规则摆放
+    const MOCK_WAREHOUSE = {
+      width: 90,   // 仓库长（X 方向）
+      depth: 60,   // 仓库宽（Z 方向）
+      racks: [
+        { id: 'R1', name: 'A', x: -30, z: -12, levels: 4, capacity: 4 },
+        { id: 'R2', name: 'B', x: -8,  z: -20, levels: 5, capacity: 4 },
+        { id: 'R3', name: 'C', x: 16,  z: -10, levels: 5, capacity: 3 },
+        { id: 'R4', name: 'D', x: -26, z: 8,   levels: 4, capacity: 4 },
+        { id: 'R5', name: 'E', x: -2,  z: 12,  levels: 5, capacity: 4 },
+        { id: 'R6', name: 'F', x: 20,  z: 10,  levels: 3, capacity: 4 },
+        { id: 'R7', name: 'G', x: -12, z: -4,  levels: 4, capacity: 4 },
+      ],
+    }
+
+    // SKU 池 + 库存/图片 mock（imgUrl 使用占位图，DOM 渲染）
+    const SKU_POOL = [
+      'QC001','QC002','QC003','QC004','QC005','QC006','QC007','QC008','QC009','QC010',
+      'HC001','HC002','HC003','HC004','HC005','HC006','HC007','HC008','XS001','XS002',
+      'XS003','XS004','XS005','XS006','XS007','XS008','XS009','XS010',
+    ]
+    let skuCursor = 0
+    const nextSku = () => SKU_POOL[(skuCursor++) % SKU_POOL.length]
+    const randStock = () => Math.floor(Math.random() * 40) + 1
+
+    // 展开成每个周转箱的完整数据
+    function buildBoxesData(racks) {
+      const result = []
+      for (const rack of racks) {
+        for (let level = 1; level <= rack.levels; level++) {
+          for (let slot = 1; slot <= rack.capacity; slot++) {
+            const sku = nextSku()
+            result.push({
+              sku,
+              imgUrl: `https://placehold.co/120x120/e8f0f7/334155?text=${sku}`,
+              stock: randStock(),
+              rackId: rack.id,
+              rackName: rack.name,
+              level,
+              slot,
+            })
+          }
+        }
+      }
+      return result
+    }
+    const ALL_BOXES = buildBoxesData(MOCK_WAREHOUSE.racks)
+
+    // ==================== 2. 场景初始化（明亮画面，无任何阴影代码） ====================
+    const app = document.getElementById('app')
+    const scene = new THREE.Scene()
+    scene.background = new THREE.Color(0xf0f4f8)   // 明亮浅灰蓝背景
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 500)
+    // 初始化为俯视视角；相机坐标全程不自动移动、无相机动画
+    camera.position.set(34, 60, 48)
+    camera.lookAt(0, 0, 0)
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true })
+    renderer.setSize(window.innerWidth, window.innerHeight)
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+    // 未启用 shadowMap —— 无阴影
+    app.appendChild(renderer.domElement)
+
+    // 鼠标交互：左键旋转、滚轮缩放、右键平移（OrbitControls 默认行为）
+    const controls = new OrbitControls(camera, renderer.domElement)
+    controls.target.set(0, 0, 0)
+    controls.enableDamping = false   // 关闭惯性，保证相机无任何动画
+    controls.update()
+
+    // 明亮光照
+    scene.add(new THREE.AmbientLight(0xffffff, 0.9))
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.0)
+    dirLight.position.set(40, 80, 30)
+    scene.add(dirLight)
+    const dirLight2 = new THREE.DirectionalLight(0xffffff, 0.35)
+    dirLight2.position.set(-30, 40, -20)
+    scene.add(dirLight2)
+
+    // ==================== 3. 几何体 / 材质统一管理（dispose 销毁，防内存泄漏） ====================
+    const disposables = []
+    function track(obj) { disposables.push(obj) }
+    function trackBox(geo, mats) { disposables.push(geo, ...mats) }
+
+    function makeBox(w, h, d, color) {
+      const geo = new THREE.BoxGeometry(w, h, d)
+      const mat = new THREE.MeshStandardMaterial({ color })
+      trackBox(geo, [mat])
+      return new THREE.Mesh(geo, mat)
+    }
+
+    // ==================== 4. 构建仓库静态场景 ====================
+    // 地面（长方形，明亮浅色）
+    const floor = makeBox(MOCK_WAREHOUSE.width, 0.3, MOCK_WAREHOUSE.depth, 0xe4eaf0)
+    floor.position.set(0, -0.15, 0)
+    scene.add(floor)
+
+    // 地面网格辅助（视觉定位，非阴影）
+    const grid = new THREE.GridHelper(Math.max(MOCK_WAREHOUSE.width, MOCK_WAREHOUSE.depth) + 10, 30, 0xc8d2dc, 0xd9e1e9)
+    grid.position.y = 0.01
+    scene.add(grid)
+    track(grid.geometry, grid.material)
+
+    // 常量（尺寸）
+    const BOX_W = 1.5          // 周转箱宽
+    const BOX_D = 1.5          // 周转箱深
+    const BOX_H = 0.6          // 周转箱高
+    const SLOT_GAP = 0.45      // 槽位间隙
+    const LEVEL_H = 1.8        // 层高
+
+    // 周转箱基础色（浅蓝灰）与搜索高亮色（亮黄）
+    const COLOR_BASE = 0xa9c4d4
+    const COLOR_HIGHLIGHT = 0xffd700
+
+    // 存放所有可点击/可高亮的周转箱引用
+    const boxMeshes = []       // { mesh, data, baseMaterial, rackMesh }
+
+    function buildRack(rack) {
+      const len = rack.capacity * BOX_W + (rack.capacity - 1) * SLOT_GAP   // 货架长度（沿 X）
+      const rackHeight = rack.levels * LEVEL_H + 0.4
+
+      // 货架四角立柱
+      const pillarGeo = new THREE.BoxGeometry(0.18, rackHeight, 0.18)
+      const pillarMat = new THREE.MeshStandardMaterial({ color: 0xb6c2cc })
+      trackBox(pillarGeo, [pillarMat])
+      const corners = [
+        [-len / 2 + 0.1, -rackHeight / 2 + 0.2, -BOX_D / 2 - 0.15],
+        [len / 2 - 0.1, -rackHeight / 2 + 0.2, -BOX_D / 2 - 0.15],
+        [-len / 2 + 0.1, -rackHeight / 2 + 0.2, BOX_D / 2 + 0.15],
+        [len / 2 - 0.1, -rackHeight / 2 + 0.2, BOX_D / 2 + 0.15],
+      ]
+      for (const [px, py, pz] of corners) {
+        const p = new THREE.Mesh(pillarGeo, pillarMat)
+        p.position.set(rack.x + px, py, rack.z + pz)
+        scene.add(p)
+      }
+
+      // 每层层板 + 周转箱
+      for (let level = 1; level <= rack.levels; level++) {
+        const y = (level - 1) * LEVEL_H
+        // 层板
+        const shelf = makeBox(len, 0.12, BOX_D + 0.5, 0xc7d1da)
+        shelf.position.set(rack.x, y, rack.z)
+        scene.add(shelf)
+
+        // 该层周转箱
+        for (let slot = 1; slot <= rack.capacity; slot++) {
+          const boxData = ALL_BOXES.find(b =>
+            b.rackId === rack.id && b.level === level && b.slot === slot
+          )
+          if (!boxData) continue
+          const box = makeBox(BOX_W, BOX_H, BOX_D, COLOR_BASE)
+          const localX = -len / 2 + (slot - 1) * (BOX_W + SLOT_GAP) + BOX_W / 2
+          box.position.set(rack.x + localX, y + 0.12 + BOX_H / 2, rack.z)
+          scene.add(box)
+          boxMeshes.push({ mesh: box, data: boxData })
+        }
+      }
+    }
+
+    MOCK_WAREHOUSE.racks.forEach(buildRack)
+
+    // ==================== 5. 搜索：仅改匹配周转箱颜色高亮，相机保持原位 ====================
+    function doSearch(keyword) {
+      const q = (keyword || '').trim().toLowerCase()
+      const countEl = document.getElementById('search-count')
+      const clearEl = document.getElementById('search-clear')
+
+      if (!q) {
+        // 清空搜索：全部恢复基础色
+        for (const b of boxMeshes) {
+          b.mesh.material.color.setHex(COLOR_BASE)
+        }
+        countEl.style.display = 'none'
+        clearEl.style.display = 'none'
+        return
+      }
+
+      let matched = 0
+      for (const b of boxMeshes) {
+        const hit = b.data.sku.toLowerCase().includes(q)
+        b.mesh.material.color.setHex(hit ? COLOR_HIGHLIGHT : COLOR_BASE)
+        if (hit) matched++
+      }
+      countEl.textContent = `匹配 ${matched} 个周转箱`
+      countEl.style.display = matched > 0 ? 'inline' : 'none'
+      clearEl.style.display = 'inline'
+      if (matched === 0) countEl.textContent = '未找到匹配 SKU'
+    }
+
+    // 搜索 UI：输入框 + 按钮 + 回车触发
+    const input = document.getElementById('search-input')
+    const btn = document.getElementById('search-btn')
+    const clearBtn = document.getElementById('search-clear')
+    btn.addEventListener('click', () => doSearch(input.value))
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') doSearch(input.value)
+    })
+    clearBtn.addEventListener('click', () => {
+      input.value = ''
+      doSearch('')
+    })
+
+    // ==================== 6. 鼠标点击周转箱 → DOM 弹窗 ====================
+    const raycaster = new THREE.Raycaster()
+    const pointer = new THREE.Vector2()
+    let downPos = null
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      if (e.button === 0) downPos = { x: e.clientX, y: e.clientY }
+    })
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (e.button !== 0 || !downPos) return
+      const dx = e.clientX - downPos.x
+      const dy = e.clientY - downPos.y
+      downPos = null
+      // 位移过小视为点击（与拖拽旋转区分）
+      if (Math.hypot(dx, dy) > 6) return
+
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1
+      raycaster.setFromCamera(pointer, camera)
+      const meshes = boxMeshes.map(b => b.mesh)
+      const hits = raycaster.intersectObjects(meshes, false)
+      if (hits.length > 0) {
+        const hitMesh = hits[0].object
+        const found = boxMeshes.find(b => b.mesh === hitMesh)
+        if (found) openTagPopup(found.data)
+      }
+    })
+
+    function openTagPopup(box) {
+      document.getElementById('popup-sku').textContent = box.sku
+      document.getElementById('popup-stock').textContent = `${box.stock} 件`
+      document.getElementById('popup-loc').textContent = `货架 ${box.rackName} · 第${box.level}层 · 第${box.slot}槽`
+      const img = document.getElementById('popup-img')
+      img.src = box.imgUrl
+      img.alt = box.sku
+      document.getElementById('tag-popup').classList.add('show')
+
+      // 预留：若运行在 iframe 内，将 sku 通过 postMessage 回传父页面（对接现有 box-wms 仓库找货）
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'BOX3D_TAG_CLICK', sku: box.sku }, '*')
+      }
+    }
+    document.getElementById('popup-close').addEventListener('click', () => {
+      document.getElementById('tag-popup').classList.remove('show')
+    })
+    // 点击弹窗外部关闭
+    document.addEventListener('click', (e) => {
+      const popup = document.getElementById('tag-popup')
+      if (popup.classList.contains('show') && !popup.contains(e.target) && !renderer.domElement.contains(e.target)) {
+        popup.classList.remove('show')
+      }
+    })
+
+    // ==================== 7. iframe 跨页面对接（预留 postMessage 代码占位） ====================
+    // ① 接收父页面（box-wms 仓库找货）传来的 sku 搜索指令：
+    //    window.parent.postMessage({ type: 'SEARCH_SKU', sku: 'QC001' }, '*')
+    //    父页面可调用：iframe.contentWindow.postMessage(...) 或 iframeElement.contentWindow.postMessage
+    // ② 点击周转箱时已通过 openTagPopup 中 BOX3D_TAG_CLICK 回传父页面
+    // ③ 预留：接收父页面定位/清空指令（后续扩展）
+    window.addEventListener('message', (event) => {
+      const data = event.data
+      if (!data || typeof data !== 'object') return
+      if (data.type === 'SEARCH_SKU') {
+        if (data.sku != null) {
+          if (document.getElementById('search-input')) document.getElementById('search-input').value = data.sku
+          doSearch(data.sku)
+        }
+      }
+      // 预留：data.type === 'LOCATE_SKU' → 未来定位并高亮（不移动相机）
+      // 预留：data.type === 'DISPOSE' → 释放 Three.js 资源
+      if (data.type === 'DISPOSE') disposeAll()
+    })
+
+    // ==================== 8. 资源销毁（dispose），规避内存泄漏 ====================
+    function disposeAll() {
+      for (const d of disposables) {
+        if (d && d.dispose) { try { d.dispose() } catch { /* 忽略 */ } }
+      }
+      disposables.length = 0
+      scene.traverse((obj) => {
+        if (obj.geometry) { try { obj.geometry.dispose() } catch { /* 忽略 */ } }
+        if (obj.material) {
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material]
+          mats.forEach(m => { try { m.dispose() } catch { /* 忽略 */ } })
+        }
+      })
+      renderer.dispose()
+      controls.dispose()
+    }
+    window.addEventListener('beforeunload', disposeAll)
+
+    // ==================== 9. 渲染循环（相机不自动移动，无动画） ====================
+    function animate() {
+      requestAnimationFrame(animate)
+      controls.update()     // 仅响应用户输入，无自动相机动画
+      renderer.render(scene, camera)
+    }
+    animate()
+
+    // 窗口自适应
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight
+      camera.updateProjectionMatrix()
+      renderer.setSize(window.innerWidth, window.innerHeight)
+    })
+
+    // CDN 加载失败兜底提示（脚本执行到说明加载成功，本行仅为结构占位）
+  </script>
+  <noscript><div id="load-error" style="display:flex">本页面需要启用 JavaScript 才能运行 Three.js 3D 地图。</div></noscript>
+</body>
+</html>
