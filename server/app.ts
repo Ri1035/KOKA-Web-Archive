@@ -542,6 +542,11 @@ app.get('/api/tag-series', async (c) => {
     slot: tagSeries.slot,
     emoji: tagSeries.emoji,
     imageUrl: tagSeries.imageUrl,
+    platformCode: tagSeries.platformCode,
+    stockStatus: tagSeries.stockStatus,
+    stockQty: tagSeries.stockQty,
+    syncStatus: tagSeries.syncStatus,
+    lastSyncAt: tagSeries.lastSyncAt,
     createdAt: tagSeries.createdAt,
     updatedAt: tagSeries.updatedAt,
     rackName: racks.name,
@@ -575,6 +580,12 @@ app.post('/api/tag-series', async (c) => {
     slot: body.slot,
     emoji: body.emoji || '🏷️',
     imageUrl: body.imageUrl || '',
+    // 电商预留字段（可选）
+    platformCode: body.platformCode || null,
+    stockStatus: body.stockStatus || '',
+    stockQty: body.stockQty ?? null,
+    syncStatus: body.syncStatus || '',
+    lastSyncAt: body.lastSyncAt ?? null,
     createdAt: ts,
     updatedAt: ts,
   })
@@ -586,7 +597,7 @@ app.put('/api/tag-series/:id', async (c) => {
   const id = c.req.param('id')
   const body = await c.req.json()
   const db = createDb(c.env.DB)
-  await db.update(tagSeries).set({
+  const updates: Record<string, unknown> = {
     code: body.code,
     name: body.name,
     cardCount: body.cardCount,
@@ -598,7 +609,14 @@ app.put('/api/tag-series/:id', async (c) => {
     emoji: body.emoji,
     imageUrl: body.imageUrl,
     updatedAt: now(),
-  }).where(eq(tagSeries.id, id))
+  }
+  // 电商预留字段（仅在传入时更新）
+  if (body.platformCode !== undefined) updates.platformCode = body.platformCode
+  if (body.stockStatus !== undefined) updates.stockStatus = body.stockStatus
+  if (body.stockQty !== undefined) updates.stockQty = body.stockQty
+  if (body.syncStatus !== undefined) updates.syncStatus = body.syncStatus
+  if (body.lastSyncAt !== undefined) updates.lastSyncAt = body.lastSyncAt
+  await db.update(tagSeries).set(updates).where(eq(tagSeries.id, id))
   const row = await db.select().from(tagSeries).where(eq(tagSeries.id, id)).get()
   return c.json(row)
 })
@@ -608,6 +626,50 @@ app.delete('/api/tag-series/:id', async (c) => {
   const db = createDb(c.env.DB)
   await db.delete(tagSeries).where(eq(tagSeries.id, id))
   return c.json({ success: true })
+})
+
+// ============ 电商平台接入预留 ============
+// 库存检测反馈：电商平台接入后由平台侧回调/同步（当前为预留占位，返回提示）
+app.post('/api/tag-series/:id/stock-sync', async (c) => {
+  const id = c.req.param('id')
+  const body = await c.req.json()
+  const db = createDb(c.env.DB)
+  const row = await db.select().from(tagSeries).where(eq(tagSeries.id, id)).get()
+  if (!row) return c.json({ error: 'Not found' }, 404)
+  // 预留：接收 { stockStatus, stockQty, platformCode, syncedAt } 写入预留字段
+  const updates: Record<string, unknown> = { syncStatus: 'synced', lastSyncAt: now(), updatedAt: now() }
+  if (body.stockStatus !== undefined) updates.stockStatus = body.stockStatus
+  if (body.stockQty !== undefined) updates.stockQty = body.stockQty
+  if (body.platformCode !== undefined) updates.platformCode = body.platformCode
+  await db.update(tagSeries).set(updates).where(eq(tagSeries.id, id))
+  const updated = await db.select().from(tagSeries).where(eq(tagSeries.id, id)).get()
+  return c.json({
+    reserved: true,
+    message: '电商平台接入预留接口，当前仅写入预留字段',
+    data: {
+      platformCode: updated?.platformCode || null,
+      stockStatus: updated?.stockStatus || '',
+      stockQty: updated?.stockQty ?? null,
+      syncStatus: updated?.syncStatus || '',
+      lastSyncAt: updated?.lastSyncAt ?? null,
+    },
+  })
+})
+
+// 查询预留的电商库存反馈状态
+app.get('/api/tag-series/:id/stock-status', async (c) => {
+  const id = c.req.param('id')
+  const db = createDb(c.env.DB)
+  const row = await db.select().from(tagSeries).where(eq(tagSeries.id, id)).get()
+  if (!row) return c.json({ error: 'Not found' }, 404)
+  return c.json({
+    reserved: true,
+    platformCode: row.platformCode || null,
+    stockStatus: row.stockStatus || '',
+    stockQty: row.stockQty ?? null,
+    syncStatus: row.syncStatus || '',
+    lastSyncAt: row.lastSyncAt ?? null,
+  })
 })
 
 // ============ 图片上传 Upload ============

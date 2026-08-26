@@ -138,6 +138,12 @@ export interface TagSeries {
   slot: number
   emoji: string
   imageUrl: string | null
+  // 电商平台预留字段
+  platformCode?: string | null
+  stockStatus?: string
+  stockQty?: number | null
+  syncStatus?: string
+  lastSyncAt?: number | null
   createdAt: number
   updatedAt: number
   rackName?: string

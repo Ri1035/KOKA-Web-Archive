@@ -26,6 +26,9 @@ const emptyForm: FormState = {
   level: 1, slot: 1, emoji: '🏷️', imageUrl: '',
 }
 
+// 取多值（; 分隔）中的第一个值
+const firstValue = (v: string) => (v || '').split(';')[0].trim()
+
 export default function FindTag() {
   const [racks, setRacks] = useState<Rack[]>([])
   const [tags, setTags] = useState<TagSeries[]>([])
@@ -98,6 +101,25 @@ export default function FindTag() {
     })
     return set
   }, [search, tags])
+
+  // 搜索结果预览（最多 5 条）
+  const previewResults = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    if (!q) return []
+    const list = tags.filter(t => matchedIds.has(t.id))
+    return list.slice(0, 5)
+  }, [search, tags, matchedIds])
+
+  // 点击预览结果：打开对应货架详情并定位高亮
+  const goToTag = (t: TagSeries) => {
+    const rack = racks.find(r => r.id === t.rackId)
+    if (!rack) return
+    setSelectedRack(rack)
+    setSelectedTag(null)
+    setTimeout(() => {
+      cardRefs.current[t.id]?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }, 150)
+  }
 
   // 筛选匹配：部门/小店
   const isDimmed = useCallback((t: TagSeries) => {
@@ -420,7 +442,7 @@ export default function FindTag() {
       </div>
 
       {/* 搜索 + 筛选栏 */}
-      <div className="mb-6 flex flex-wrap gap-3 items-center">
+      <div className="mb-6 flex flex-wrap gap-3 items-start">
         <div className="relative flex-1 max-w-md">
           <svg className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -428,9 +450,38 @@ export default function FindTag() {
           <input
             value={search}
             onChange={e => setSearch(e.target.value)}
-            placeholder="搜索系列编码或俗名，如：QC001 / 绿地款"
+            placeholder="模糊搜索编码或俗名，支持多值命中"
             className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500"
           />
+          {/* 搜索结果预览框：最多 5 条，仅展示第一条编号与第一条俗名 */}
+          {search.trim() && previewResults.length > 0 && (
+            <div className="absolute z-30 mt-1.5 w-full bg-white rounded-lg shadow-xl border border-gray-100 overflow-hidden">
+              <div className="px-3 py-1.5 bg-gray-50 text-[10px] text-gray-400 flex items-center justify-between">
+                <span>🔍 搜索结果</span>
+                <span>{matchedIds.size} 条匹配 · 显示前 {previewResults.length} 条</span>
+              </div>
+              {previewResults.map(t => (
+                <button
+                  key={t.id}
+                  onClick={() => goToTag(t)}
+                  className="w-full flex items-center justify-between px-3 py-2 text-left hover:bg-blue-50 transition-colors border-t border-gray-50"
+                >
+                  <div className="min-w-0">
+                    <p className="text-xs font-mono font-bold text-gray-800 truncate">{firstValue(t.code)}</p>
+                    <p className="text-[11px] text-gray-500 truncate">{firstValue(t.name)}</p>
+                  </div>
+                  <span className="text-[10px] text-gray-400 flex-shrink-0 ml-2">
+                    {t.rackName ? `货架 ${t.rackName} · 第${t.level}层` : '未上架'}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+          {search.trim() && matchedIds.size > 0 && previewResults.length === 0 && (
+            <div className="absolute z-30 mt-1.5 w-full bg-white rounded-lg shadow-xl border border-gray-100 px-3 py-2.5 text-sm text-gray-500">
+              未找到匹配结果
+            </div>
+          )}
         </div>
         <select
           value={filterDept}
@@ -645,6 +696,37 @@ export default function FindTag() {
                   <span className="text-gray-400">图片 URL</span>
                   <span className="text-gray-800 font-mono text-xs truncate max-w-[220px]">{selectedTag.imageUrl || '（无，使用 emoji 占位）'}</span>
                 </div>
+                {/* 电商平台预留信息（接入后显示） */}
+                {(selectedTag.platformCode || selectedTag.stockStatus || selectedTag.stockQty != null || selectedTag.syncStatus) && (
+                  <>
+                    <div className="border-t border-gray-200 pt-2 mt-1 flex justify-between">
+                      <span className="text-gray-400">平台编码（预留）</span>
+                      <span className="text-gray-800 font-mono text-xs">{selectedTag.platformCode || '-'}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-400">库存状态（预留）</span>
+                      <span className="text-gray-800">
+                        {selectedTag.stockStatus === 'in_stock' && <span className="text-green-600">有货</span>}
+                        {selectedTag.stockStatus === 'out_of_stock' && <span className="text-red-600">缺货</span>}
+                        {selectedTag.stockStatus === 'unknown' && '未知'}
+                        {!selectedTag.stockStatus && '-'}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-400">平台库存（预留）</span>
+                      <span className="text-gray-800">{selectedTag.stockQty != null ? `${selectedTag.stockQty} 件` : '-'}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-gray-400">同步状态（预留）</span>
+                      <span className="text-gray-800">
+                        {selectedTag.syncStatus === 'synced' && '已同步'}
+                        {selectedTag.syncStatus === 'pending' && '待同步'}
+                        {selectedTag.syncStatus === 'failed' && '同步失败'}
+                        {!selectedTag.syncStatus && '-'}
+                      </span>
+                    </div>
+                  </>
+                )}
               </div>
               {adminMode ? (
                 <div className="flex gap-3 mt-6">

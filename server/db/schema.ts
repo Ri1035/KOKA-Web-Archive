@@ -115,6 +115,7 @@ export const rackShops = sqliteTable('rack_shops', {
 })
 
 // 吊牌系列：一套 = 一个系列，常规 2 张，少数 1/3/4 张；归属于某部门下的小店
+// 末尾 5 个字段为电商平台接入预留（库存检测反馈）
 export const tagSeries = sqliteTable('tag_series', {
   id: text('id').primaryKey(),
   code: text('code').notNull().unique(),
@@ -127,6 +128,12 @@ export const tagSeries = sqliteTable('tag_series', {
   slot: integer('slot').notNull(),
   emoji: text('emoji').default('🏷️'),
   imageUrl: text('image_url'),
+  // ==== 电商平台预留字段 ====
+  platformCode: text('platform_code'),          // 电商平台商品编码（预留）
+  stockStatus: text('stock_status').default(''), // 平台库存状态：in_stock / out_of_stock / unknown
+  stockQty: integer('stock_qty'),                // 平台库存数量（预留）
+  syncStatus: text('sync_status').default(''),   // 同步状态：pending / synced / failed
+  lastSyncAt: integer('last_sync_at'),           // 最后同步时间（毫秒）
   createdAt: integer('created_at').notNull().default(0),
   updatedAt: integer('updated_at').notNull().default(0),
 })
