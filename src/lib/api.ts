@@ -204,6 +204,15 @@ export const api = {
       body: JSON.stringify({ rows }),
     }),
 
+  // ============ v2.2 单 CSV 导入导出（type 区分四类） ============
+  exportAll: () => request<string>('/export'),
+  importAll: (rows: string[][]) =>
+    request<{
+      total: number; success: number; skipped: number; unknown: number; totalErrors: number
+      results: { name: string; success: number; skipped: number; errors: string[] }[]
+      errors: string[]
+    }>('/import', { method: 'POST', body: JSON.stringify({ rows }) }),
+
   // ============ v2.0 系统设置 ============
   getAuthSetting: () => request<{ authEnabled: boolean }>('/settings/auth'),
   setAuthSetting: (authEnabled: boolean) =>

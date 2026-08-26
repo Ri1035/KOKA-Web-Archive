@@ -1098,6 +1098,54 @@ app.get('/api/export/:type', async (c) => {
   })
 })
 
+// ============ v2.2 单 CSV 导出（含 type，按 部门→小店→货架→吊牌 顺序） ============
+// 统一表头：type,部门,小店,货架名称,货架层数,每层套数,编码,俗名,套张数,层,槽位,占位图,图片URL,预留
+const SINGLE_CSV_HEADER = 'type,部门,小店,货架名称,货架层数,每层套数,编码,俗名,套张数,层,槽位,占位图,图片URL,预留'
+
+app.get('/api/export', async (c) => {
+  const user = c.get('user')
+  if (user.role !== 'admin') return c.json({ error: '权限不足：仅管理员可导出' }, 403)
+  const db = createDb(c.env.DB)
+  const lines: string[] = []
+
+  // 1. 部门
+  const depts = await db.select().from(departments).orderBy(departments.name).all()
+  for (const d of depts) lines.push(`department,${csvEscape(d.name)},,,,,,,,,,,,`)
+
+  // 2. 小店
+  const shopList = await db.select({ name: shops.name, departmentName: departments.name })
+    .from(shops).leftJoin(departments, eq(shops.departmentId, departments.id)).orderBy(shops.name).all()
+  for (const s of shopList) lines.push(`shop,${csvEscape(s.departmentName || '')},${csvEscape(s.name)},,,,,,,,,,,`)
+
+  // 3. 货架
+  const rackList = await db.select().from(racks).orderBy(racks.name).all()
+  for (const r of rackList) lines.push(`shelf,,,${csvEscape(r.name)},${r.levels},${r.capacity},,,,,,,,`)
+
+  // 4. 吊牌（多值编码/俗名保留分号）
+  const tagList = await db.select({
+    code: tagSeries.code, name: tagSeries.name, cardCount: tagSeries.cardCount,
+    level: tagSeries.level, slot: tagSeries.slot, emoji: tagSeries.emoji, imageUrl: tagSeries.imageUrl,
+    departmentName: departments.name, shopName: shops.name, rackName: racks.name,
+  })
+    .from(tagSeries)
+    .leftJoin(departments, eq(tagSeries.departmentId, departments.id))
+    .leftJoin(shops, eq(tagSeries.shopId, shops.id))
+    .leftJoin(racks, eq(tagSeries.rackId, racks.id))
+    .orderBy(tagSeries.code)
+    .all()
+  for (const t of tagList) {
+    lines.push(`tag,${csvEscape(t.departmentName || '')},${csvEscape(t.shopName || '')},${csvEscape(t.rackName || '')},,,${csvEscape(t.code)},${csvEscape(t.name)},${t.cardCount},${t.level},${t.slot},${csvEscape(t.emoji || '')},${csvEscape(t.imageUrl || '')},`)
+  }
+
+  const csv = SINGLE_CSV_HEADER + '\n' + lines.join('\n')
+  return new Response('\uFEFF' + csv, {
+    headers: {
+      'Content-Type': 'text/csv; charset=utf-8',
+      'Content-Disposition': `attachment; filename="box-wms-all-${new Date().toISOString().slice(0, 10)}.csv"`,
+    },
+  })
+})
+
 // ============ v2.0 批量导入 ============
 app.post('/api/import/:type', async (c) => {
   const user = c.get('user')
@@ -1188,6 +1236,118 @@ app.post('/api/import/:type', async (c) => {
     detail: JSON.stringify({ success, skipped, errors: errors.slice(0, 20) }),
   })
   return c.json({ success, skipped, errors: errors.slice(0, 50), totalErrors: errors.length })
+})
+
+// ============ v2.2 单 CSV 导入（type 区分，按 部门→小店→货架→吊牌 顺序处理） ============
+app.post('/api/import', async (c) => {
+  const user = c.get('user')
+  if (user.role !== 'admin') return c.json({ error: '权限不足：仅管理员可导入' }, 403)
+  const body = await c.req.json() // { rows: string[][] }
+  const db = createDb(c.env.DB)
+  const ts = now()
+
+  // 按 type 分组（预留列不处理，仅校验列数）
+  const groups: Record<string, string[][]> = { department: [], shop: [], shelf: [], tag: [] }
+  let unknown = 0
+  for (const r of body.rows || []) {
+    const type = String(r[0] || '').trim().toLowerCase()
+    if (groups[type]) groups[type].push(r)
+    else unknown++
+  }
+
+  const result = (name: string) => ({ name, success: 0, skipped: 0, errors: [] as string[] })
+  const departmentR = result('部门')
+  const shopR = result('小店')
+  const shelfR = result('货架')
+  const tagR = result('吊牌')
+
+  // 1. 部门
+  for (const r of groups.department) {
+    const name = String(r[1] || '').trim()
+    if (!name) { departmentR.errors.push(`部门名称为空：${JSON.stringify(r)}`); continue }
+    const dup = await db.select().from(departments).where(eq(departments.name, name)).get()
+    if (dup) { departmentR.skipped++; departmentR.errors.push(`部门「${name}」已存在，跳过`); continue }
+    await db.insert(departments).values({ id: genId(), name, createdAt: ts, updatedAt: ts })
+    departmentR.success++
+  }
+
+  // 2. 小店（依赖部门）
+  for (const r of groups.shop) {
+    const deptName = String(r[1] || '').trim()
+    const name = String(r[2] || '').trim()
+    if (!deptName || !name) { shopR.errors.push(`部门/小店名称为空：${JSON.stringify(r)}`); continue }
+    const dept = await db.select().from(departments).where(eq(departments.name, deptName)).get()
+    if (!dept) { shopR.errors.push(`部门「${deptName}」不存在，跳过小店「${name}」`); continue }
+    const dup = await db.select().from(shops).where(and(eq(shops.name, name), eq(shops.departmentId, dept.id))).get()
+    if (dup) { shopR.skipped++; shopR.errors.push(`小店「${name}」已存在，跳过`); continue }
+    await db.insert(shops).values({ id: genId(), departmentId: dept.id, name, createdAt: ts, updatedAt: ts })
+    shopR.success++
+  }
+
+  // 3. 货架
+  for (const r of groups.shelf) {
+    const name = String(r[3] || '').trim()
+    if (!name) { shelfR.errors.push(`货架名称为空：${JSON.stringify(r)}`); continue }
+    const dup = await db.select().from(racks).where(eq(racks.name, name)).get()
+    if (dup) { shelfR.skipped++; shelfR.errors.push(`货架「${name}」已存在，跳过`); continue }
+    await db.insert(racks).values({
+      id: genId(), name,
+      levels: Number(r[4]) || 5,
+      capacity: Number(r[5]) || 4,
+      createdAt: ts, updatedAt: ts,
+    })
+    shelfR.success++
+  }
+
+  // 4. 吊牌（依赖部门/小店/货架；多值编码/俗名保留分号）
+  for (const r of groups.tag) {
+    const code = String(r[6] || '').trim()
+    const name = String(r[7] || '').trim()
+    if (!code || !name) { tagR.errors.push(`编码/俗名为空：${JSON.stringify(r)}`); continue }
+    const dup = await db.select().from(tagSeries).where(eq(tagSeries.code, code)).get()
+    if (dup) { tagR.skipped++; tagR.errors.push(`吊牌编码「${code}」已存在，跳过`); continue }
+    const deptName = String(r[1] || '').trim()
+    const shopName = String(r[2] || '').trim()
+    const rackName = String(r[3] || '').trim()
+    const dept = deptName ? await db.select().from(departments).where(eq(departments.name, deptName)).get() : null
+    const shop = shopName ? await db.select().from(shops).where(and(eq(shops.name, shopName), dept ? eq(shops.departmentId, dept.id) : sql`1=1`)).get() : null
+    const rack = rackName ? await db.select().from(racks).where(eq(racks.name, rackName)).get() : null
+    if (!dept || !shop || !rack) {
+      tagR.errors.push(`吊牌「${code}」：部门/小店/货架未匹配（${deptName}/${shopName}/${rackName}），跳过`)
+      continue
+    }
+    await db.insert(tagSeries).values({
+      id: genId(), code, name,
+      cardCount: Number(r[8]) || 2,
+      departmentId: dept.id, shopId: shop.id, rackId: rack.id,
+      level: Number(r[9]) || 1, slot: Number(r[10]) || 1,
+      emoji: String(r[11] || '').trim() || '🏷️',
+      imageUrl: String(r[12] || '').trim(),
+      qrToken: genId().replace(/-/g, '').slice(0, 12),
+      createdAt: ts, updatedAt: ts,
+    })
+    tagR.success++
+  }
+
+  const all = [departmentR, shopR, shelfR, tagR]
+  const totalSuccess = all.reduce((s, x) => s + x.success, 0)
+  const totalSkipped = all.reduce((s, x) => s + x.skipped, 0)
+  const totalErrors = all.reduce((s, x) => s + x.errors.length, 0) + unknown
+
+  await logOp(db, {
+    userId: user.id, username: user.username, action: 'import', targetType: 'all',
+    detail: JSON.stringify({ success: totalSuccess, skipped: totalSkipped, unknown, results: all.map(r => ({ name: r.name, success: r.success, skipped: r.skipped })) }),
+  })
+
+  return c.json({
+    total: totalSuccess + totalSkipped + totalErrors,
+    success: totalSuccess,
+    skipped: totalSkipped,
+    unknown,
+    results: all,
+    errors: all.flatMap(r => r.errors).slice(0, 50),
+    totalErrors,
+  })
 })
 
 // ============ v2.0 盘点 ============
