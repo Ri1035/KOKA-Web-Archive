@@ -2,6 +2,45 @@
 
 > 迭代记录与 AI 开发提示词归档。README 仅做项目整体介绍，详细迭代记录统一归档于此。
 
+## v2.0.1 - 账号功能默认停用 + 设置开关（2026-08-26）
+
+**回退节点**：`4233f15`
+
+### 更新内容
+
+1. **账号登录功能默认停用**
+   - 打开系统直接进入，无需登录（恢复免登录模式），全员管理员权限
+   - 后端新增 `settings` 表（key-value）存储 `auth_enabled` 开关，中间件按开关放行/拦截
+   - 免登录模式自动注入 `guest` 用户，写操作、操作日志正常记录
+
+2. **新增「系统设置」页面**
+   - 侧边栏新增「系统设置」菜单（齿轮图标）
+   - 账号登录功能开关：关闭（默认，免登录）↔ 打开（恢复登录 + RBAC）
+   - 切换后自动同步后端并刷新页面生效
+   - 新增接口：`GET /api/settings/auth`、`POST /api/settings/auth`
+
+3. **全部保留**：登录页、RBAC、台账、盘点、看板等 v2.0 功能完整保留，启用开关即恢复
+
+### 变更文件
+
+| 文件 | 变更 |
+|------|------|
+| `server/db/schema.ts` | 新增 settings 表 |
+| `drizzle/0007_productive_goliath.sql` | 新迁移 |
+| `server/app.ts` | 中间件按 auth_enabled 放行；新增 settings/auth API；免登录注入 guest 用户 |
+| `src/pages/Settings.tsx` | 新增系统设置页（账号开关） |
+| `src/App.tsx` | 登录拦截按开关；挂载同步后端；侧边栏加设置菜单/底部设置入口 |
+| `src/lib/api.ts` | auth 增加 isAuthEnabled/isAdmin/setAuthEnabled；新增 settings API |
+| `src/pages/Stocktake.tsx` / `DataTools.tsx` | 权限判断改用 auth.isAdmin() |
+
+### 回退方法
+
+```bash
+git reset --hard <commit>   # 回退到本次迭代前
+```
+
+---
+
 ## v2.0.0 - 权限/台账/盘点/批量/二维码/看板（2026-08-26）
 
 **回退节点**：`fcccf37`（commit hash）
