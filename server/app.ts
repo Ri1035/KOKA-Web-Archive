@@ -605,6 +605,10 @@ app.post('/api/racks', async (c) => {
     name: body.name,
     levels: body.levels || 5,
     capacity: body.capacity || 4,
+    x: body.x ?? 0,
+    z: body.z ?? 0,
+    width: body.width ?? null,
+    depth: body.depth ?? null,
     createdAt: ts,
     updatedAt: ts,
   })
@@ -623,6 +627,10 @@ app.put('/api/racks/:id', async (c) => {
   if (body.name !== undefined) updates.name = body.name
   if (body.levels !== undefined) updates.levels = body.levels
   if (body.capacity !== undefined) updates.capacity = body.capacity
+  if (body.x !== undefined) updates.x = body.x
+  if (body.z !== undefined) updates.z = body.z
+  if (body.width !== undefined) updates.width = body.width
+  if (body.depth !== undefined) updates.depth = body.depth
   await db.update(racks).set(updates).where(eq(racks.id, id))
   if (Array.isArray(body.shopIds)) {
     await setRackShops(db, id, body.shopIds)
@@ -634,6 +642,11 @@ app.put('/api/racks/:id', async (c) => {
 app.delete('/api/racks/:id', async (c) => {
   const id = c.req.param('id')
   const db = createDb(c.env.DB)
+  // 货架上有吊牌时禁止删除（保持与仓库找货数据一致）
+  const hasTags = await db.select({ count: sql<number>`count(*)` }).from(tagSeries).where(eq(tagSeries.rackId, id)).get()
+  if ((hasTags?.count || 0) > 0) {
+    return c.json({ error: `货架下仍有 ${hasTags?.count} 个吊牌套，请先清空货架再删除` }, 400)
+  }
   await db.delete(rackShops).where(eq(rackShops.rackId, id))
   await db.delete(racks).where(eq(racks.id, id))
   return c.json({ success: true })
@@ -681,6 +694,7 @@ app.get('/api/tag-series', async (c) => {
     slot: tagSeries.slot,
     emoji: tagSeries.emoji,
     imageUrl: tagSeries.imageUrl,
+    stock: tagSeries.stock,
     platformCode: tagSeries.platformCode,
     stockStatus: tagSeries.stockStatus,
     stockQty: tagSeries.stockQty,
@@ -1038,6 +1052,86 @@ app.delete('/api/filters/:id', async (c) => {
   const id = c.req.param('id')
   const db = createDb(c.env.DB)
   await db.delete(quickFilters).where(eq(quickFilters.id, id))
+  return c.json({ success: true })
+})
+
+// ============ v3.1 3D 仓库配置（仓库尺寸/货物尺寸，存 settings 表） ============
+app.get('/api/warehouse-config', async (c) => {
+  const db = createDb(c.env.DB)
+  const get = async (key: string, def: number) => {
+    const s = await db.select().from(settings).where(eq(settings.key, key)).get()
+    return s ? Number(s.value) : def
+  }
+  return c.json({
+    width: await get('warehouse_width', 90),
+    depth: await get('warehouse_depth', 60),
+    boxW: await get('box_w', 1.5),
+    boxH: await get('box_h', 0.6),
+    boxD: await get('box_d', 1.5),
+    levelH: await get('box_level_h', 1.8),
+  })
+})
+
+app.post('/api/warehouse-config', async (c) => {
+  const user = c.get('user')
+  if (user.role !== 'admin') return c.json({ error: '权限不足：仅管理员可配置' }, 403)
+  const body = await c.req.json()
+  const db = createDb(c.env.DB)
+  const set = async (key: string, val: unknown) => {
+    await db.insert(settings).values({ key, value: String(val), updatedAt: now() })
+      .onConflictDoUpdate({ target: settings.key, set: { value: String(val), updatedAt: now() } })
+  }
+  if (body.width != null) await set('warehouse_width', body.width)
+  if (body.depth != null) await set('warehouse_depth', body.depth)
+  if (body.boxW != null) await set('box_w', body.boxW)
+  if (body.boxH != null) await set('box_h', body.boxH)
+  if (body.boxD != null) await set('box_d', body.boxD)
+  if (body.levelH != null) await set('box_level_h', body.levelH)
+  await logOp(db, {
+    userId: user.id, username: user.username, action: 'update', targetType: 'rack',
+    detail: JSON.stringify({ config: body }),
+  })
+  return c.json({ success: true })
+})
+
+// ============ v3.1 3D 布局快照（存 settings 表，可保存多套布局方案） ============
+app.get('/api/snapshots', async (c) => {
+  const db = createDb(c.env.DB)
+  const s = await db.select().from(settings).where(eq(settings.key, 'snapshots')).get()
+  try { return c.json(s ? JSON.parse(s.value) : []) } catch { return c.json([]) }
+})
+
+app.post('/api/snapshots', async (c) => {
+  const user = c.get('user')
+  if (user.role !== 'admin') return c.json({ error: '权限不足：仅管理员可操作' }, 403)
+  const body = await c.req.json()
+  const db = createDb(c.env.DB)
+  const s = await db.select().from(settings).where(eq(settings.key, 'snapshots')).get()
+  let list: any[] = []
+  try { list = s ? JSON.parse(s.value) : [] } catch { list = [] }
+  const item = {
+    id: genId().replace(/-/g, '').slice(0, 10),
+    name: body.name || `方案 ${list.length + 1}`,
+    data: body.data || {},
+    createdAt: now(),
+  }
+  list.unshift(item)
+  await db.insert(settings).values({ key: 'snapshots', value: JSON.stringify(list), updatedAt: now() })
+    .onConflictDoUpdate({ target: settings.key, set: { value: JSON.stringify(list), updatedAt: now() } })
+  return c.json(item, 201)
+})
+
+app.delete('/api/snapshots/:id', async (c) => {
+  const user = c.get('user')
+  if (user.role !== 'admin') return c.json({ error: '权限不足：仅管理员可操作' }, 403)
+  const id = c.req.param('id')
+  const db = createDb(c.env.DB)
+  const s = await db.select().from(settings).where(eq(settings.key, 'snapshots')).get()
+  let list: any[] = []
+  try { list = s ? JSON.parse(s.value) : [] } catch { list = [] }
+  list = list.filter(x => x.id !== id)
+  await db.insert(settings).values({ key: 'snapshots', value: JSON.stringify(list), updatedAt: now() })
+    .onConflictDoUpdate({ target: settings.key, set: { value: JSON.stringify(list), updatedAt: now() } })
   return c.json({ success: true })
 })
 

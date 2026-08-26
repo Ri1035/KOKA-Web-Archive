@@ -120,11 +120,11 @@ function App() {
         {/* 仓库找货：系统主页，导航最顶部 */}
         <NavButton item={{ key: 'findTag', label: '仓库找货', icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7' }} />
 
-        {/* 3D仓库地图：独立页面（importmap + Three.js，新窗口打开） */}
+        {/* 3D仓库地图：独立页面（importmap + Three.js，新窗口打开；管理员带 edit=1 启用编辑） */}
         <button
-          onClick={() => window.open('/warehouse3d.html', '_blank')}
+          onClick={() => window.open(isAdmin ? '/warehouse3d.html?edit=1' : '/warehouse3d.html', '_blank')}
           className="w-full flex items-center gap-3 px-6 py-3 text-sm text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
-          title="打开 3D 仓库静态地图（独立页面）"
+          title="打开 3D 仓库地图（独立页面）"
         >
           <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 7.5l-9-4.5-9 4.5v9l9 4.5 9-4.5v-9zM3.3 7.8L12 12m0 0l8.7-4.2M12 12v9.5" />
