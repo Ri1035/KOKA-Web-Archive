@@ -609,6 +609,7 @@ app.post('/api/racks', async (c) => {
     z: body.z ?? 0,
     width: body.width ?? null,
     depth: body.depth ?? null,
+    coordsSet: body.coordsSet ?? 0,
     createdAt: ts,
     updatedAt: ts,
   })
@@ -631,6 +632,7 @@ app.put('/api/racks/:id', async (c) => {
   if (body.z !== undefined) updates.z = body.z
   if (body.width !== undefined) updates.width = body.width
   if (body.depth !== undefined) updates.depth = body.depth
+  if (body.coordsSet !== undefined) updates.coordsSet = body.coordsSet
   await db.update(racks).set(updates).where(eq(racks.id, id))
   if (Array.isArray(body.shopIds)) {
     await setRackShops(db, id, body.shopIds)

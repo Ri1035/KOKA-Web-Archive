@@ -98,6 +98,7 @@ export const shops = sqliteTable('shops', {
 
 // 货架：多组货架组成，每架可配层数与每层套数；多个小店可共用（通过 rack_shops 关联）
 // v3.1：x/z/width/depth 为 3D 地图坐标与尺寸（数据与仓库找货同源同步）
+// v3.2：coordsSet 标记坐标是否已设置（0=未设置，3D 加载时自动排布；1=已保存）
 export const racks = sqliteTable('racks', {
   id: text('id').primaryKey(),
   name: text('name').notNull().unique(),
@@ -107,6 +108,7 @@ export const racks = sqliteTable('racks', {
   z: real('z').notNull().default(0),      // 3D Z 坐标
   width: real('width'),                    // 3D 宽度（沿 X；空则按槽位数自动计算）
   depth: real('depth'),                    // 3D 深度（沿 Z）
+  coordsSet: integer('coords_set').notNull().default(0), // 3D 坐标是否已设置
   createdAt: integer('created_at').notNull().default(0),
   updatedAt: integer('updated_at').notNull().default(0),
 })

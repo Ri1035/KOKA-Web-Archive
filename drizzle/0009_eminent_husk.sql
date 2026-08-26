@@ -1,0 +1,1 @@
+ALTER TABLE `racks` ADD `coords_set` integer DEFAULT 0 NOT NULL;

@@ -37,11 +37,9 @@
       backdrop-filter: blur(4px);
     }
     #search-input {
-      width: 160px;
-      padding: 7px 12px;
+      width: 150px; padding: 7px 12px;
       border: 1px solid #cbd5e1; border-radius: 8px;
-      font-size: 13px; outline: none;
-      transition: border-color .15s;
+      font-size: 13px; outline: none; transition: border-color .15s;
     }
     #search-input:focus { border-color: #3b82f6; }
     #search-btn {
@@ -62,7 +60,7 @@
     #toolbar {
       position: fixed; top: 14px; left: 50%; z-index: 20;
       transform: translateX(-50%);
-      display: flex; gap: 8px;
+      display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
       background: rgba(255,255,255,0.94);
       border: 1px solid #e2e8f0; border-radius: 10px;
       padding: 8px;
@@ -73,14 +71,15 @@
       padding: 7px 12px; border: none; border-radius: 8px;
       font-size: 12px; cursor: pointer;
       background: #f1f5f9; color: #475569;
-      transition: background .15s;
-      white-space: nowrap;
+      transition: background .15s; white-space: nowrap;
     }
     #toolbar button:hover { background: #e2e8f0; }
     #toolbar .primary { background: #3b82f6; color: #fff; }
     #toolbar .primary:hover { background: #2563eb; }
     #toolbar .warn { background: #f59e0b; color: #fff; }
     #toolbar .warn:hover { background: #d97706; }
+    #toolbar .warn.active { background: #10b981; }
+    #toolbar .warn.active:hover { background: #059669; }
 
     /* ---------- 顶部角标 ---------- */
     #badge {
@@ -91,22 +90,20 @@
       box-shadow: 0 2px 10px rgba(15,23,42,0.08);
     }
 
-    /* ---------- 右侧 3D 编辑面板（仅管理员） ---------- */
+    /* ---------- 右侧 3D 编辑面板（编辑开关开启后显示） ---------- */
     #edit-panel {
       position: fixed; top: 14px; right: 14px; z-index: 25;
       width: 300px; max-height: calc(100vh - 28px);
       display: flex; flex-direction: column;
       background: rgba(255,255,255,0.97);
       border: 1px solid #e2e8f0; border-radius: 12px;
-      box-shadow: 0 8px 30px rgba(15,23,42,0.12);
-      overflow: hidden;
+      box-shadow: 0 8px 30px rgba(15,23,42,0.12); overflow: hidden;
     }
     #edit-panel.hidden { display: none; }
     .panel-head {
       display: flex; align-items: center; justify-content: space-between;
       padding: 10px 14px; border-bottom: 1px solid #f1f5f9;
-      font-weight: 600; font-size: 13px; color: #0f172a;
-      background: #f8fafc;
+      font-weight: 600; font-size: 13px; color: #0f172a; background: #f8fafc;
     }
     .panel-head button {
       border: none; background: #e2e8f0; color: #475569;
@@ -116,8 +113,7 @@
     .panel-section { margin-bottom: 14px; }
     .panel-section-title {
       font-size: 12px; font-weight: 600; color: #64748b;
-      margin-bottom: 8px;
-      display: flex; align-items: center; gap: 6px;
+      margin-bottom: 8px; display: flex; align-items: center; gap: 6px;
     }
     .grid-cfg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .cfg-item label { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 3px; }
@@ -128,8 +124,7 @@
     .cfg-item input:focus { border-color: #3b82f6; }
 
     .rack-item {
-      border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px; margin-bottom: 8px;
-      background: #f8fafc;
+      border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px; margin-bottom: 8px; background: #f8fafc;
     }
     .rack-item-head {
       display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;
@@ -146,13 +141,11 @@
       border: 1px solid #e2e8f0; border-radius: 6px; font-size: 11px; outline: none;
     }
     .rack-item input:focus { border-color: #3b82f6; }
-    .rack-item .rfull { grid-column: 1 / -1; }
 
     .btn-block {
       width: 100%; padding: 9px 0; border: none; border-radius: 8px;
-      font-size: 13px; cursor: pointer;
-      background: #3b82f6; color: #fff; transition: background .15s;
-      margin-top: 8px;
+      font-size: 13px; cursor: pointer; background: #3b82f6; color: #fff;
+      transition: background .15s; margin-top: 8px;
     }
     .btn-block:hover { background: #2563eb; }
     .btn-ghost {
@@ -163,8 +156,7 @@
     .action-row { display: flex; gap: 6px; margin-top: 8px; }
     .action-row button {
       flex: 1; padding: 8px 0; border: none; border-radius: 8px;
-      font-size: 12px; cursor: pointer;
-      background: #f1f5f9; color: #475569;
+      font-size: 12px; cursor: pointer; background: #f1f5f9; color: #475569;
     }
     .action-row button:hover { background: #e2e8f0; }
     .action-row button:disabled { opacity: .45; cursor: not-allowed; }
@@ -176,9 +168,7 @@
     }
     .snapshot-item .sname { color: #334155; cursor: pointer; flex: 1; }
     .snapshot-item .sname:hover { color: #2563eb; }
-    .snapshot-item .sdel {
-      border: none; background: transparent; color: #cbd5e1; cursor: pointer; font-size: 13px;
-    }
+    .snapshot-item .sdel { border: none; background: transparent; color: #cbd5e1; cursor: pointer; font-size: 13px; }
     .snapshot-item .sdel:hover { color: #dc2626; }
 
     /* ---------- 点击周转箱弹出的 DOM 弹窗 ---------- */
@@ -195,22 +185,16 @@
       padding: 12px 16px; border-bottom: 1px solid #f1f5f9;
       font-weight: 600; font-size: 14px; color: #0f172a;
     }
-    #popup-close {
-      border: none; background: #f1f5f9; color: #64748b;
-      width: 26px; height: 26px; border-radius: 8px; cursor: pointer; font-size: 13px;
-    }
+    #popup-close { border: none; background: #f1f5f9; color: #64748b; width: 26px; height: 26px; border-radius: 8px; cursor: pointer; font-size: 13px; }
     .popup-body { padding: 16px; display: flex; gap: 14px; align-items: center; }
-    #popup-img {
-      width: 96px; height: 96px; object-fit: cover; border-radius: 10px;
-      background: #f1f5f9; border: 1px solid #e2e8f0;
-    }
+    #popup-img { width: 96px; height: 96px; object-fit: cover; border-radius: 10px; background: #f1f5f9; border: 1px solid #e2e8f0; }
     .popup-info { flex: 1; min-width: 0; }
     .popup-sku { font-size: 15px; font-weight: 700; color: #0f172a; word-break: break-all; }
     .popup-label { font-size: 11px; color: #94a3b8; margin-top: 8px; }
     .popup-stock { font-size: 14px; font-weight: 600; color: #16a34a; margin-top: 2px; }
     .popup-loc { font-size: 12px; color: #64748b; margin-top: 6px; }
 
-    /* ---------- 右下角操作提示 ---------- */
+    /* ---------- 右下角操作提示 / Toast ---------- */
     #hint {
       position: fixed; bottom: 14px; left: 50%; z-index: 20;
       transform: translateX(-50%);
@@ -223,11 +207,10 @@
       position: fixed; bottom: 56px; left: 50%; z-index: 45;
       transform: translateX(-50%);
       background: #1e293b; color: #fff; font-size: 12px;
-      padding: 8px 16px; border-radius: 8px;
-      display: none; box-shadow: 0 4px 16px rgba(15,23,42,0.3);
+      padding: 8px 16px; border-radius: 8px; display: none;
+      box-shadow: 0 4px 16px rgba(15,23,42,0.3);
     }
 
-    /* ---------- CDN 加载失败提示 ---------- */
     #load-error {
       display: none; position: fixed; inset: 0; z-index: 50;
       align-items: center; justify-content: center;
@@ -237,7 +220,7 @@
     /* ---------- 多端自适应 ---------- */
     @media (max-width: 1024px) {
       #edit-panel { top: auto; bottom: 10px; right: 10px; width: calc(100vw - 20px); max-height: 55vh; }
-      #toolbar { top: auto; bottom: 10px; left: 10px; transform: none; flex-wrap: wrap; max-width: 45vw; }
+      #toolbar { top: auto; bottom: 10px; left: 10px; transform: none; max-width: 45vw; }
       #badge { display: none; }
     }
     @media (max-width: 768px) {
@@ -261,24 +244,19 @@
     <button id="search-clear">清除</button>
   </div>
 
-  <!-- 顶部工具栏（重置视角 / 刷新 / 编辑开关） -->
+  <!-- 顶部工具栏 -->
   <div id="toolbar">
     <button id="reset-view">🎯 重置视角</button>
     <button id="refresh-data">🔄 刷新</button>
-    <button id="edit-toggle-btn" style="display:none" class="warn">🛠 3D编辑</button>
+    <button id="edit-toggle-btn" style="display:none" class="warn">🛠 3D编辑：关</button>
   </div>
 
-  <!-- 顶部角标 -->
-  <div id="badge">BOX WMS · 3D 仓库静态地图</div>
+  <div id="badge">BOX WMS · 3D 仓库地图</div>
 
-  <!-- 右侧 3D 编辑面板（仅管理员可见） -->
+  <!-- 右侧 3D 编辑面板 -->
   <div id="edit-panel" class="hidden">
-    <div class="panel-head">
-      <span>🛠 3D 编辑</span>
-      <button id="edit-close">收起</button>
-    </div>
+    <div class="panel-head"><span>🛠 3D 编辑</span><button id="edit-close">收起</button></div>
     <div class="panel-body">
-      <!-- 仓库/货物尺寸 -->
       <div class="panel-section">
         <div class="panel-section-title">📐 仓库与货物尺寸</div>
         <div class="grid-cfg">
@@ -290,15 +268,11 @@
           <div class="cfg-item"><label>层高</label><input id="cfg-levelh" type="number" step="0.1" /></div>
         </div>
       </div>
-
-      <!-- 货架列表 -->
       <div class="panel-section">
-        <div class="panel-section-title">🗄 货架管理</div>
+        <div class="panel-section-title">🗄 货架管理（开启编辑后可拖拽调整位置）</div>
         <div id="rack-list"></div>
         <button id="add-rack" class="btn-ghost">+ 新增货架</button>
       </div>
-
-      <!-- 操作 -->
       <div class="panel-section">
         <button id="save-all" class="btn-block">💾 保存到系统（同步仓库找货）</button>
         <div class="action-row">
@@ -306,8 +280,6 @@
           <button id="redo-btn">↪ 重做</button>
         </div>
       </div>
-
-      <!-- 布局快照 -->
       <div class="panel-section">
         <div class="panel-section-title">📸 布局快照</div>
         <div style="display:flex; gap:6px;">
@@ -333,8 +305,7 @@
     </div>
   </div>
 
-  <!-- 右下角操作提示 / Toast -->
-  <div id="hint">🖱 左键拖拽旋转 · 滚轮缩放 · 右键平移 · 点击周转箱查看详情</div>
+  <div id="hint">🖱 左键旋转 · 滚轮缩放 · 右键平移 · 点击周转箱查看详情</div>
   <div id="toast"></div>
   <div id="load-error">Three.js 加载失败，请检查网络连接后刷新重试。</div>
 
@@ -344,6 +315,7 @@
 
     // ==================== 通用工具 ====================
     const $ = (id) => document.getElementById(id)
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
     let toastTimer = null
     function showToast(msg) {
       const t = $('toast')
@@ -352,6 +324,8 @@
       clearTimeout(toastTimer)
       toastTimer = setTimeout(() => { t.style.display = 'none' }, 2200)
     }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) }
+    function escapeAttr(s) { return String(s).replace(/"/g, '&quot;').replace(/</g, '&lt;') }
 
     // API 封装：自动携带登录 token（账号功能启用时）
     async function apiFetch(url, options = {}) {
@@ -369,18 +343,21 @@
     }
 
     // ==================== 状态 ====================
-    // 是否管理员编辑模式（URL ?edit=1，由侧边菜单按系统权限传入）
+    // 是否管理员编辑入口（URL ?edit=1，由侧边菜单按系统权限传入）
     const isEditMode = new URLSearchParams(location.search).get('edit') === '1'
 
     const state = {
       config: { width: 90, depth: 60, boxW: 1.5, boxH: 0.6, boxD: 1.5, levelH: 1.8 },
-      racks: [],      // [{ id, name, levels, capacity, x, z, width, depth }]
+      racks: [],      // [{ id, name, levels, capacity, x, z, width, depth, coordsSet }]
       tags: [],       // 吊牌（周转箱）数据，来自仓库找货同源
+      tagsOriginal: [], // 加载时的原始位置快照（用于同步 tags 变更）
       boxes: [],      // 渲染后的周转箱引用
+      rackGroups: [], // 货架 THREE.Group 引用
+      editOn: false,  // 3D编辑开关
       lastQuery: '',
     }
 
-    // 撤销 / 重做栈（记录每次保存前的完整状态）
+    // 撤销 / 重做栈
     let undoStack = []
     let redoStack = []
     function pushHistory() {
@@ -410,13 +387,12 @@
     // 未启用 shadowMap —— 无阴影
     app.appendChild(renderer.domElement)
 
-    // 鼠标交互：左键旋转、滚轮缩放、右键平移（OrbitControls 默认）
+    // 鼠标交互：左键旋转（编辑关闭）/拖拽（编辑开启）、滚轮缩放、右键平移
     const controls = new OrbitControls(camera, renderer.domElement)
     controls.target.set(0, 0, 0)
     controls.enableDamping = false   // 关闭惯性，保证相机无任何动画
     controls.update()
 
-    // 明亮光照
     scene.add(new THREE.AmbientLight(0xffffff, 0.9))
     const dirLight = new THREE.DirectionalLight(0xffffff, 1.0)
     dirLight.position.set(40, 80, 30)
@@ -432,19 +408,28 @@
     }
 
     // ==================== 资源管理（dispose 销毁） ====================
-    let sceneObjects = []    // 当前场景所有可销毁对象
+    let sceneObjects = []
     function track(obj) { sceneObjects.push(obj) }
     function clearScene() {
-      // 销毁旧几何体/材质，防内存泄漏
       for (const o of sceneObjects) {
-        if (o.geometry) { try { o.geometry.dispose() } catch { /* 忽略 */ } }
-        if (o.material) {
-          const mats = Array.isArray(o.material) ? o.material : [o.material]
-          mats.forEach(m => { try { m.dispose() } catch { /* 忽略 */ } })
+        // 递归 dispose 子对象几何体/材质（货架 group 场景）
+        if (o.traverse) {
+          o.traverse((child) => {
+            if (child.geometry) { try { child.geometry.dispose() } catch { /* 忽略 */ } }
+            if (child.material) {
+              const mats = Array.isArray(child.material) ? child.material : [child.material]
+              mats.forEach(m => { try { m.dispose() } catch { /* 忽略 */ } })
+            }
+          })
+        } else {
+          if (o.geometry) { try { o.geometry.dispose() } catch { /* 忽略 */ } }
+          if (o.material) { try { o.material.dispose() } catch { /* 忽略 */ } }
         }
         scene.remove(o)
       }
       sceneObjects = []
+      state.boxes = []
+      state.rackGroups = []
     }
     function disposeAll() {
       clearScene()
@@ -456,12 +441,31 @@
     // ==================== 场景构建（数据驱动） ====================
     const COLOR_BASE = 0xa9c4d4      // 周转箱基础色：浅蓝灰
     const COLOR_HIGHLIGHT = 0xffd700 // 搜索匹配：亮黄
+    const SLOT_GAP_RATIO = 0.3
+
+    function calcRackLen(rack) {
+      const gap = state.config.boxW * SLOT_GAP_RATIO
+      return rack.width != null && rack.width > 0
+        ? rack.width
+        : rack.capacity * state.config.boxW + (rack.capacity - 1) * gap
+    }
+    function calcRackDepth(rack) {
+      return rack.depth != null && rack.depth > 0 ? rack.depth : state.config.boxD + 0.5
+    }
+    // 计算某货架某层某槽位的绝对坐标（供拖拽吸附）
+    function calcSlotPos(rack, level, slot) {
+      const cfg = state.config
+      const gap = cfg.boxW * SLOT_GAP_RATIO
+      const len = calcRackLen(rack)
+      const y = (level - 1) * cfg.levelH + 0.12 + cfg.boxH / 2
+      const localX = -len / 2 + (slot - 1) * (cfg.boxW + gap) + cfg.boxW / 2
+      return new THREE.Vector3(rack.x + localX, y, rack.z)
+    }
 
     function buildScene() {
       clearScene()
       const cfg = state.config
-      const boxW = cfg.boxW, boxH = cfg.boxH, boxD = cfg.boxD, levelH = cfg.levelH
-      const gap = boxW * 0.3
+      const gap = cfg.boxW * SLOT_GAP_RATIO
 
       // 地面（长方形）+ 网格辅助线
       const floor = new THREE.Mesh(
@@ -469,27 +473,28 @@
         new THREE.MeshStandardMaterial({ color: 0xe4eaf0 })
       )
       floor.position.set(0, -0.15, 0)
-      scene.add(floor)
-      track(floor)
+      scene.add(floor); track(floor)
 
       const grid = new THREE.GridHelper(Math.max(cfg.width, cfg.depth) + 10, 30, 0xc8d2dc, 0xd9e1e9)
       grid.position.y = 0.01
-      scene.add(grid)
-      track(grid)
-
-      // 货架 → 周转箱映射（tags 按 rackId/level/slot）
-      state.boxes = []
+      scene.add(grid); track(grid)
 
       for (const rack of state.racks) {
-        const len = rack.width != null && rack.width > 0
-          ? rack.width
-          : rack.capacity * boxW + (rack.capacity - 1) * gap
-        const dep = rack.depth != null && rack.depth > 0 ? rack.depth : boxD + 0.5
-        const rackHeight = rack.levels * levelH + 0.4
+        const len = calcRackLen(rack)
+        const dep = calcRackDepth(rack)
+        const rackHeight = rack.levels * cfg.levelH + 0.4
+        const group = new THREE.Group()
+        group.position.set(rack.x, 0, rack.z)
+        group.userData.rackId = rack.id
+        group.userData.isRack = true
+        scene.add(group)
+        track(group)
+        state.rackGroups.push({ group, rack })
 
-        // 四角立柱
+        // 四角立柱（相对坐标）
         const pillarGeo = new THREE.BoxGeometry(0.18, rackHeight, 0.18)
         const pillarMat = new THREE.MeshStandardMaterial({ color: 0xb6c2cc })
+        pillarGeo.rackId = rack.id
         const corners = [
           [-len / 2 + 0.1, -rackHeight / 2 + 0.2, -dep / 2],
           [len / 2 - 0.1, -rackHeight / 2 + 0.2, -dep / 2],
@@ -498,51 +503,50 @@
         ]
         for (const [px, py, pz] of corners) {
           const p = new THREE.Mesh(pillarGeo, pillarMat)
-          p.position.set(rack.x + px, py, rack.z + pz)
-          scene.add(p)
-          track(p)
+          p.position.set(px, py, pz)
+          group.add(p)
         }
 
-        // 每层层板
+        // 每层层板 + 周转箱
         for (let level = 1; level <= rack.levels; level++) {
-          const y = (level - 1) * levelH
+          const y = (level - 1) * cfg.levelH
           const shelf = new THREE.Mesh(
             new THREE.BoxGeometry(len, 0.12, dep),
             new THREE.MeshStandardMaterial({ color: 0xc7d1da })
           )
-          shelf.position.set(rack.x, y, rack.z)
-          scene.add(shelf)
-          track(shelf)
+          shelf.position.set(0, y, 0)
+          group.add(shelf)
 
-          // 该层周转箱（来自 tag_series 同源数据）
           for (let slot = 1; slot <= rack.capacity; slot++) {
             const tag = state.tags.find(t =>
               t.rackId === rack.id && t.level === level && t.slot === slot && t.status === 'in_stock'
             )
             const box = new THREE.Mesh(
-              new THREE.BoxGeometry(boxW, boxH, boxD),
+              new THREE.BoxGeometry(cfg.boxW, cfg.boxH, cfg.boxD),
               new THREE.MeshStandardMaterial({ color: COLOR_BASE })
             )
-            const localX = -len / 2 + (slot - 1) * (boxW + gap) + boxW / 2
-            box.position.set(rack.x + localX, y + 0.12 + boxH / 2, rack.z)
-            scene.add(box)
-            track(box)
-            state.boxes.push({
-              mesh: box,
-              data: {
-                sku: tag ? tag.code.split(';')[0] : `${rack.name}-L${level}-S${slot}`,
-                fullCode: tag ? tag.code : '',
-                stock: tag ? (tag.stock ?? 0) : 0,
-                imgUrl: tag && tag.imageUrl ? tag.imageUrl : `https://placehold.co/120x120/e8f0f7/334155?text=${encodeURIComponent(tag ? tag.code.split(';')[0] : '')}`,
-                rackName: rack.name,
-                level, slot,
-              },
-            })
+            const localX = -len / 2 + (slot - 1) * (cfg.boxW + gap) + cfg.boxW / 2
+            box.position.set(localX, y + 0.12 + cfg.boxH / 2, 0)
+            const sku = tag ? tag.code.split(';')[0] : `${rack.name}-L${level}-S${slot}`
+            box.userData.boxData = {
+              id: tag ? tag.id : null,
+              sku,
+              fullCode: tag ? tag.code : '',
+              stock: tag ? (tag.stock ?? 0) : 0,
+              imgUrl: tag && tag.imageUrl
+                ? tag.imageUrl
+                : `https://placehold.co/120x120/e8f0f7/334155?text=${encodeURIComponent(sku)}`,
+              rackName: rack.name,
+              rackId: rack.id,
+              level, slot,
+            }
+            box.userData.rackId = rack.id
+            group.add(box)
+            state.boxes.push({ mesh: box, data: box.userData.boxData })
           }
         }
       }
 
-      // 重建后恢复搜索高亮
       if (state.lastQuery) doSearch(state.lastQuery)
     }
 
@@ -552,7 +556,6 @@
       const q = state.lastQuery.toLowerCase()
       const countEl = $('search-count')
       const clearEl = $('search-clear')
-
       if (!q) {
         for (const b of state.boxes) b.mesh.material.color.setHex(COLOR_BASE)
         countEl.style.display = 'none'
@@ -569,36 +572,181 @@
       countEl.style.display = 'inline'
       clearEl.style.display = 'inline'
     }
-
     const searchInput = $('search-input')
     $('search-btn').addEventListener('click', () => doSearch(searchInput.value))
     searchInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') doSearch(searchInput.value) })
     $('search-clear').addEventListener('click', () => { searchInput.value = ''; doSearch('') })
 
-    // ==================== 点击周转箱 → DOM 弹窗 ====================
+    // ==================== 点击 / 拖拽交互 ====================
     const raycaster = new THREE.Raycaster()
     const pointer = new THREE.Vector2()
+    const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)
+    let dragState = null
     let downPos = null
 
-    renderer.domElement.addEventListener('pointerdown', (e) => {
-      if (e.button === 0) downPos = { x: e.clientX, y: e.clientY }
-    })
-    renderer.domElement.addEventListener('pointerup', (e) => {
-      if (e.button !== 0 || !downPos) return
-      const dx = e.clientX - downPos.x
-      const dy = e.clientY - downPos.y
-      downPos = null
-      if (Math.hypot(dx, dy) > 6) return   // 区分拖拽旋转与点击
-
+    function setPointer(e) {
       pointer.x = (e.clientX / window.innerWidth) * 2 - 1
       pointer.y = -(e.clientY / window.innerHeight) * 2 + 1
+    }
+    function raycastPlane(e) {
+      setPointer(e)
       raycaster.setFromCamera(pointer, camera)
-      const hits = raycaster.intersectObjects(state.boxes.map(b => b.mesh), false)
+      const target = new THREE.Vector3()
+      return raycaster.ray.intersectPlane(groundPlane, target)
+    }
+    function findRackId(obj) {
+      while (obj) {
+        if (obj.userData && obj.userData.rackId) return obj.userData.rackId
+        obj = obj.parent
+      }
+      return null
+    }
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return
+      downPos = { x: e.clientX, y: e.clientY }
+      if (!state.editOn) return
+      // 编辑开启：左键拖拽货架/周转箱
+      setPointer(e)
+      raycaster.setFromCamera(pointer, camera)
+      const groups = state.rackGroups.map(g => g.group)
+      const hits = raycaster.intersectObjects(groups, true)
       if (hits.length > 0) {
-        const found = state.boxes.find(b => b.mesh === hits[0].object)
-        if (found) openTagPopup(found.data)
+        const obj = hits[0].object
+        const boxData = obj.userData.boxData
+        const rackId = findRackId(obj)
+        if (boxData && boxData.id) {
+          dragState = { type: 'box', mesh: obj, boxData, moved: false }
+        } else if (rackId) {
+          dragState = { type: 'rack', rackId, moved: false }
+        }
       }
     })
+
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      if (!dragState) return
+      if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 5) dragState.moved = true
+      if (!dragState.moved) return
+      const p = raycastPlane(e)
+      if (!p) return
+      if (dragState.type === 'rack') {
+        const g = state.rackGroups.find(g => g.rack.id === dragState.rackId)
+        if (g) {
+          g.group.position.x = p.x
+          g.group.position.z = p.z
+          g.rack.x = p.x
+          g.rack.z = p.z
+        }
+      } else if (dragState.type === 'box') {
+        dragState.mesh.position.x = p.x
+        dragState.mesh.position.z = p.z
+      }
+    })
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (e.button !== 0) return
+      if (dragState) {
+        if (dragState.moved) {
+          if (dragState.type === 'box') snapBoxToSlot(dragState)
+          else showToast('货架位置已调整，点击「保存到系统」后与仓库找货同步')
+        } else {
+          // 短按视为点击：弹出周转箱详情
+          if (dragState.boxData) openTagPopup(dragState.boxData)
+        }
+        dragState = null
+        downPos = null
+        return
+      }
+      // 只读 / 编辑关闭：点击检测
+      if (!state.editOn && downPos) {
+        const dx = e.clientX - downPos.x
+        const dy = e.clientY - downPos.y
+        if (Math.hypot(dx, dy) <= 6) {
+          setPointer(e)
+          raycaster.setFromCamera(pointer, camera)
+          const hits = raycaster.intersectObjects(state.boxes.map(b => b.mesh), false)
+          if (hits.length > 0) {
+            const found = state.boxes.find(b => b.mesh === hits[0].object)
+            if (found) openTagPopup(found.data)
+          }
+        }
+      }
+      downPos = null
+    })
+
+    // 周转箱拖拽吸附：目标货架 + 层 + 槽位
+    function snapBoxToSlot(drag) {
+      const mesh = drag.mesh
+      const boxData = drag.boxData
+      const pos = new THREE.Vector3(mesh.position.x, mesh.position.y, mesh.position.z)
+
+      // 最近货架
+      let bestRack = null, bestDist = Infinity
+      for (const r of state.racks) {
+        const d = Math.hypot(pos.x - r.x, pos.z - r.z)
+        if (d < bestDist) { bestDist = d; bestRack = r }
+      }
+      if (!bestRack) { showToast('未找到目标货架'); rebuildKeepView(); return }
+      const cfg = state.config
+      const gap = cfg.boxW * SLOT_GAP_RATIO
+      const len = calcRackLen(bestRack)
+      const level = clamp(Math.round((pos.y - 0.12) / cfg.levelH) + 1, 1, bestRack.levels)
+      let slot = clamp(Math.round((pos.x - (bestRack.x - len / 2)) / (cfg.boxW + gap)) + 1, 1, bestRack.capacity)
+
+      // 若目标槽位被其他周转箱占用，就近找空槽
+      const occupied = new Set()
+      for (const t of state.tags) {
+        if (t.rackId === bestRack.id) occupied.add(`${t.level}-${t.slot}`)
+      }
+      const selfKey = `${level}-${slot}`
+      if (occupied.has(selfKey) && boxData.id) {
+        let found = null
+        for (let d = 1; d <= Math.max(bestRack.levels, bestRack.capacity); d++) {
+          const cands = [slot + d, slot - d]
+          for (const s of cands) {
+            if (s < 1 || s > bestRack.capacity) continue
+            if (!occupied.has(`${level}-${s}`)) { slot = s; found = true; break }
+          }
+          if (found) break
+          const candsL = [level + d, level - d]
+          for (const l of candsL) {
+            if (l < 1 || l > bestRack.levels) continue
+            for (let s = 1; s <= bestRack.capacity; s++) {
+              if (!occupied.has(`${l}-${s}`)) { level = l; slot = s; found = true; break }
+            }
+            if (found) break
+          }
+          if (found) break
+        }
+      }
+
+      // 更新本地 tag 数据
+      if (boxData.id) {
+        const tag = state.tags.find(t => t.id === boxData.id)
+        if (tag) {
+          tag.rackId = bestRack.id
+          tag.level = level
+          tag.slot = slot
+        }
+      }
+      boxData.rackId = bestRack.id
+      boxData.rackName = bestRack.name
+      boxData.level = level
+      boxData.slot = slot
+
+      // 移动到精确槽位
+      const target = calcSlotPos(bestRack, level, slot)
+      mesh.position.set(target.x, target.y, target.z)
+      showToast(`已移动至 货架 ${bestRack.name} 第${level}层 第${slot}槽`)
+    }
+
+    // 保留相机视角的局部重建（用于 snap 失败恢复等）
+    function rebuildKeepView() {
+      const cp = camera.position.clone()
+      buildScene()
+      camera.position.copy(cp)
+      camera.lookAt(controls.target)
+    }
 
     function openTagPopup(box) {
       $('popup-sku').textContent = box.sku
@@ -637,6 +785,19 @@
     })
 
     // ==================== 数据加载与同步（与仓库找货同源） ====================
+    // 缺失 3D 坐标的货架自动分配默认 X/Z 坐标并排排布
+    function assignDefaultCoords() {
+      const unset = state.racks.filter(r => !r.coordsSet)
+      if (!unset.length) return
+      const total = state.racks.length
+      const perRow = Math.max(3, Math.ceil(Math.sqrt(total)))
+      unset.forEach((r, i) => {
+        r.x = ((i % perRow) - Math.floor(perRow / 2)) * 10
+        r.z = Math.floor(i / perRow) * 10
+      })
+      showToast(`${unset.length} 个货架无 3D 坐标，已自动排布，保存后入库`)
+    }
+
     async function loadData() {
       try {
         const [config, racks, tags] = await Promise.all([
@@ -648,8 +809,11 @@
         state.racks = racks.map(r => ({
           id: r.id, name: r.name, levels: r.levels, capacity: r.capacity,
           x: r.x || 0, z: r.z || 0, width: r.width || null, depth: r.depth || null,
+          coordsSet: r.coordsSet ? 1 : 0,
         }))
         state.tags = tags
+        state.tagsOriginal = JSON.parse(JSON.stringify(tags))
+        assignDefaultCoords()
         buildScene()
         fillEditPanel()
         showToast('数据已加载')
@@ -658,7 +822,7 @@
       }
     }
 
-    // 全量 diff 同步货架到系统（仓库找货同源）；返回更新后的货架（含真实 id）
+    // 全量 diff 同步到系统（仓库找货同源），含货架坐标与吊牌位置
     async function syncAll() {
       const existing = await apiFetch('/api/racks')
       const existingMap = new Map(existing.map(r => [r.id, r]))
@@ -668,16 +832,17 @@
         const payload = {
           name: r.name, levels: r.levels, capacity: r.capacity,
           x: r.x, z: r.z, width: r.width || null, depth: r.depth || null,
+          coordsSet: 1,   // 保存后视为已设置 3D 坐标
         }
         if (String(r.id).startsWith('tmp_')) {
           const created = await apiFetch('/api/racks', { method: 'POST', body: JSON.stringify({ ...payload, shopIds: [] }) })
-          finalRacks.push({ id: created.id, ...payload })
+          finalRacks.push({ id: created.id, coordsSet: 1, ...payload })
         } else if (existingMap.has(r.id)) {
           await apiFetch(`/api/racks/${r.id}`, { method: 'PUT', body: JSON.stringify(payload) })
-          finalRacks.push({ id: r.id, ...payload })
+          finalRacks.push({ id: r.id, coordsSet: 1, ...payload })
         } else {
           const created = await apiFetch('/api/racks', { method: 'POST', body: JSON.stringify({ ...payload, shopIds: [] }) })
-          finalRacks.push({ id: created.id, ...payload })
+          finalRacks.push({ id: created.id, coordsSet: 1, ...payload })
         }
       }
       // 删除系统中已不在本地的货架
@@ -688,8 +853,43 @@
       }
       // 保存仓库/货物尺寸
       await apiFetch('/api/warehouse-config', { method: 'POST', body: JSON.stringify(state.config) })
+      // 同步吊牌（周转箱）位置变更（拖拽后），与仓库找货双向一致
+      for (const t of state.tags) {
+        const orig = state.tagsOriginal.find(o => o.id === t.id)
+        if (orig && (orig.rackId !== t.rackId || orig.level !== t.level || orig.slot !== t.slot)) {
+          await apiFetch(`/api/tag-series/${t.id}`, {
+            method: 'PUT',
+            body: JSON.stringify({ rackId: t.rackId, level: t.level, slot: t.slot }),
+          })
+        }
+      }
       return { config: state.config, racks: finalRacks }
     }
+
+    // ==================== 3D 编辑开关 ====================
+    const editPanel = $('edit-panel')
+    const editToggleBtn = $('edit-toggle-btn')
+
+    function setEditOn(on) {
+      state.editOn = on
+      editToggleBtn.textContent = on ? '🛠 3D编辑：开' : '🛠 3D编辑：关'
+      editToggleBtn.classList.toggle('active', on)
+      // 编辑开启时禁用 OrbitControls 左键（左键用于拖拽货架/吊牌）
+      controls.mouseButtons.LEFT = on ? -1 : THREE.MOUSE.ROTATE
+      editPanel.classList.toggle('hidden', !on)
+      if (on) {
+        fillEditPanel()
+        loadSnapshots()
+        showToast('已开启 3D 编辑：可直接拖拽货架、吊牌套')
+      } else {
+        showToast('已关闭 3D 编辑：仅可查看')
+      }
+    }
+
+    editToggleBtn.addEventListener('click', () => setEditOn(!state.editOn))
+    $('edit-close').addEventListener('click', () => setEditOn(false))
+    if (isEditMode) editToggleBtn.style.display = 'inline-block'
+    else editToggleBtn.style.display = 'none'   // 配货员无编辑入口
 
     // ==================== 3D 编辑面板 ====================
     function fillEditPanel() {
@@ -711,7 +911,7 @@
         item.className = 'rack-item'
         item.innerHTML = `
           <div class="rack-item-head">
-            <span class="rname">${idx + 1}. 货架 ${escapeHtml(rack.name)}</span>
+            <span class="rname">${idx + 1}. 货架 ${escapeHtml(rack.name)}${rack.coordsSet ? '' : ' <span style="color:#d97706">(待排布)</span>'}</span>
             <button data-del>删除</button>
           </div>
           <div class="rgrid">
@@ -724,7 +924,6 @@
             <div><label>深度(空=自动)</label><input data-f="depth" type="number" step="0.5" value="${rack.depth ?? ''}" /></div>
           </div>
         `
-        // 输入实时更新本地状态并重渲染
         item.querySelectorAll('input[data-f]').forEach(inp => {
           inp.addEventListener('input', () => {
             const f = inp.getAttribute('data-f')
@@ -737,7 +936,6 @@
           })
         })
         item.querySelector('[data-del]').addEventListener('click', () => {
-          // 有吊牌（周转箱）时禁止删除
           const hasTags = state.tags.some(t => t.rackId === rack.id && t.status === 'in_stock')
           if (hasTags) { showToast('该货架下有周转箱，请先在仓库找货中清空'); return }
           if (!confirm(`确认删除货架 ${rack.name}？`)) return
@@ -749,10 +947,6 @@
       })
     }
 
-    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) }
-    function escapeAttr(s) { return String(s).replace(/"/g, '&quot;').replace(/</g, '&lt;') }
-
-    // 配置输入变化 → 应用并重渲染（不写 API）
     ;['cfg-width', 'cfg-depth', 'cfg-boxw', 'cfg-boxh', 'cfg-boxd', 'cfg-levelh'].forEach(id => {
       $(id).addEventListener('input', () => {
         const map = { 'cfg-width': 'width', 'cfg-depth': 'depth', 'cfg-boxw': 'boxW', 'cfg-boxh': 'boxH', 'cfg-boxd': 'boxD', 'cfg-levelh': 'levelH' }
@@ -761,7 +955,6 @@
       })
     })
 
-    // 新增货架
     $('add-rack').addEventListener('click', () => {
       const n = state.racks.length + 1
       state.racks.push({
@@ -770,13 +963,12 @@
         levels: 4, capacity: 4,
         x: Math.round((Math.random() * 30 - 15) * 10) / 10,
         z: Math.round((Math.random() * 30 - 15) * 10) / 10,
-        width: null, depth: null,
+        width: null, depth: null, coordsSet: 0,
       })
       buildScene()
       renderRackList()
     })
 
-    // 保存到系统（同步仓库找货）—— 保存前入历史栈
     $('save-all').addEventListener('click', async () => {
       pushHistory()
       try {
@@ -786,18 +978,19 @@
         // 同步后重新拉取周转箱（位置可能随槽位变化）
         const tags = await apiFetch('/api/tag-series')
         state.tags = tags
+        state.tagsOriginal = JSON.parse(JSON.stringify(tags))
         buildScene()
         renderRackList()
         showToast('已保存，仓库找货数据已同步')
       } catch (e) {
-        undoStack.pop()   // 失败回滚历史
+        undoStack.pop()
         updateHistoryButtons()
         showToast('保存失败：' + e.message)
       }
     })
 
     // 撤销 / 重做
-    $('undo-btn').addEventListener('click', async () => {
+    $('undo-btn').addEventListener('click', () => {
       if (undoStack.length === 0) return
       const prev = undoStack.pop()
       redoStack.push(JSON.parse(JSON.stringify({ config: state.config, racks: state.racks })))
@@ -808,7 +1001,7 @@
       renderRackList()
       showToast('已撤销')
     })
-    $('redo-btn').addEventListener('click', async () => {
+    $('redo-btn').addEventListener('click', () => {
       if (redoStack.length === 0) return
       const next = redoStack.pop()
       undoStack.push(JSON.parse(JSON.stringify({ config: state.config, racks: state.racks })))
@@ -820,9 +1013,7 @@
       showToast('已重做')
     })
 
-    // 重置视角（所有人可用）
     $('reset-view').addEventListener('click', resetView)
-    // 刷新数据（与仓库找货保持最新）
     $('refresh-data').addEventListener('click', loadData)
 
     // ==================== 布局快照（多套方案快速切换） ====================
@@ -838,16 +1029,13 @@
         list.forEach(s => {
           const item = document.createElement('div')
           item.className = 'snapshot-item'
-          item.innerHTML = `
-            <span class="sname">📸 ${escapeHtml(s.name)}</span>
-            <button class="sdel" title="删除">✕</button>
-          `
+          item.innerHTML = `<span class="sname">📸 ${escapeHtml(s.name)}</span><button class="sdel" title="删除">✕</button>`
           item.querySelector('.sname').addEventListener('click', async () => {
             if (!confirm(`切换布局方案「${s.name}」？当前未保存的编辑将被覆盖。`)) return
             pushHistory()
             try {
               state.config = { ...state.config, ...(s.data.config || {}) }
-              state.racks = (s.data.racks || []).map(r => ({ ...r }))
+              state.racks = (s.data.racks || []).map(r => ({ ...r, coordsSet: 1 }))
               await syncAll()
               buildScene()
               renderRackList()
@@ -879,20 +1067,6 @@
         showToast('布局快照已保存')
       } catch (e) { showToast('快照保存失败：' + e.message) }
     })
-
-    // ==================== 工具栏（编辑开关） ====================
-    const editPanel = $('edit-panel')
-    const editToggleBtn = $('edit-toggle-btn')
-    if (isEditMode) {
-      editToggleBtn.style.display = 'inline-block'
-      editPanel.classList.remove('hidden')
-    }
-    editToggleBtn.addEventListener('click', () => {
-      editPanel.classList.toggle('hidden')
-      if (!editPanel.classList.contains('hidden')) fillEditPanel()
-    })
-    $('edit-close').addEventListener('click', () => editPanel.classList.add('hidden'))
-    if (isEditMode) loadSnapshots()
 
     // ==================== 渲染循环（相机不自动移动，无动画） ====================
     function animate() {
