@@ -80,6 +80,8 @@
     #toolbar .warn:hover { background: #d97706; }
     #toolbar .warn.active { background: #10b981; }
     #toolbar .warn.active:hover { background: #059669; }
+    #toolbar .back { background: #059669; color: #fff; font-weight: 600; }
+    #toolbar .back:hover { background: #047857; }
 
     /* ---------- 顶部角标 ---------- */
     #badge {
@@ -246,6 +248,7 @@
 
   <!-- 顶部工具栏 -->
   <div id="toolbar">
+    <button id="back-btn" class="back">← 返回仓库找货</button>
     <button id="reset-view">🎯 重置视角</button>
     <button id="refresh-data">🔄 刷新</button>
     <button id="edit-toggle-btn" style="display:none" class="warn">🛠 3D编辑：关</button>
@@ -1123,6 +1126,18 @@
 
     $('reset-view').addEventListener('click', resetView)
     $('refresh-data').addEventListener('click', loadData)
+
+    // 返回仓库找货：由主系统新窗口打开时关闭本窗口并聚焦主系统；直接访问则跳转主系统
+    $('back-btn').addEventListener('click', () => {
+      try {
+        if (window.opener && !window.opener.closed) {
+          window.opener.focus()
+          window.close()
+          return
+        }
+      } catch { /* 跨域 opener 忽略 */ }
+      window.location.href = window.location.origin + '/'
+    })
 
     // ==================== 布局快照（多套方案快速切换） ====================
     async function loadSnapshots() {
