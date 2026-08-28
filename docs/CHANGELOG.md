@@ -2,6 +2,53 @@
 
 > 迭代记录与 AI 开发提示词归档。README 仅做项目整体介绍，详细迭代记录统一归档于此。
 
+## v4.0.0 - 电商库存同步（淘宝/拼多多/抖音）（2026-08-28）
+
+**回退节点**：`e70a84a`（commit hash）
+
+### 确认项落地（用户拍板）
+
+1. **同步方向**：双向 —— 系统吊牌 stock 变更后自动推送平台；手动从平台拉取库存对账回写
+2. **触发方式**：手动（同步页按钮）+ 出入库事件（stock 变更后 `waitUntil` 后台自动推送）
+3. **匹配字段**：优先 `platformCode` 映射（多平台存 JSON `{"taobao":"TB_001"}`），无映射回退按吊牌 code（平台商家编码）匹配
+4. **异常处理**：拉取差异不自动覆盖，管理员逐条勾选确认后才覆盖；同步失败标记 `syncStatus=failed` + 操作日志
+5. **扩展能力**：抽象 `PlatformAdapter` 接口 + 注册表，新增平台只需加文件注册
+6. **权限**：同步操作仅管理员（页面 adminOnly + 后端强制 admin）
+
+### 功能实现
+
+- **适配器层**（`server/platforms/`）：taobao/pdd/douyin 三平台 + 注册表；未配置密钥时返回确定性 mock 库存（演示全链路），真实 API（TOP/拼多多开放平台/抖店）签名与 OAuth 留骨架待密钥到位
+- **同步引擎**（`server/platforms/sync.ts`）：fetch → 匹配 → diff → apply（覆盖 stock + 台账 adjust + 日志 before/after）→ pushAll；`pushStock` 事件推送（fire-and-forget，失败标记 failed）
+- **API**：`GET /api/platforms`、`POST /api/platforms/config`、`POST /api/platforms/:platform/fetch|apply|push`；旧 stub `stock-sync` 升级为单条真实联动
+- **前端**：个人主页折叠菜单新增「电商库存同步」（adminOnly）；同步页三区块（平台配置 / 拉取差异表格逐条确认 / 手动推送）；FindTag 编辑表单新增「电商平台编码映射」输入；Logs 字典扩展 sync 系列动作
+- **数据库**：零迁移（复用 tag_series 预留字段 + settings 存平台配置）
+
+### 线上验证
+
+- ✅ 拉取 diff（平台26 vs 本地27，差异-1，code 回退匹配）→ apply → stock 更新/台账 adjust/日志 sync（before/after）
+- ✅ 修改 stock 自动推送（lastSyncAt 更新、syncStatus=synced）
+- ✅ 平台配置保存 + 操作日志入库
+
+### 变更文件
+
+| 文件 | 变更 |
+|------|------|
+| `server/platforms/{index,taobao,pdd,douyin,sync,types}.ts` | 新增适配器 + 同步引擎 |
+| `server/db/log.ts` | 新增（logOp 抽取，供 app/sync 共用） |
+| `server/app.ts` | platforms 路由组、事件推送、stock-sync 升级 |
+| `src/pages/PlatformSync.tsx` | 新增同步页 |
+| `src/lib/{api,types}.ts` | 同步方法 + 类型 |
+| `src/App.tsx` | 菜单「电商库存同步」adminOnly |
+| `src/pages/{Logs,FindTag}.tsx` | 日志字典 + 映射输入 |
+
+### 回退方法
+
+```bash
+git reset --hard e70a84a   # 回退到本次迭代前
+```
+
+---
+
 ## v3.4.1 - 3D 地图快捷返回仓库找货（2026-08-27）
 
 **回退节点**：`2e0e810`（commit hash）
@@ -1112,3 +1159,26 @@ git reset --hard e9dc47e   # 回退到本次迭代前（需数据库同步回滚
 3. 输出标准Git提交信息；
 4. 输出本次迭代日志片段，可直接写入CHANGELOG.md；
 5. 本地可正常构建，Cloudflare Pages可正常部署运行。
+
+---
+
+## v4.0.0 迭代提示词归档
+
+> 以下为 v4.0.0 迭代的原始需求提示词全文归档，供后续回溯。
+
+本次迭代：BOX WMS 新增淘宝、拼多多、抖音电商库存接入能力，完成平台库存与系统吊牌库存联动同步，按下面确认项落地开发：
+
+1. 确认库存同步方向、同步触发方式；
+2. 确认平台商品与系统吊牌套的匹配字段；
+3. 确认库存不一致、同步失败的异常处理逻辑；
+4. 确认库存同步操作权限；
+5. 预留其他电商平台接入扩展能力；
+原有全部功能保留，输出增量代码、数据库变更、git 提交信息。
+
+【用户确认结果】
+1. 同步方向：双向（系统出入库后推送平台 + 手动拉取对账）
+2. 触发：手动 + 出入库事件（不做定时任务）
+3. 匹配：platformCode 映射优先 + 吊牌 code（商家编码）回退
+4. 异常：差异人工确认覆盖；失败标记 failed + 日志
+5. 扩展：抽象 PlatformAdapter + 注册表
+6. 权限：仅管理员
