@@ -134,6 +134,18 @@ function App() {
           <span>3D仓库地图</span>
         </button>
 
+        {/* 报价系统：外部工具（新窗口打开，不显示链接） */}
+        <button
+          onClick={() => window.open('https://tag-pricing-calculator-v5.pages.dev/', '_blank')}
+          className="w-full flex items-center gap-3 px-6 py-3 text-sm text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
+          title="打开报价系统（外部工具）"
+        >
+          <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 7h6m-6 4h6m-6 4h4m7 6v-8.5a1.5 1.5 0 00-1.5-1.5H13m-2-6V3m0 0H4a1 1 0 00-1 1v16a1 1 0 001 1h16a1 1 0 001-1V8a2 2 0 00-2-2h-5m-6-2v6m0 0H4" />
+          </svg>
+          <span>报价系统</span>
+        </button>
+
         {/* 个人主页：折叠子菜单（收纳 v2 功能页） */}
         <button
           onClick={() => setPersonalOpen(!personalOpen)}
