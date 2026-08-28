@@ -18,12 +18,14 @@ type FormState = {
   slot: number
   emoji: string
   imageUrl: string
+  // v4.0 电商平台编码映射（JSON 多平台或单编码）
+  platformCode: string
 }
 
 const emptyForm: FormState = {
   code: '', name: '', cardCount: 2,
   departmentId: '', shopId: '', rackId: '',
-  level: 1, slot: 1, emoji: '🏷️', imageUrl: '',
+  level: 1, slot: 1, emoji: '🏷️', imageUrl: '', platformCode: '',
 }
 
 // 取多值（; 分隔）中的第一个值
@@ -188,6 +190,7 @@ export default function FindTag({ isAdmin = true }: { isAdmin?: boolean }) {
       departmentId: t.departmentId, shopId: t.shopId,
       rackId: t.rackId, level: t.level, slot: t.slot,
       emoji: t.emoji || '🏷️', imageUrl: t.imageUrl || '',
+      platformCode: t.platformCode || '',
     })
     setShowForm(true)
   }
@@ -1025,6 +1028,13 @@ export default function FindTag({ isAdmin = true }: { isAdmin?: boolean }) {
                     </button>
                   ))}
                 </div>
+              </div>
+              <div className="col-span-2">
+                <label className="block text-sm text-gray-600 mb-1">电商平台编码映射（可选，用于库存同步）</label>
+                <input value={form.platformCode} onChange={e => setForm({ ...form, platformCode: e.target.value })}
+                  placeholder={'单平台：填平台SKU编码；多平台：{"taobao":"TB_001","pdd":"PDD_002"}；留空则按编码匹配平台商家编码'}
+                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500 font-mono" />
+                <p className="text-[11px] text-gray-400 mt-1">对应平台商品 SKU/商品 ID；未填写时同步按「平台商家编码 = 吊牌编码」匹配</p>
               </div>
             </div>
             <div className="flex gap-3 mt-6">

@@ -141,6 +141,8 @@ export interface TagSeries {
   // v2.0 二维码/库存状态
   qrToken?: string | null
   status?: string
+  // v3.1 系统库存数量（周转箱 stock）
+  stock?: number
   // 电商平台预留字段
   platformCode?: string | null
   stockStatus?: string
@@ -205,6 +207,39 @@ export interface QuickFilter {
   filters: string
   createdBy: string | null
   createdAt: number
+}
+
+// ============ v4.0 电商库存同步类型 ============
+export type PlatformId = 'taobao' | 'pdd' | 'douyin'
+
+export interface PlatformInfo {
+  platform: PlatformId
+  name: string
+  enabled: boolean
+  hasKey: boolean
+  lastSyncAt: number | null
+  mappedCount: number
+}
+
+export interface PlatformConfig {
+  platform: PlatformId
+  enabled: boolean
+  name: string
+  appKey: string
+  appSecret: string
+  lastSyncAt: number | null
+}
+
+export interface SyncDiffItem {
+  tagId: string
+  code: string
+  name: string
+  platformCode: string
+  platformQty: number
+  platformStatus: string
+  localStock: number
+  diff: number
+  matchType: 'platformCode' | 'code' | 'unmatched'
 }
 
 export interface DashboardData {

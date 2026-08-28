@@ -1,7 +1,11 @@
 import { Hono } from 'hono'
 import { warehouses, locations, products, inventory, inboundOrders, outboundOrders, racks, tagSeries, departments, shops, rackShops, users, operationLogs, stockMovements, stocktakes, stocktakeItems, quickFilters, settings } from './db/schema'
 import { createDb } from './db'
+import { logOp, now } from './db/log'
 import { eq, like, and, sql } from 'drizzle-orm'
+import { getAdapter, listAdapters } from './platforms'
+import { loadPlatformConfigs, savePlatformConfigs, fetchDiff, applyDiff, pushAllMapped, pushStock, countMapped } from './platforms/sync'
+import type { PlatformConfig } from './platforms/types'
 
 type Bindings = {
   DB: D1Database
@@ -14,10 +18,6 @@ const app = new Hono<{ Bindings: Bindings; Variables: { user: UserRow } }>()
 
 function genId() {
   return crypto.randomUUID()
-}
-
-function now() {
-  return Date.now()
 }
 
 // ============ 认证 / 鉴权 ============
@@ -34,31 +34,6 @@ async function getAuthUser(c: { env: Bindings }): Promise<UserRow | null> {
   if (!token) return null
   const db = createDb(c.env.DB)
   return (await db.select().from(users).where(eq(users.sessionToken, token)).get()) || null
-}
-
-// 记录操作日志（日志写入不阻断主流程）
-async function logOp(db: ReturnType<typeof createDb>, entry: {
-  userId?: string | null
-  username: string
-  action: string
-  targetType: string
-  targetId?: string | null
-  targetCode?: string | null
-  detail?: string | null
-}) {
-  try {
-    await db.insert(operationLogs).values({
-      id: genId(),
-      userId: entry.userId || null,
-      username: entry.username || 'system',
-      action: entry.action,
-      targetType: entry.targetType,
-      targetId: entry.targetId || null,
-      targetCode: entry.targetCode || null,
-      detail: entry.detail || null,
-      createdAt: now(),
-    })
-  } catch { /* 日志失败不影响主流程 */ }
 }
 
 // 鉴权中间件：账号功能开启时强制登录，写操作需管理员；停用时免登录放行
@@ -884,6 +859,10 @@ app.post('/api/tag-series', async (c) => {
     }),
   ])
   const row = await db.select().from(tagSeries).where(eq(tagSeries.id, id)).get()
+  // v4.0：新建吊牌有初始库存 → 事件推送平台（后台执行）
+  if (row && (row.stock || 0) > 0) {
+    c.executionCtx.waitUntil(pushStock(db, row).catch(() => {}))
+  }
   return c.json(row, 201)
 })
 
@@ -975,6 +954,10 @@ app.put('/api/tag-series/:id', async (c) => {
     ])
   }
   const row = await db.select().from(tagSeries).where(eq(tagSeries.id, id)).get()
+  // v4.0：库存数量变更 → 事件推送平台（后台执行，不阻塞主请求）
+  if (body.stock !== undefined && row && row.stock !== old.stock) {
+    c.executionCtx.waitUntil(pushStock(db, row).catch(() => {}))
+  }
   return c.json(row)
 })
 
@@ -1006,24 +989,120 @@ app.delete('/api/tag-series/:id', async (c) => {
   return c.json({ success: true })
 })
 
-// ============ 电商平台接入预留 ============
-// 库存检测反馈：电商平台接入后由平台侧回调/同步（当前为预留占位，返回提示）
+// ============ v4.0 电商库存同步（淘宝/拼多多/抖音） ============
+// 平台列表（只读，登录即可；写操作 admin 由中间件强制）
+app.get('/api/platforms', async (c) => {
+  const db = createDb(c.env.DB)
+  const configs = await loadPlatformConfigs(db)
+  const tags = await db.select({ code: tagSeries.code, platformCode: tagSeries.platformCode }).from(tagSeries).all()
+  return c.json(listAdapters().map(a => {
+    const cfg = configs.find(x => x.platform === a.platform)
+    return {
+      platform: a.platform,
+      name: cfg?.name || a.name,
+      enabled: cfg?.enabled ?? false,
+      hasKey: !!(cfg?.appKey && cfg?.appSecret),
+      lastSyncAt: cfg?.lastSyncAt ?? null,
+      mappedCount: countMapped(tags, a.platform),
+    }
+  }))
+})
+
+// 保存平台配置（admin）
+app.post('/api/platforms/config', async (c) => {
+  const user = c.get('user')
+  if (user.role !== 'admin') return c.json({ error: '权限不足：仅管理员可配置' }, 403)
+  const body = await c.req.json()
+  const configs = (body.configs || []) as PlatformConfig[]
+  for (const cfg of configs) {
+    if (!['taobao', 'pdd', 'douyin'].includes(cfg.platform)) return c.json({ error: `未知平台：${cfg.platform}` }, 400)
+    if (String(cfg.appKey || '').length > 200) return c.json({ error: 'appKey 过长' }, 400)
+    if (String(cfg.appSecret || '').length > 500) return c.json({ error: 'appSecret 过长' }, 400)
+  }
+  const db = createDb(c.env.DB)
+  const before = await loadPlatformConfigs(db)
+  await savePlatformConfigs(db, configs)
+  await logOp(db, {
+    userId: user.id, username: user.username, action: 'update', targetType: 'platform_config',
+    targetId: 'platform_configs', targetCode: 'platform_configs',
+    detail: JSON.stringify({
+      before: before.map(c => ({ platform: c.platform, enabled: c.enabled })),
+      after: configs.map(c => ({ platform: c.platform, enabled: c.enabled, hasKey: !!c.appKey })),
+    }),
+  })
+  return c.json({ success: true })
+})
+
+// 拉取平台库存 → 差异列表（admin；不落库，仅返回差异供人工确认）
+app.post('/api/platforms/:platform/fetch', async (c) => {
+  const user = c.get('user')
+  if (user.role !== 'admin') return c.json({ error: '权限不足：仅管理员可同步' }, 403)
+  const platform = c.req.param('platform')
+  const db = createDb(c.env.DB)
+  const configs = await loadPlatformConfigs(db)
+  const cfg = configs.find(x => x.platform === platform)
+  if (!cfg) return c.json({ error: `未知平台：${platform}` }, 400)
+  if (!cfg.enabled) return c.json({ error: '该平台未启用，请先在配置中启用' }, 400)
+  const tags = await db.select({
+    id: tagSeries.id, code: tagSeries.code, name: tagSeries.name,
+    platformCode: tagSeries.platformCode, stock: tagSeries.stock,
+  }).from(tagSeries).all()
+  const diffs = await fetchDiff(db, platform, cfg, tags)
+  await logOp(db, {
+    userId: user.id, username: user.username, action: 'sync_fetch', targetType: 'platform',
+    targetCode: platform,
+    detail: JSON.stringify({ total: diffs.length, unmatched: diffs.filter(d => d.matchType === 'unmatched').length }),
+  })
+  return c.json({ platform, diffs })
+})
+
+// 确认覆盖差异（admin）：平台库存回写系统吊牌 stock
+app.post('/api/platforms/:platform/apply', async (c) => {
+  const user = c.get('user')
+  if (user.role !== 'admin') return c.json({ error: '权限不足：仅管理员可同步' }, 403)
+  const platform = c.req.param('platform')
+  const body = await c.req.json()
+  const db = createDb(c.env.DB)
+  const applied = await applyDiff(db, platform, { id: user.id, username: user.username }, body.items || [])
+  return c.json({ success: true, applied })
+})
+
+// 手动推送全部已映射吊牌库存到平台（admin）
+app.post('/api/platforms/:platform/push', async (c) => {
+  const user = c.get('user')
+  if (user.role !== 'admin') return c.json({ error: '权限不足：仅管理员可同步' }, 403)
+  const platform = c.req.param('platform')
+  const db = createDb(c.env.DB)
+  const configs = await loadPlatformConfigs(db)
+  const cfg = configs.find(x => x.platform === platform)
+  if (!cfg) return c.json({ error: `未知平台：${platform}` }, 400)
+  if (!cfg.enabled) return c.json({ error: '该平台未启用' }, 400)
+  const result = await pushAllMapped(db, platform, cfg, { id: user.id, username: user.username })
+  return c.json({ success: true, ...result })
+})
+
+// ============ 电商平台接入预留（stub 兼容增强） ============
+// 库存检测反馈：电商平台接入后由平台侧回调/同步；升级为真实联动（覆盖本地库存 + 台账 + 日志）
 app.post('/api/tag-series/:id/stock-sync', async (c) => {
+  const user = c.get('user')
   const id = c.req.param('id')
   const body = await c.req.json()
   const db = createDb(c.env.DB)
   const row = await db.select().from(tagSeries).where(eq(tagSeries.id, id)).get()
   if (!row) return c.json({ error: 'Not found' }, 404)
-  // 预留：接收 { stockStatus, stockQty, platformCode, syncedAt } 写入预留字段
-  const updates: Record<string, unknown> = { syncStatus: 'synced', lastSyncAt: now(), updatedAt: now() }
-  if (body.stockStatus !== undefined) updates.stockStatus = body.stockStatus
-  if (body.stockQty !== undefined) updates.stockQty = body.stockQty
-  if (body.platformCode !== undefined) updates.platformCode = body.platformCode
-  await db.update(tagSeries).set(updates).where(eq(tagSeries.id, id))
+  // 平台侧同步：写入预留字段 + 覆盖本地库存（平台为准）
+  if (body.platformCode !== undefined) {
+    await db.update(tagSeries).set({ platformCode: body.platformCode, updatedAt: now() }).where(eq(tagSeries.id, id))
+  }
+  if (body.stockQty !== undefined) {
+    await applyDiff(db, body.platform || 'platform', { id: user.id, username: user.username }, [
+      { tagId: id, qty: body.stockQty, status: body.stockStatus || (Number(body.stockQty) > 0 ? 'in_stock' : 'out_of_stock') },
+    ])
+  }
   const updated = await db.select().from(tagSeries).where(eq(tagSeries.id, id)).get()
   return c.json({
     reserved: true,
-    message: '电商平台接入预留接口，当前仅写入预留字段',
+    message: '电商平台库存同步（单条）',
     data: {
       platformCode: updated?.platformCode || null,
       stockStatus: updated?.stockStatus || '',

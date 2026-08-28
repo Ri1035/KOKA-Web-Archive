@@ -15,13 +15,14 @@ import Stocktake from './pages/Stocktake'
 import Logs from './pages/Logs'
 import DataTools from './pages/DataTools'
 import Settings from './pages/Settings'
+import PlatformSync from './pages/PlatformSync'
 import { auth, api } from './lib/api'
 import type { User } from './lib/types'
 
 // 账号登录功能开关：默认停用（无需登录直接使用，全权限）；启用后恢复登录 + RBAC
 const AUTH_KEY = 'box_wms_auth_enabled'
 export const isAuthEnabled = () => localStorage.getItem(AUTH_KEY) === '1'
-type Page = 'home' | 'findTag' | 'stats' | 'ledger' | 'stocktake' | 'logs' | 'dataTools' | 'settings'
+type Page = 'home' | 'findTag' | 'stats' | 'ledger' | 'stocktake' | 'logs' | 'dataTools' | 'platformSync' | 'settings'
   | 'dashboard' | 'warehouses' | 'products' | 'inventory' | 'inbound' | 'outbound' | 'picking'
 
 // v2.0 新菜单（独立）
@@ -33,6 +34,7 @@ const personalNavItems: { key: Page; label: string; icon: string; adminOnly?: bo
   { key: 'stocktake', label: '盘点管理', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 12h6M9 16h6', adminOnly: true },
   { key: 'logs', label: '操作日志', icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z' },
   { key: 'dataTools', label: '数据管理', icon: 'M4 7v10c0 1.1.9 2 2 2h12a2 2 0 002-2V7a2 2 0 00-2-2H6a2 2 0 00-2 2zm4-4v4m8-4v4M4 11h16', adminOnly: true },
+  { key: 'platformSync', label: '电商库存同步', icon: 'M13 2L3 14h9l-1 8 10-12h-9l1-8z', adminOnly: true },
   { key: 'settings', label: '系统设置', icon: 'M10.3 4.3l1.2-1.2a1 1 0 011.4 0l1.2 1.2a1 1 0 001.3.1l1.6-1.1a1 1 0 011.4.4l.6 1.6a1 1 0 00.9.6l1.7.1a1 1 0 011 .9l-.1 1.7a1 1 0 00.6.9l1.6.6a1 1 0 01.4 1.4l-1.1 1.6a1 1 0 00.1 1.3l1.2 1.2a1 1 0 010 1.4l-1.2 1.2a1 1 0 00-.1 1.3l1.1 1.6a1 1 0 01-.4 1.4l-1.6.6a1 1 0 00-.6.9l-.1 1.7a1 1 0 01-1 .9l-1.7-.1a1 1 0 00-.9.6l-.6 1.6a1 1 0 01-1.4.4l-1.6-1.1a1 1 0 00-1.3.1l-1.2 1.2a1 1 0 01-1.4 0l-1.2-1.2a1 1 0 00-1.3-.1l-1.6 1.1a1 1 0 01-1.4-.4l-.6-1.6a1 1 0 00-.9-.6l-1.7-.1a1 1 0 01-1-.9l.1-1.7a1 1 0 00-.6-.9l-1.6-.6a1 1 0 01-.4-1.4l1.1-1.6a1 1 0 00-.1-1.3l-1.2-1.2a1 1 0 010-1.4l1.2-1.2a1 1 0 00.1-1.3L3.2 7.2a1 1 0 01.4-1.4l1.6-.6a1 1 0 00.6-.9l.1-1.7a1 1 0 01.9-.9l1.7.1a1 1 0 00.9-.6l.6-1.6a1 1 0 011.4-.4l1.6 1.1a1 1 0 001.3-.1zM15 12a3 3 0 11-6 0 3 3 0 016 0z' },
 ]
 
@@ -275,6 +277,7 @@ function App() {
         {page === 'stocktake' && <Stocktake />}
         {page === 'logs' && <Logs />}
         {page === 'dataTools' && <DataTools />}
+        {page === 'platformSync' && <PlatformSync />}
         {page === 'settings' && <Settings />}
         {page === 'dashboard' && <Dashboard onNavigate={navigate} />}
         {page === 'warehouses' && <Warehouses />}

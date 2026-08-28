@@ -1,4 +1,4 @@
-import type { Warehouse, Location, Product, InventoryItem, InboundOrder, OutboundOrder, Stats, Rack, TagSeries, Department, Shop, RackShop, User, OperationLog, StockMovement, Stocktake, QuickFilter, DashboardData } from './types'
+import type { Warehouse, Location, Product, InventoryItem, InboundOrder, OutboundOrder, Stats, Rack, TagSeries, Department, Shop, RackShop, User, OperationLog, StockMovement, Stocktake, QuickFilter, DashboardData, PlatformInfo, PlatformConfig, SyncDiffItem } from './types'
 
 const BASE = '/api'
 
@@ -217,4 +217,15 @@ export const api = {
   getAuthSetting: () => request<{ authEnabled: boolean }>('/settings/auth'),
   setAuthSetting: (authEnabled: boolean) =>
     request<{ authEnabled: boolean }>('/settings/auth', { method: 'POST', body: JSON.stringify({ authEnabled }) }),
+
+  // ============ v4.0 电商库存同步（淘宝/拼多多/抖音） ============
+  getPlatforms: () => request<PlatformInfo[]>('/platforms'),
+  savePlatformConfig: (configs: PlatformConfig[]) =>
+    request<{ success: boolean }>('/platforms/config', { method: 'POST', body: JSON.stringify({ configs }) }),
+  fetchPlatformStock: (platform: string) =>
+    request<{ platform: string; diffs: SyncDiffItem[] }>(`/platforms/${platform}/fetch`, { method: 'POST' }),
+  applyPlatformSync: (platform: string, items: { tagId: string; qty: number; status?: string }[]) =>
+    request<{ success: boolean; applied: number }>(`/platforms/${platform}/apply`, { method: 'POST', body: JSON.stringify({ items }) }),
+  pushPlatformStock: (platform: string) =>
+    request<{ success: boolean; pushed: number; failed: number }>(`/platforms/${platform}/push`, { method: 'POST' }),
 }

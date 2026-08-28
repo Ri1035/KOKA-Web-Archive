@@ -14,6 +14,10 @@ const actionLabel: Record<string, string> = {
   export: '导出',
   login: '登录',
   stocktake: '盘点',
+  sync: '库存同步',
+  sync_fetch: '库存拉取',
+  sync_push: '库存推送',
+  snapshot: '快照',
 }
 
 const actionColor: Record<string, string> = {
@@ -28,6 +32,10 @@ const actionColor: Record<string, string> = {
   export: 'bg-gray-50 text-gray-500',
   login: 'bg-gray-50 text-gray-500',
   stocktake: 'bg-cyan-50 text-cyan-700',
+  sync: 'bg-indigo-50 text-indigo-700',
+  sync_fetch: 'bg-indigo-50 text-indigo-700',
+  sync_push: 'bg-violet-50 text-violet-700',
+  snapshot: 'bg-purple-50 text-purple-700',
 }
 
 const typeLabel: Record<string, string> = {
@@ -36,6 +44,10 @@ const typeLabel: Record<string, string> = {
   department: '部门',
   shop: '小店',
   stocktake: '盘点',
+  platform: '平台',
+  platform_config: '平台配置',
+  snapshot: '布局快照',
+  settings: '系统设置',
 }
 
 function fmtTime(ts: number) {
