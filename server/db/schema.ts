@@ -138,7 +138,7 @@ export const tagSeries = sqliteTable('tag_series', {
   // v2.0：二维码定位 token + 库存状态
   qrToken: text('qr_token').unique(),
   status: text('status').notNull().default('in_stock'), // in_stock（在架）/ out_of_stock（已出库）
-  stock: integer('stock').notNull().default(0),        // v3.1 系统库存数量（周转箱 stock 字段）
+  stock: integer('stock').notNull().default(0),        // v3.1 系统库存数量（吊牌套 stock 字段）
   // ==== 电商平台预留字段 ====
   platformCode: text('platform_code'),          // 电商平台商品编码（预留）
   stockStatus: text('stock_status').default(''), // 平台库存状态：in_stock / out_of_stock / unknown

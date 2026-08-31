@@ -141,7 +141,7 @@ export interface TagSeries {
   // v2.0 二维码/库存状态
   qrToken?: string | null
   status?: string
-  // v3.1 系统库存数量（周转箱 stock）
+  // v3.1 系统库存数量（吊牌套 stock）
   stock?: number
   // 电商平台预留字段
   platformCode?: string | null

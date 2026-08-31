@@ -26,3 +26,6 @@ dist-ssr
 *.sln
 *.sw?
 .workbuddy
+
+# 百度云同步临时配置（不入库）
+*.baiduyun.uploading.cfg

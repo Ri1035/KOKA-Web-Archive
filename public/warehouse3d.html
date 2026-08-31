@@ -173,7 +173,7 @@
     .snapshot-item .sdel { border: none; background: transparent; color: #cbd5e1; cursor: pointer; font-size: 13px; }
     .snapshot-item .sdel:hover { color: #dc2626; }
 
-    /* ---------- 点击周转箱弹出的 DOM 弹窗 ---------- */
+    /* ---------- 点击吊牌套弹出的 DOM 弹窗 ---------- */
     #tag-popup {
       position: fixed; left: 50%; top: 50%; z-index: 40;
       transform: translate(-50%, -50%);
@@ -265,9 +265,9 @@
         <div class="grid-cfg">
           <div class="cfg-item"><label>仓库宽</label><input id="cfg-width" type="number" /></div>
           <div class="cfg-item"><label>仓库深</label><input id="cfg-depth" type="number" /></div>
-          <div class="cfg-item"><label>箱宽</label><input id="cfg-boxw" type="number" step="0.1" /></div>
-          <div class="cfg-item"><label>箱高</label><input id="cfg-boxh" type="number" step="0.1" /></div>
-          <div class="cfg-item"><label>箱深</label><input id="cfg-boxd" type="number" step="0.1" /></div>
+          <div class="cfg-item"><label>吊牌套宽</label><input id="cfg-boxw" type="number" step="0.1" /></div>
+          <div class="cfg-item"><label>吊牌套高</label><input id="cfg-boxh" type="number" step="0.1" /></div>
+          <div class="cfg-item"><label>吊牌套深</label><input id="cfg-boxd" type="number" step="0.1" /></div>
           <div class="cfg-item"><label>层高</label><input id="cfg-levelh" type="number" step="0.1" /></div>
         </div>
       </div>
@@ -295,9 +295,9 @@
     </div>
   </div>
 
-  <!-- 点击周转箱的 DOM 弹窗 -->
+  <!-- 点击吊牌套的 DOM 弹窗 -->
   <div id="tag-popup">
-    <div class="popup-head"><span>周转箱详情</span><button id="popup-close">✕</button></div>
+    <div class="popup-head"><span>吊牌套详情</span><button id="popup-close">✕</button></div>
     <div class="popup-body">
       <img id="popup-img" alt="货品图片" />
       <div class="popup-info">
@@ -309,7 +309,7 @@
     </div>
   </div>
 
-  <div id="hint">🖱 左键旋转 · 滚轮缩放 · 右键平移 · 点击周转箱查看详情</div>
+  <div id="hint">🖱 左键旋转 · 滚轮缩放 · 右键平移 · 点击吊牌套查看详情</div>
   <div id="toast"></div>
   <div id="load-error">Three.js 加载失败，请检查网络连接后刷新重试。</div>
 
@@ -356,9 +356,9 @@
     const state = {
       config: { width: 90, depth: 60, boxW: 1.5, boxH: 0.6, boxD: 1.5, levelH: 1.8 },
       racks: [],      // [{ id, name, levels, capacity, x, z, width, depth, coordsSet, _placed }]
-      tags: [],       // 吊牌（周转箱）数据，来自仓库找货同源
+      tags: [],       // 吊牌套数据，来自仓库找货同源
       tagsOriginal: [], // 加载时的原始位置快照（用于同步 tags 变更）
-      boxes: [],      // 渲染后的周转箱引用
+      boxes: [],      // 渲染后的吊牌套引用
       rackGroups: [], // 货架 THREE.Group 引用
       editOn: false,  // 3D编辑开关
       lastQuery: '',
@@ -457,7 +457,7 @@
     window.addEventListener('beforeunload', disposeAll)
 
     // ==================== 场景构建（数据驱动） ====================
-    const COLOR_BASE = 0xa9c4d4      // 周转箱基础色：浅蓝灰
+    const COLOR_BASE = 0xa9c4d4      // 吊牌套基础色：浅蓝灰
     const COLOR_HIGHLIGHT = 0xffd700 // 搜索匹配：亮黄
     const SLOT_GAP_RATIO = 0.3
 
@@ -493,6 +493,31 @@
       const localX = -len / 2 + (slot - 1) * (cfg.boxW + gap) + cfg.boxW / 2
       const pos = renderRackPos(rack)
       return new THREE.Vector3(pos.x + localX, y, pos.z)
+    }
+
+    // 货架名称标识：货架顶部 Canvas 文字标签（Sprite 始终面向相机，醒目显示这是哪个货柜）
+    function makeRackLabel(rack, rackHeight, len) {
+      const name = (rack.name || '货架').toString()
+      const W = 512, H = 96
+      const canvas = document.createElement('canvas')
+      canvas.width = W; canvas.height = H
+      const ctx = canvas.getContext('2d')
+      // 深色圆角底 + 亮黄标题文字，一眼可辨货柜
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)'
+      ctx.beginPath()
+      ctx.roundRect(6, 6, W - 12, H - 12, 18)
+      ctx.fill()
+      ctx.fillStyle = '#ffd700'
+      ctx.font = 'bold 52px "Microsoft YaHei", "PingFang SC", sans-serif'
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.fillText(`货架 ${name}`, W / 2, H / 2 + 2)
+      const tex = new THREE.CanvasTexture(canvas)
+      const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }))
+      const scale = Math.max(9, Math.min(17, len * 1.15))
+      spr.scale.set(scale, scale * H / W, 1)
+      spr.position.set(0, rackHeight + 1.1, 0)
+      return spr
     }
 
     function buildScene() {
@@ -586,7 +611,7 @@
           group.add(p)
         }
 
-        // 每层层板 + 周转箱
+        // 每层层板 + 吊牌套（没有吊牌套的空槽位不渲染箱子）
         for (let level = 1; level <= rack.levels; level++) {
           const y = (level - 1) * cfg.levelH
           const shelf = new THREE.Mesh(
@@ -600,19 +625,21 @@
             const tag = state.tags.find(t =>
               t.rackId === rack.id && t.level === level && t.slot === slot && t.status === 'in_stock'
             )
+            // 该槽位没有吊牌套 → 不显示箱子（避免空吊牌套占位）
+            if (!tag) continue
             const box = new THREE.Mesh(
               new THREE.BoxGeometry(cfg.boxW, cfg.boxH, cfg.boxD),
               new THREE.MeshStandardMaterial({ color: COLOR_BASE })
             )
             const localX = -len / 2 + (slot - 1) * (cfg.boxW + gap) + cfg.boxW / 2
             box.position.set(localX, y + 0.12 + cfg.boxH / 2, 0)
-            const sku = tag ? tag.code.split(';')[0] : `${rack.name}-L${level}-S${slot}`
+            const sku = tag.code.split(';')[0]
             box.userData.boxData = {
-              id: tag ? tag.id : null,
+              id: tag.id,
               sku,
-              fullCode: tag ? tag.code : '',
-              stock: tag ? (tag.stock ?? 0) : 0,
-              imgUrl: tag && tag.imageUrl
+              fullCode: tag.code,
+              stock: tag.stock ?? 0,
+              imgUrl: tag.imageUrl
                 ? tag.imageUrl
                 : `https://placehold.co/120x120/e8f0f7/334155?text=${encodeURIComponent(sku)}`,
               rackName: rack.name,
@@ -624,6 +651,9 @@
             state.boxes.push({ mesh: box, data: box.userData.boxData })
           }
         }
+
+        // 货架名称标识：货架顶部 Sprite 标签（始终面向相机，醒目显示货柜名）
+        group.add(makeRackLabel(rack, rackHeight, len))
       }
 
       if (state.lastQuery) doSearch(state.lastQuery)
@@ -647,7 +677,7 @@
         b.mesh.material.color.setHex(hit ? COLOR_HIGHLIGHT : COLOR_BASE)
         if (hit) matched++
       }
-      countEl.textContent = matched > 0 ? `匹配 ${matched} 个周转箱` : '未找到匹配 SKU'
+      countEl.textContent = matched > 0 ? `匹配 ${matched} 个吊牌套` : '未找到匹配 SKU'
       countEl.style.display = 'inline'
       clearEl.style.display = 'inline'
     }
@@ -685,7 +715,7 @@
       if (e.button !== 0) return
       downPos = { x: e.clientX, y: e.clientY }
       if (!state.editOn) return
-      // 编辑开启：左键拖拽货架/周转箱
+      // 编辑开启：左键拖拽货架/吊牌套
       setPointer(e)
       raycaster.setFromCamera(pointer, camera)
       const groups = state.rackGroups.map(g => g.group)
@@ -730,7 +760,7 @@
           if (dragState.type === 'box') snapBoxToSlot(dragState)
           else showToast('货架位置已调整，点击「保存到系统」后与仓库找货同步')
         } else {
-          // 短按视为点击：弹出周转箱详情
+          // 短按视为点击：弹出吊牌套详情
           if (dragState.boxData) openTagPopup(dragState.boxData)
         }
         dragState = null
@@ -754,7 +784,7 @@
       downPos = null
     })
 
-    // 周转箱拖拽吸附：目标货架 + 层 + 槽位
+    // 吊牌套拖拽吸附：目标货架 + 层 + 槽位
     function snapBoxToSlot(drag) {
       const mesh = drag.mesh
       const boxData = drag.boxData
@@ -773,7 +803,7 @@
       const level = clamp(Math.round((pos.y - 0.12) / cfg.levelH) + 1, 1, bestRack.levels)
       let slot = clamp(Math.round((pos.x - (bestRack.x - len / 2)) / (cfg.boxW + gap)) + 1, 1, bestRack.capacity)
 
-      // 若目标槽位被其他周转箱占用，就近找空槽
+      // 若目标槽位被其他吊牌套占用，就近找空槽
       const occupied = new Set()
       for (const t of state.tags) {
         if (t.rackId === bestRack.id) occupied.add(`${t.level}-${t.slot}`)
@@ -852,7 +882,7 @@
 
     // ==================== iframe 跨页面对接（保留 postMessage） ====================
     // ① 接收父页面 sku 搜索指令：parent.postMessage({ type:'SEARCH_SKU', sku }, origin)
-    // ② 点击周转箱已通过 BOX3D_TAG_CLICK 回传
+    // ② 点击吊牌套已通过 BOX3D_TAG_CLICK 回传
     // 安全：校验消息来源 origin（仅接受本系统同源页面），防跨站消息伪造
     const PARENT_ORIGIN = window.location.origin
     window.addEventListener('message', (event) => {
@@ -926,7 +956,7 @@
       }
       // 保存仓库/货物尺寸
       await apiFetch('/api/warehouse-config', { method: 'POST', body: JSON.stringify(state.config) })
-      // 同步吊牌（周转箱）位置变更（拖拽后），与仓库找货双向一致
+      // 同步吊牌套位置变更（拖拽后），与仓库找货双向一致
       for (const t of state.tags) {
         const orig = state.tagsOriginal.find(o => o.id === t.id)
         if (orig && (orig.rackId !== t.rackId || orig.level !== t.level || orig.slot !== t.slot)) {
@@ -1025,7 +1055,7 @@
         })
         item.querySelector('[data-del]').addEventListener('click', () => {
           const hasTags = state.tags.some(t => t.rackId === rack.id && t.status === 'in_stock')
-          if (hasTags) { showToast('该货架下有周转箱，请先在仓库找货中清空'); return }
+          if (hasTags) { showToast('该货架下有吊牌套，请先在仓库找货中清空'); return }
           if (!confirm(`确认删除货架 ${rack.name}？`)) return
           state.racks = state.racks.filter(r => r.id !== rack.id)
           buildScene()
@@ -1086,7 +1116,7 @@
         const synced = await syncAll()
         state.config = synced.config
         state.racks = synced.racks
-        // 同步后重新拉取周转箱（位置可能随槽位变化）
+        // 同步后重新拉取吊牌套（位置可能随槽位变化）
         const tags = await apiFetch('/api/tag-series')
         state.tags = tags
         state.tagsOriginal = JSON.parse(JSON.stringify(tags))
