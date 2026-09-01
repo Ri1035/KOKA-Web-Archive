@@ -768,6 +768,8 @@ app.get('/api/tag-series', async (c) => {
     slot: tagSeries.slot,
     emoji: tagSeries.emoji,
     imageUrl: tagSeries.imageUrl,
+    status: tagSeries.status,
+    qrToken: tagSeries.qrToken,
     stock: tagSeries.stock,
     platformCode: tagSeries.platformCode,
     stockStatus: tagSeries.stockStatus,

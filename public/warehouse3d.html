@@ -623,7 +623,7 @@
 
           for (let slot = 1; slot <= rack.capacity; slot++) {
             const tag = state.tags.find(t =>
-              t.rackId === rack.id && t.level === level && t.slot === slot && t.status === 'in_stock'
+              t.rackId === rack.id && t.level === level && t.slot === slot && (!t.status || t.status === 'in_stock')
             )
             // 该槽位没有吊牌套 → 不显示箱子（避免空吊牌套占位）
             if (!tag) continue
@@ -1054,7 +1054,7 @@
           })
         })
         item.querySelector('[data-del]').addEventListener('click', () => {
-          const hasTags = state.tags.some(t => t.rackId === rack.id && t.status === 'in_stock')
+          const hasTags = state.tags.some(t => t.rackId === rack.id && (!t.status || t.status === 'in_stock'))
           if (hasTags) { showToast('该货架下有吊牌套，请先在仓库找货中清空'); return }
           if (!confirm(`确认删除货架 ${rack.name}？`)) return
           state.racks = state.racks.filter(r => r.id !== rack.id)
