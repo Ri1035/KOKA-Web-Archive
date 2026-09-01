@@ -2,6 +2,20 @@
 
 > 迭代记录与 AI 开发提示词归档。README 仅做项目整体介绍，详细迭代记录统一归档于此。
 
+## v4.0.2 - 修复 3D 地图不显示吊牌套（同步 bug）（2026-09-01）
+
+**回退节点**：`fa3ecf2`（commit hash）
+
+**问题**：仓库找货中货架 A 明明有吊牌套，但 3D 找货不显示。
+
+**根因**：`GET /api/tag-series` 的 select 字段列表漏了 `status`（和 `qrToken`）列 → API 返回 `status: null` → 3D 页面过滤条件 `t.status === 'in_stock'` 永远不成立，吊牌套永不渲染。
+
+**修复**：
+- `server/app.ts`：GET /api/tag-series select 补充 `status` + `qrToken` 字段
+- `public/warehouse3d.html`：在架判断放宽为 `!t.status || t.status === 'in_stock'`（渲染匹配 + 删除货架校验两处），双保险
+
+**验证**：线上 API 返回 `status='in_stock'`；3D 页面含放宽逻辑；已部署。
+
 ## v4.0.1 - 3D 仓库地图体验优化（2026-08-31）
 
 **回退节点**：`983932d`（commit hash）
