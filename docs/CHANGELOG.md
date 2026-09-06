@@ -2,6 +2,20 @@
 
 > 迭代记录与 AI 开发提示词归档。README 仅做项目整体介绍，详细迭代记录统一归档于此。
 
+## v4.1.1 - 版本号显示统一修正（2026-09-06）
+
+**回退节点**：commit `1be00dc`（见 git log）
+
+**问题**：主系统侧边栏版本号停留在 v2.0.0，3D 仓库页 badge 无版本号，与 GitHub/CHANGELOG（v4.1.0）不一致。
+
+**改动**：
+- 新增 `src/lib/version.ts`：`APP_VERSION = 'v4.1.0'`，作为 UI 版本唯一事实来源
+- `src/App.tsx`：侧边栏底部改由 `APP_VERSION` 渲染（v2.0.0 → v4.1.0）
+- `public/warehouse3d.html`：#badge 增加版本号「BOX WMS · 3D 仓库地图 · v4.1.0」（独立静态页无法 import，升级时需手动同步，见 version.ts 注释）
+- package.json / package-lock.json 的包版本（0.1.0/0.0.0）为历史遗留且用户不可见，不改动避免破坏 lock 一致性
+
+**验证**：构建 + 部署线上；3D badge 含 v4.1.0、主系统 JS 含 v4.1.0、v2.0.0 残留为 0。
+
 ## v4.1.0 - 3D 找货搜索升级：模糊匹配 + 候选预览 + 点击锁定（2026-09-06）
 
 **回退节点**：提交 hash 见 git log（`v4.1.0` 单条 commit）
