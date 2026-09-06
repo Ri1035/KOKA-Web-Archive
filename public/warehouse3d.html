@@ -55,6 +55,26 @@
       background: #fff; color: #64748b; font-size: 12px; cursor: pointer;
     }
     #search-clear:hover { background: #f1f5f9; }
+    /* 搜索候选预览下拉（模糊匹配，点击锁定） */
+    #search-suggest {
+      position: absolute; top: calc(100% + 6px); left: 0; z-index: 40;
+      width: 340px; max-width: calc(100vw - 60px); max-height: 330px; overflow-y: auto;
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(15,23,42,0.16);
+    }
+    #search-suggest .sg-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #f1f5f9;
+    }
+    #search-suggest .sg-item:last-child { border-bottom: none; }
+    #search-suggest .sg-item:hover { background: #eff6ff; }
+    #search-suggest .sg-sku { font-size: 13px; font-weight: 600; color: #0f172a; word-break: break-all; }
+    #search-suggest .sg-sub { font-size: 11px; color: #64748b; margin-top: 2px; word-break: break-all; }
+    #search-suggest .sg-loc {
+      flex-shrink: 0; font-size: 11px; color: #047857; background: #ecfdf5;
+      padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+    }
+    #search-suggest .sg-empty { padding: 10px 12px; font-size: 12px; color: #94a3b8; }
 
     /* ---------- 顶部工具栏 ---------- */
     #toolbar {
@@ -238,12 +258,13 @@
 
   <div id="app"></div>
 
-  <!-- 左上角搜索 UI -->
+  <!-- 左上角搜索 UI（输入实时模糊匹配，下拉预览，点击锁定） -->
   <div id="search-box">
-    <input id="search-input" type="text" placeholder="输入 SKU 搜索" autocomplete="off" />
+    <input id="search-input" type="text" placeholder="输入 SKU / 编码 / 货架" autocomplete="off" />
     <button id="search-btn">搜索</button>
     <span id="search-count" style="display:none"></span>
     <button id="search-clear">清除</button>
+    <div id="search-suggest" style="display:none"></div>
   </div>
 
   <!-- 顶部工具栏 -->
@@ -659,32 +680,104 @@
       if (state.lastQuery) doSearch(state.lastQuery)
     }
 
-    // ==================== 搜索：仅修改颜色高亮，相机保持原位 ====================
+    // ==================== 搜索：模糊匹配 + 候选预览 + 点击锁定 ====================
+    const COLOR_LOCK = 0x10b981    // 锁定强调：翠绿（区别于高亮的亮黄）
+    let lockedId = null            // 当前锁定的吊牌套 id
+
+    // 模糊匹配：SKU / 完整编码 / 货架名（子串包含，大小写不敏感）
+    function matchBox(b, q) {
+      if (!q) return true
+      return b.data.sku.toLowerCase().includes(q)
+        || (b.data.fullCode || '').toLowerCase().includes(q)
+        || (b.data.rackName || '').toLowerCase().includes(q)
+    }
+
     function doSearch(keyword) {
       state.lastQuery = (keyword || '').trim()
       const q = state.lastQuery.toLowerCase()
       const countEl = $('search-count')
       const clearEl = $('search-clear')
       if (!q) {
+        lockedId = null
         for (const b of state.boxes) b.mesh.material.color.setHex(COLOR_BASE)
         countEl.style.display = 'none'
         clearEl.style.display = 'none'
+        hideSuggest()
         return
       }
       let matched = 0
       for (const b of state.boxes) {
-        const hit = b.data.sku.toLowerCase().includes(q) || b.data.fullCode.toLowerCase().includes(q)
+        const hit = matchBox(b, q)
         b.mesh.material.color.setHex(hit ? COLOR_HIGHLIGHT : COLOR_BASE)
         if (hit) matched++
+      }
+      // 锁定项（仍匹配时）强调为翠绿
+      if (lockedId) {
+        const lb = state.boxes.find(x => String(x.data.id) === String(lockedId))
+        if (lb && matchBox(lb, q)) lb.mesh.material.color.setHex(COLOR_LOCK)
       }
       countEl.textContent = matched > 0 ? `匹配 ${matched} 个吊牌套` : '未找到匹配 SKU'
       countEl.style.display = 'inline'
       clearEl.style.display = 'inline'
     }
+
+    // 候选预览下拉：实时列出匹配吊牌套，点击锁定
+    function renderSuggest() {
+      const boxEl = $('search-suggest')
+      const q = searchInput.value.trim().toLowerCase()
+      if (!q) { hideSuggest(); return }
+      const hits = state.boxes.filter(b => matchBox(b, q)).slice(0, 12)
+      if (!hits.length) {
+        boxEl.innerHTML = '<div class="sg-empty">未找到匹配 SKU</div>'
+        boxEl.style.display = 'block'
+        return
+      }
+      boxEl.innerHTML = hits.map(b => {
+        const d = b.data
+        const sub = (d.fullCode && d.fullCode !== d.sku)
+          ? d.fullCode
+          : (d.stock != null ? `库存 ${d.stock} 件` : '')
+        return `<div class="sg-item" data-id="${d.id}">
+          <div style="min-width:0">
+            <div class="sg-sku">${escapeHtml(d.sku)}</div>
+            <div class="sg-sub">${escapeHtml(sub)}</div>
+          </div>
+          <span class="sg-loc">${escapeHtml(d.rackName || '待摆放')} L${d.level}-${d.slot}</span>
+        </div>`
+      }).join('')
+      boxEl.style.display = 'block'
+      boxEl.querySelectorAll('.sg-item').forEach(el => {
+        el.addEventListener('click', () => {
+          lockedId = el.getAttribute('data-id')
+          const key = searchInput.value.trim()
+          if (key) doSearch(key)
+          const lb = state.boxes.find(x => String(x.data.id) === String(lockedId))
+          if (lb) showToast(`已锁定 ${lb.data.sku} → 货架 ${lb.data.rackName} 第${lb.data.level}层 第${lb.data.slot}槽（翠绿色）`)
+          hideSuggest()
+        })
+      })
+    }
+    function hideSuggest() {
+      const el = $('search-suggest')
+      el.style.display = 'none'
+      el.innerHTML = ''
+    }
+
     const searchInput = $('search-input')
-    $('search-btn').addEventListener('click', () => doSearch(searchInput.value))
-    searchInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') doSearch(searchInput.value) })
-    $('search-clear').addEventListener('click', () => { searchInput.value = ''; doSearch('') })
+    let searchTimer = null
+    // 输入即搜：120ms 防抖，边打边高亮 + 出候选
+    searchInput.addEventListener('input', () => {
+      clearTimeout(searchTimer)
+      searchTimer = setTimeout(() => { renderSuggest(); doSearch(searchInput.value) }, 120)
+    })
+    $('search-btn').addEventListener('click', () => { doSearch(searchInput.value); hideSuggest() })
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { doSearch(searchInput.value); hideSuggest() }
+      if (e.key === 'Escape') { searchInput.value = ''; lockedId = null; doSearch(''); hideSuggest() }
+    })
+    $('search-clear').addEventListener('click', () => { searchInput.value = ''; lockedId = null; doSearch(''); hideSuggest() })
+    // 点击搜索框外部关闭候选
+    document.addEventListener('click', (e) => { if (!e.target.closest('#search-box')) hideSuggest() })
 
     // ==================== 点击 / 拖拽交互 ====================
     const raycaster = new THREE.Raycaster()
