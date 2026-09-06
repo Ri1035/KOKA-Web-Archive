@@ -17,6 +17,7 @@ import DataTools from './pages/DataTools'
 import Settings from './pages/Settings'
 import PlatformSync from './pages/PlatformSync'
 import { auth, api } from './lib/api'
+import { APP_VERSION } from './lib/version'
 import type { User } from './lib/types'
 
 // 账号登录功能开关：默认停用（无需登录直接使用，全权限）；启用后恢复登录 + RBAC
@@ -244,7 +245,7 @@ function App() {
             <button onClick={() => navigate('settings')} className="text-[11px] text-slate-500 hover:text-blue-400">设置</button>
           )}
         </div>
-        <p className="text-xs text-slate-500">v2.0.0 · Cloudflare</p>
+        <p className="text-xs text-slate-500">{APP_VERSION} · Cloudflare</p>
       </div>
     </>
   )
