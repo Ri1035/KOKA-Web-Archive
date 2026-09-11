@@ -1652,6 +1652,7 @@ app.get('/api/dashboard', async (c) => {
     departmentId: tagSeries.departmentId, shopId: tagSeries.shopId,
     rackId: tagSeries.rackId, level: tagSeries.level, slot: tagSeries.slot,
     status: tagSeries.status,
+    stock: tagSeries.stock,   // v4.4：缺货/总库存按 stock 统计，必须带出该字段（否则全按 0 计）
     departmentName: departments.name, shopName: shops.name,
   })
     .from(tagSeries)
@@ -1661,7 +1662,11 @@ app.get('/api/dashboard', async (c) => {
 
   const total = tags.length
   const inStock = tags.filter(t => t.status === 'in_stock').length
-  const outOfStock = tags.filter(t => t.status !== 'in_stock').length
+  // v4.4：缺货改为按「库存为 0」统计。
+  // 此前用 status 判断，而 status 表示「物理是否在货架上」（仅删除/出库时变更），
+  // 导致看板"缺货"长期恒为 0；库存与在架状态是两个独立概念，缺货应以库存为准。
+  const outOfStock = tags.filter(t => (Number(t.stock) || 0) <= 0).length
+  const totalStock = tags.reduce((s, t) => s + (Number(t.stock) || 0), 0)
 
   // 部门分组
   const deptMap = new Map<string, { name: string; count: number }>()
@@ -1700,6 +1705,7 @@ app.get('/api/dashboard', async (c) => {
     totalTags: total,
     inStock,
     outOfStock,
+    totalStock,
     departments: [...deptMap.values()].sort((a, b) => b.count - a.count),
     shops: [...shopMap.values()].sort((a, b) => b.count - a.count),
     rackWarnings,

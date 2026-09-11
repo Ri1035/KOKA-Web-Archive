@@ -832,6 +832,15 @@ export default function FindTag({ isAdmin = true }: { isAdmin?: boolean }) {
                 <div className="flex justify-between"><span className="text-gray-400">系列编码</span><span className="font-mono text-gray-800">{selectedTag.code}</span></div>
                 <div className="flex justify-between"><span className="text-gray-400">业务俗名</span><span className="text-gray-800">{selectedTag.name}</span></div>
                 <div className="flex justify-between"><span className="text-gray-400">套张数</span><span className="text-gray-800">{selectedTag.cardCount} 张</span></div>
+                <div className="flex justify-between">
+                  <span className="text-gray-400">系统库存</span>
+                  <span className="text-gray-800">
+                    {selectedTag.stock ?? 0} 件
+                    {(Number(selectedTag.stock) || 0) > 0
+                      ? <span className="ml-2 text-xs text-green-600">有货</span>
+                      : <span className="ml-2 text-xs text-red-600 font-semibold">无货</span>}
+                  </span>
+                </div>
                 <div className="flex justify-between"><span className="text-gray-400">所属部门</span><span className="text-gray-800">{selectedTag.departmentName || '-'}</span></div>
                 <div className="flex justify-between"><span className="text-gray-400">所属小店</span><span className="text-gray-800">{selectedTag.shopName || '-'}</span></div>
                 <div className="flex justify-between"><span className="text-gray-400">存放货架</span><span className="text-gray-800">货架 {selectedTag.rackName || '-'}</span></div>
@@ -867,7 +876,7 @@ export default function FindTag({ isAdmin = true }: { isAdmin?: boolean }) {
                       <span className="text-gray-800 font-mono text-xs">{selectedTag.platformCode || '-'}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-gray-400">库存状态（预留）</span>
+                      <span className="text-gray-400">平台库存状态（预留）</span>
                       <span className="text-gray-800">
                         {selectedTag.stockStatus === 'in_stock' && <span className="text-green-600">有货</span>}
                         {selectedTag.stockStatus === 'out_of_stock' && <span className="text-red-600">缺货</span>}

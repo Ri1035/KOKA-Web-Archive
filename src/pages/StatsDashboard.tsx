@@ -44,18 +44,22 @@ export default function StatsDashboard() {
       ) : data && (
         <div className="space-y-6">
           {/* 核心指标 */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
             <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
               <p className="text-3xl font-bold text-gray-800">{data.totalTags}</p>
               <p className="text-sm text-gray-500 mt-1">总吊牌套数</p>
             </div>
             <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
               <p className="text-3xl font-bold text-emerald-600">{data.inStock}</p>
-              <p className="text-sm text-gray-500 mt-1">在架</p>
+              <p className="text-sm text-gray-500 mt-1">在架（物理在货架上）</p>
+            </div>
+            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+              <p className="text-3xl font-bold text-blue-600">{data.totalStock ?? '—'}</p>
+              <p className="text-sm text-gray-500 mt-1">库存总件数</p>
             </div>
             <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
               <p className="text-3xl font-bold text-red-500">{data.outOfStock}</p>
-              <p className="text-sm text-gray-500 mt-1">已出库</p>
+              <p className="text-sm text-gray-500 mt-1">缺货（库存为 0）</p>
             </div>
             <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
               <p className="text-3xl font-bold text-amber-600">{data.rackWarnings.length}</p>

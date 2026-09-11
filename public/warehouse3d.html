@@ -70,6 +70,7 @@
     #search-suggest .sg-item:hover { background: #eff6ff; }
     #search-suggest .sg-sku { font-size: 13px; font-weight: 600; color: #0f172a; word-break: break-all; }
     #search-suggest .sg-sub { font-size: 11px; color: #64748b; margin-top: 2px; word-break: break-all; }
+    #search-suggest .sg-sub.empty { color: #dc2626; font-weight: 600; }
     #search-suggest .sg-loc {
       flex-shrink: 0; font-size: 11px; color: #047857; background: #ecfdf5;
       padding: 2px 8px; border-radius: 999px; white-space: nowrap;
@@ -275,7 +276,7 @@
     <button id="edit-toggle-btn" style="display:none" class="warn">🛠 3D编辑：关</button>
   </div>
 
-  <div id="badge">BOX WMS · 3D 仓库地图 · v4.3.0</div>
+  <div id="badge">BOX WMS · 3D 仓库地图 · v4.4.1</div>
 
   <!-- 右侧 3D 编辑面板 -->
   <div id="edit-panel" class="hidden">
@@ -326,6 +327,7 @@
         <div class="popup-label">库存数量</div>
         <div class="popup-stock" id="popup-stock">-</div>
         <div class="popup-loc" id="popup-loc">-</div>
+        <div class="popup-loc" id="popup-stockflag" style="margin-top:4px;font-weight:600;display:none"></div>
       </div>
     </div>
   </div>
@@ -495,7 +497,8 @@
     window.addEventListener('beforeunload', disposeAll)
 
     // ==================== 场景构建（数据驱动） ====================
-    const COLOR_BASE = 0xa9c4d4      // 吊牌套基础色：浅蓝灰
+    const COLOR_BASE = 0xa9c4d4      // 吊牌套基础色：浅蓝灰（有货）
+    const COLOR_EMPTY = 0xd7dde3     // v4.4：库存为 0 的吊牌套：淡灰（仍在货架上，但一眼可辨无货）
     const COLOR_HIGHLIGHT = 0xffd700 // 搜索匹配：亮黄
     const SLOT_GAP_RATIO = 0.3
 
@@ -665,9 +668,10 @@
             )
             // 该槽位没有吊牌套 → 不显示箱子（避免空吊牌套占位）
             if (!tag) continue
+            // v4.4：库存为 0 的吊牌套仍在货架上，用淡灰显示（不隐藏），一眼区分有货/无货
             const box = new THREE.Mesh(
               new THREE.BoxGeometry(cfg.boxW, cfg.boxH, cfg.boxD),
-              new THREE.MeshStandardMaterial({ color: COLOR_BASE })
+              new THREE.MeshStandardMaterial({ color: (Number(tag.stock) || 0) > 0 ? COLOR_BASE : COLOR_EMPTY })
             )
             const localX = -len / 2 + (slot - 1) * (cfg.boxW + gap) + cfg.boxW / 2
             box.position.set(localX, y + 0.12 + cfg.boxH / 2, 0)
@@ -709,6 +713,11 @@
         || (b.data.rackName || '').toLowerCase().includes(q)
     }
 
+    // 底色：有货用基础色，库存为 0 用淡灰（v4.4：库存与在架状态分离，缺货一眼可辨）
+    function baseColorOf(b) {
+      return (Number(b.data.stock) || 0) > 0 ? COLOR_BASE : COLOR_EMPTY
+    }
+
     function doSearch(keyword) {
       state.lastQuery = (keyword || '').trim()
       const q = state.lastQuery.toLowerCase()
@@ -716,7 +725,7 @@
       const clearEl = $('search-clear')
       if (!q) {
         lockedId = null
-        for (const b of state.boxes) b.mesh.material.color.setHex(COLOR_BASE)
+        for (const b of state.boxes) b.mesh.material.color.setHex(baseColorOf(b))
         countEl.style.display = 'none'
         clearEl.style.display = 'none'
         hideSuggest()
@@ -725,7 +734,7 @@
       let matched = 0
       for (const b of state.boxes) {
         const hit = matchBox(b, q)
-        b.mesh.material.color.setHex(hit ? COLOR_HIGHLIGHT : COLOR_BASE)
+        b.mesh.material.color.setHex(hit ? COLOR_HIGHLIGHT : baseColorOf(b))
         if (hit) matched++
       }
       // 锁定项（仍匹配时）强调为翠绿
@@ -751,13 +760,14 @@
       }
       boxEl.innerHTML = hits.map(b => {
         const d = b.data
-        const sub = (d.fullCode && d.fullCode !== d.sku)
-          ? d.fullCode
-          : (d.stock != null ? `库存 ${d.stock} 件` : '')
+        const stock = Number(d.stock) || 0
+        const sub = stock > 0
+          ? (d.fullCode && d.fullCode !== d.sku ? `${d.fullCode} · 库存 ${stock} 件` : `库存 ${stock} 件`)
+          : '库存 0（无货）'
         return `<div class="sg-item" data-id="${d.id}">
           <div style="min-width:0">
             <div class="sg-sku">${escapeHtml(d.sku)}</div>
-            <div class="sg-sub">${escapeHtml(sub)}</div>
+            <div class="sg-sub${stock > 0 ? '' : ' empty'}">${escapeHtml(sub)}</div>
           </div>
           <span class="sg-loc">${escapeHtml(d.rackName || '待摆放')} L${d.level}-${d.slot}</span>
         </div>`
@@ -972,6 +982,14 @@
       $('popup-sku').textContent = box.sku
       $('popup-stock').textContent = `${box.stock} 件`
       $('popup-loc').textContent = `货架 ${box.rackName} · 第${box.level}层 · 第${box.slot}槽`
+      // v4.4：库存状态徽标（与箱体颜色一致：有货绿 / 无货红）
+      const flag = $('popup-stockflag')
+      if (flag) {
+        const empty = (Number(box.stock) || 0) <= 0
+        flag.textContent = empty ? '⚠ 无货（库存为 0）' : '✓ 有货'
+        flag.style.color = empty ? '#dc2626' : '#059669'
+        flag.style.display = 'block'
+      }
       const img = $('popup-img')
       img.src = box.imgUrl
       img.alt = box.sku

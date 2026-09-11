@@ -427,6 +427,7 @@ export interface DashboardData {
   totalTags: number
   inStock: number
   outOfStock: number
+  totalStock?: number   // v4.4：总库存件数（实物库存合计）
   departments: { name: string; count: number }[]
   shops: { name: string; dept: string; count: number }[]
   rackWarnings: { rackId: string; rackName: string; used: number; total: number; empty: number; warn: boolean }[]
