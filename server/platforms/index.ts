@@ -12,6 +12,18 @@ export interface PlatformAdapter {
   fetchInventory(cfg: PlatformConfig, ctx?: { tags?: { code: string; platformCode: string | null; stock: number }[] }): Promise<PlatformInventoryItem[]>
   // 推送单条库存到平台
   pushInventory(cfg: PlatformConfig, platformCode: string, qty: number): Promise<void>
+  // v4.3 拉取平台订单（待发货订单）：真实实现需平台订单接口权限；未配置时返回 mock 订单供全链路验证
+  fetchOrders?(cfg: PlatformConfig, ctx?: { since?: number; skus?: string[] }): Promise<PlatformOrderItem[]>
+}
+
+// 平台订单条目（适配器拉单结果）
+export interface PlatformOrderItem {
+  platformOrderNo: string
+  buyerNick?: string
+  buyerRemark?: string
+  payAmount?: number
+  paidAt?: number
+  items: { sku: string; title?: string; qty: number }[]
 }
 
 const registry = new Map<string, PlatformAdapter>()

@@ -305,3 +305,46 @@ export const syncBatches = sqliteTable('sync_batches', {
   operatorId: text('operator_id'),
   createdAt: integer('created_at').notNull().default(0),
 })
+
+// ============ v4.3 电商订单闭环（迭代 B） ============
+
+// 平台订单：Webhook 收单 / 手动拉单落库，(platform, platform_order_no) 唯一保证幂等
+export const platformOrders = sqliteTable('platform_orders', {
+  id: text('id').primaryKey(),
+  platform: text('platform').notNull(),               // taobao / pdd / douyin
+  shopId: text('shop_id'),
+  platformOrderNo: text('platform_order_no').notNull(), // 平台订单号
+  // pending 待分配 / allocated 已分配 / shortage 缺货待处理 / picked 已配货 / cancelled 已取消
+  status: text('status').notNull().default('pending'),
+  buyerNick: text('buyer_nick'),
+  buyerRemark: text('buyer_remark'),
+  totalQty: integer('total_qty').notNull().default(0),
+  allocatedQty: integer('allocated_qty').notNull().default(0),
+  payAmount: real('pay_amount'),
+  paidAt: integer('paid_at'),
+  rawPayload: text('raw_payload'),                    // 平台原始报文（排查用）
+  receivedAt: integer('received_at').notNull().default(0),
+  allocatedAt: integer('allocated_at'),
+  pickedAt: integer('picked_at'),
+  operator: text('operator'),
+  createdAt: integer('created_at').notNull().default(0),
+  updatedAt: integer('updated_at').notNull().default(0),
+}, (t) => [
+  uniqueIndex('uniq_platform_order').on(t.platform, t.platformOrderNo),
+  index('idx_orders_status').on(t.status),
+])
+
+// 订单明细：每行一个平台 SKU；FIFO 分配结果（含货位）写入 alloc_detail
+export const platformOrderItems = sqliteTable('platform_order_items', {
+  id: text('id').primaryKey(),
+  orderId: text('order_id').notNull().references(() => platformOrders.id),
+  sku: text('sku').notNull(),                         // 平台 SKU / 商家编码
+  title: text('title'),
+  qty: integer('qty').notNull().default(1),           // 下单数量
+  allocQty: integer('alloc_qty').notNull().default(0),// 实际分配数量
+  allocStatus: text('alloc_status').notNull().default('pending'), // pending / allocated / shortage
+  allocDetail: text('alloc_detail'),                  // JSON [{tagId, code, rackName, level, slot, qty, inboundAt}]
+  createdAt: integer('created_at').notNull().default(0),
+}, (t) => [
+  index('idx_order_items_order').on(t.orderId),
+])

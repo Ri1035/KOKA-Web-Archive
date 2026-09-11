@@ -16,6 +16,7 @@ import Logs from './pages/Logs'
 import DataTools from './pages/DataTools'
 import Settings from './pages/Settings'
 import PlatformSync from './pages/PlatformSync'
+import Orders from './pages/Orders'
 import { auth, api } from './lib/api'
 import { APP_VERSION } from './lib/version'
 import type { User } from './lib/types'
@@ -23,7 +24,7 @@ import type { User } from './lib/types'
 // 账号登录功能开关：默认停用（无需登录直接使用，全权限）；启用后恢复登录 + RBAC
 const AUTH_KEY = 'box_wms_auth_enabled'
 export const isAuthEnabled = () => localStorage.getItem(AUTH_KEY) === '1'
-type Page = 'home' | 'findTag' | 'stats' | 'ledger' | 'stocktake' | 'logs' | 'dataTools' | 'platformSync' | 'settings'
+type Page = 'home' | 'findTag' | 'orders' | 'stats' | 'ledger' | 'stocktake' | 'logs' | 'dataTools' | 'platformSync' | 'settings'
   | 'dashboard' | 'warehouses' | 'products' | 'inventory' | 'inbound' | 'outbound' | 'picking'
 
 // v2.0 新菜单（独立）
@@ -122,6 +123,9 @@ function App() {
       <nav className="flex-1 py-2 overflow-y-auto">
         {/* 仓库找货：系统主页，导航最顶部 */}
         <NavButton item={{ key: 'findTag', label: '仓库找货', icon: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7' }} />
+
+        {/* 平台订单：收单 → FIFO 分配 → 配货（管理员可拉单/分配，配货员可查看配货） */}
+        <NavButton item={{ key: 'orders', label: '平台订单', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4' }} />
 
         {/* 3D仓库地图：独立页面（importmap + Three.js，新窗口打开；管理员带 edit=1 启用编辑） */}
         <button
@@ -291,6 +295,7 @@ function App() {
         {page === 'logs' && <Logs />}
         {page === 'dataTools' && <DataTools />}
         {page === 'platformSync' && <PlatformSync />}
+        {page === 'orders' && <Orders isAdmin={isAdmin} />}
         {page === 'settings' && <Settings />}
         {page === 'dashboard' && <Dashboard onNavigate={navigate} />}
         {page === 'warehouses' && <Warehouses />}

@@ -1,4 +1,4 @@
-import type { Warehouse, Location, Product, InventoryItem, InboundOrder, OutboundOrder, Stats, Rack, TagSeries, Department, Shop, RackShop, User, OperationLog, StockMovement, Stocktake, QuickFilter, DashboardData, PlatformInfo, PlatformConfig, SyncDiffItem, PlatformAuthView, OauthGuideItem, AuthorizeResult, PlatformStockRow, SyncJob, SyncJobStats, SyncBatch } from './types'
+import type { Warehouse, Location, Product, InventoryItem, InboundOrder, OutboundOrder, Stats, Rack, TagSeries, Department, Shop, RackShop, User, OperationLog, StockMovement, Stocktake, QuickFilter, DashboardData, PlatformInfo, PlatformConfig, SyncDiffItem, PlatformAuthView, OauthGuideItem, AuthorizeResult, PlatformStockRow, SyncJob, SyncJobStats, SyncBatch, PlatformOrder, PlatformOrderDetail, PickingRow, FetchOrdersResult } from './types'
 
 const BASE = '/api'
 
@@ -161,7 +161,7 @@ export const api = {
 
   // ============ v2.0 认证 ============
   login: (username: string, password: string) =>
-    request<{ id: string; username: string; displayName: string; role: string; token: string }>('/auth/login', {
+    request<{ id: string; username: string; displayName: string; role: 'admin' | 'picker'; token: string }>('/auth/login', {
       method: 'POST',
       body: JSON.stringify({ username, password }),
     }),
@@ -253,4 +253,25 @@ export const api = {
     request<{ success: boolean; id: string; status: string }>(`/platforms/jobs/${id}/retry`, { method: 'POST' }),
   // 同步批次历史
   getSyncBatches: (limit = 50) => request<SyncBatch[]>(`/platforms/batches?limit=${limit}`),
+
+  // ============ v4.3 平台订单闭环（迭代 B） ============
+  fetchPlatformOrders: (platform: string) =>
+    request<FetchOrdersResult>(`/platforms/${platform}/orders/fetch`, { method: 'POST' }),
+  setWebhookToken: (token: string) =>
+    request<{ success: boolean; hasToken: boolean }>('/platforms/webhook-token', { method: 'POST', body: JSON.stringify({ token }) }),
+  getOrders: (params?: { status?: string; platform?: string; limit?: number }) => {
+    const q = new URLSearchParams()
+    if (params?.status) q.set('status', params.status)
+    if (params?.platform) q.set('platform', params.platform)
+    if (params?.limit) q.set('limit', String(params.limit))
+    const qs = q.toString()
+    return request<PlatformOrder[]>(`/orders${qs ? `?${qs}` : ''}`)
+  },
+  getOrder: (id: string) => request<PlatformOrderDetail>(`/orders/${id}`),
+  allocateOrder: (id: string) =>
+    request<{ success: boolean; allocatedQty: number; totalQty: number; shortage: boolean }>(`/orders/${id}/allocate`, { method: 'POST' }),
+  pickOrder: (id: string) => request<{ success: boolean; status: string }>(`/orders/${id}/pick`, { method: 'POST' }),
+  cancelOrder: (id: string) =>
+    request<{ success: boolean; status: string; restoredQty: number }>(`/orders/${id}/cancel`, { method: 'POST' }),
+  getPickingList: () => request<PickingRow[]>('/orders/picking'),
 }

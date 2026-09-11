@@ -329,6 +329,90 @@ export interface SyncBatch {
   createdAt: number
 }
 
+// ============ v4.3 平台订单闭环类型（迭代 B） ============
+
+export interface OrderSkuLine {
+  sku: string
+  qty: number
+  allocQty: number
+  allocStatus: string // pending / allocated / shortage / cancelled
+}
+
+export interface PlatformOrder {
+  id: string
+  platform: string
+  platformOrderNo: string
+  status: string // pending / allocated / shortage / picked / cancelled
+  buyerNick: string
+  buyerRemark: string
+  totalQty: number
+  allocatedQty: number
+  payAmount: number | null
+  receivedAt: number
+  allocatedAt: number | null
+  pickedAt: number | null
+  itemCount: number
+  shortageCount: number
+  skus: OrderSkuLine[]
+}
+
+// FIFO 分配片段（具体到货架/层/槽位）
+export interface OrderAllocPiece {
+  tagId: string
+  code: string
+  name: string
+  rackName: string | null
+  level: number
+  slot: number
+  qty: number
+  inboundAt: number
+}
+
+export interface OrderItemDetail {
+  id: string
+  sku: string
+  title: string
+  qty: number
+  allocQty: number
+  allocStatus: string
+  pieces: OrderAllocPiece[]
+}
+
+export interface PlatformOrderDetail {
+  id: string
+  platform: string
+  platformOrderNo: string
+  status: string
+  buyerNick: string
+  buyerRemark: string
+  totalQty: number
+  allocatedQty: number
+  payAmount: number | null
+  receivedAt: number
+  allocatedAt: number | null
+  pickedAt: number | null
+  items: OrderItemDetail[]
+}
+
+export interface PickingRow {
+  orderId: string
+  platform: string
+  platformOrderNo: string
+  status: string
+  buyerRemark: string
+  sku: string
+  qty: number
+  allocQty: number
+  allocStatus: string
+  pieces: OrderAllocPiece[]
+}
+
+export interface FetchOrdersResult {
+  platform: string
+  fetched: number
+  results: { orderNo: string; orderId: string; duplicated: boolean; allocated: number; shortage: boolean }[]
+}
+
 export interface DashboardData {
   totalTags: number
   inStock: number

@@ -2,6 +2,51 @@
 
 > 迭代记录与 AI 开发提示词归档。README 仅做项目整体介绍，详细迭代记录统一归档于此。
 
+## v4.3.0 - 电商订单闭环（迭代 B）：收单 + FIFO 分配 + 配货（2026-09-11）
+
+**回退节点**：`PENDING_HASH`（feat(v4.3.0)，2026-09-11）
+
+**背景**：迭代 A 打通了库存同步；迭代 B 打通「订单 → 货位 → 配货」链路，形成完整电商闭环。
+
+**业务规则落地**（用户已确认）：
+- 一套吊牌套 ↔ 一个 SKU（platformCode 匹配，回退吊牌 code = 平台商家编码）
+- **FIFO 分配**：按【入库时间】从小到大取最早入库的那一套，扣完顺延下一套（入库时间取该吊牌最早的 inbound 台账时间，回退创建时间）
+- 分配即扣减系统库存（系统为唯一权威），随后自动推送平台同步（复用 v4.2 聚合推送 + 失败入队重试）
+- 支持**部分分配**：库存不足时能扣多少扣多少，并标记 `shortage` 供人工处理
+
+**数据库（新增 2 表，纯新增）**：
+- `platform_orders`：平台订单（platform + platform_order_no 唯一键保证 Webhook 幂等；状态机 pending/allocated/shortage/picked/cancelled；买家备注、原始报文、收单/分配/配货时间）
+- `platform_order_items`：订单明细（SKU / 下单数 / 已分配数 / alloc_detail 记录 FIFO 命中的货位片段）
+- 迁移 `drizzle/0011_fancy_leo.sql`，已应用远程 D1
+
+**后端（`server/platforms/orders.ts` + 适配器 + 路由）**：
+- `receiveOrder`：收单落库，同平台同订单号重复推送自动忽略（幂等）
+- `allocateOrder`：FIFO 分配引擎——按入库时间排序候选套 → 逐套扣减库存 → 写 `outbound` 台账 → 事件推送平台；预留单内去重避免同一套被超分
+- `markPicked` / `cancelOrder`（取消回滚库存 + 反向入库台账 + 推送平台）/ `pickingList`（待配货清单，含货位）
+- 适配器新增 `fetchOrders` 契约：三平台 mock 实现（未配置密钥时生成演示订单，验证全链路）+ 真实 API TODO 骨架
+- 新路由：`POST /api/platforms/:platform/webhook`（平台回调，带可选 `X-Webhook-Token` 共享密钥校验，已加入鉴权白名单）、`POST /api/platforms/:platform/orders/fetch`（手动拉单，admin）、`GET /api/orders`、`GET /api/orders/picking`、`GET /api/orders/:id`、`POST /api/orders/:id/allocate|pick|cancel`、`POST /api/platforms/webhook-token`
+
+**前端（新增 `src/pages/Orders.tsx`，侧边栏「平台订单」入口）**：
+- 统计卡片（待分配 / 已分配待配货 / 缺货 / 已配货）+ 状态与平台筛选 + 拉单按钮
+- 订单列表：订单号、买家备注、已分/总数、状态、缺货标记、操作（详情 / 重新分配 / 配货完成 / 取消）
+- 订单详情弹窗：明细 + **FIFO 命中的具体货位**（货架 · 第 N 层 · 第 N 槽 · 取货数量）
+- 待配货清单 Tab：按订单聚合，展示每个 SKU 的取货货位，便于配货员按货架走位
+
+**线上端到端验证（真实数据）**：
+```
+Webhook 收单（亲 ×2）      → 分配 2 件，库存 27→25
+重复推送同订单号           → duplicated，库存不再扣减（幂等 ✓）
+台账                       → outbound 亲 qty 2「平台订单分配」
+平台库存自动同步            → 实物 25 → 平台 25（synced）
+待配货清单                 → 货架 A 第2层 第1槽 × 2
+取消订单                   → 回滚 2 件，库存恢复 27
+缺货场景（QC003 下单 5）    → shortage 标记（已分 0/5）
+mock 拉单                  → 生成演示订单并自动分配
+```
+测试数据已清理（订单归零、库存复原）。
+
+**说明**：Cloudflare **Pages** 不支持 Cron Triggers，故定时拉单需外部调度（如 GitHub Actions 定时调用 `/orders/fetch`）；Webhook 为主通道，待平台权限开通后配置回调地址与共享密钥即可。
+
 ## v4.2.0 - 电商对接基建（迭代 A）：SKU 聚合 / 授权骨架 / 重试队列 / 库存对照（2026-09-11）
 
 **回退节点**：`ec55555`（feat(v4.2.0)，2026-09-11）

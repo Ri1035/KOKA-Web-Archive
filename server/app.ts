@@ -9,6 +9,7 @@ import type { PlatformConfig } from './platforms/types'
 import { listAuth, saveCredentials, buildAuthorizeUrl, handleCallback, OAUTH_GUIDE } from './platforms/auth'
 import { getPlatformStockView, setBuffer } from './platforms/stock'
 import { listJobs, jobStats, retryJob, processPendingJobs } from './platforms/queue'
+import { receiveOrder, allocateOrder, listOrders, getOrderDetail, markPicked, cancelOrder, pickingList } from './platforms/orders'
 
 type Bindings = {
   DB: D1Database
@@ -42,6 +43,8 @@ async function getAuthUser(c: { env: Bindings }): Promise<UserRow | null> {
 // 鉴权中间件：账号功能开启时强制登录，写操作需管理员；停用时免登录放行
 app.use('/api/*', async (c, next) => {
   if (c.req.path === '/api/auth/login' || c.req.path === '/api/auth/init-admin' || c.req.path === '/api/settings/auth') return next()
+  // v4.3：平台订单 Webhook 由平台服务器调用，不经用户登录态（内部用共享密钥校验）
+  if (c.req.path.startsWith('/api/platforms/') && c.req.path.endsWith('/webhook')) return next()
   const db = createDb(c.env.DB)
   const authSetting = await db.select().from(settings).where(eq(settings.key, 'auth_enabled')).get()
   const authEnabled = authSetting?.value === '1'
@@ -1226,6 +1229,163 @@ app.get('/api/platforms/batches', async (c) => {
   const limit = Math.min(Number(c.req.query('limit') || 50) || 50, 200)
   const rows = await db.select().from(syncBatches).orderBy(sql`created_at desc`).limit(limit).all()
   return c.json(rows)
+})
+
+// ============ v4.3 电商订单闭环（迭代 B）============
+// 收单（Webhook / 手动拉单）→ FIFO 分配（按入库时间）→ 扣减库存 + 台账 + 推送平台 → 配货
+
+// 设置 Webhook 共享密钥（admin；配置后平台回调必须携带 X-Webhook-Token）
+app.post('/api/platforms/webhook-token', async (c) => {
+  const user = c.get('user')
+  if (user.role !== 'admin') return c.json({ error: '权限不足：仅管理员可设置' }, 403)
+  const body = await c.req.json()
+  const token = String(body.token || '').trim()
+  const db = createDb(c.env.DB)
+  await db.insert(settings).values({ key: 'platform_webhook_token', value: token, updatedAt: now() })
+    .onConflictDoUpdate({ target: settings.key, set: { value: token, updatedAt: now() } })
+  await logOp(db, {
+    userId: user.id, username: user.username, action: 'update', targetType: 'settings',
+    targetCode: 'platform_webhook_token', detail: JSON.stringify({ set: !!token }), createdAt: now(),
+  })
+  return c.json({ success: true, hasToken: !!token })
+})
+
+// 平台订单推送入口（Webhook）：平台服务器调用，幂等（同订单号重复推送直接忽略）
+app.post('/api/platforms/:platform/webhook', async (c) => {
+  const platform = c.req.param('platform')
+  if (!PLATFORMS.includes(platform)) return c.json({ error: `未知平台：${platform}` }, 400)
+  const db = createDb(c.env.DB)
+  // 共享密钥校验（未配置密钥则跳过，便于演示与联调）
+  const secretRow = await db.select().from(settings).where(eq(settings.key, 'platform_webhook_token')).get()
+  if (secretRow?.value) {
+    const got = c.req.header('X-Webhook-Token') || ''
+    if (got !== secretRow.value) return c.json({ error: 'Webhook 校验失败' }, 401)
+  }
+  const body = await c.req.json()
+  // 兼容常见报文：{ orderNo/platformOrderNo, items:[{sku, qty}] }
+  const items = (body.items || body.orderItems || []).map((i: Record<string, unknown>) => ({
+    sku: String(i.sku || i.platformCode || i.outerId || ''),
+    title: String(i.title || ''),
+    qty: Number(i.qty || i.quantity || 1) || 1,
+  })).filter((i: { sku: string }) => i.sku)
+  if (!items.length) return c.json({ error: '订单无有效明细（items 为空）' }, 400)
+  const r = await receiveOrder(db, platform, {
+    platformOrderNo: String(body.platformOrderNo || body.orderNo || body.tid || ''),
+    shopId: body.shopId ? String(body.shopId) : '',
+    buyerNick: body.buyerNick ? String(body.buyerNick) : '',
+    buyerRemark: String(body.buyerRemark || body.buyer_message || ''),
+    payAmount: body.payAmount != null ? Number(body.payAmount) : undefined,
+    paidAt: body.paidAt ? Number(body.paidAt) : undefined,
+    items,
+    raw: body,
+  })
+  if (r.duplicated) return c.json({ ok: true, duplicated: true, orderId: r.orderId })
+  // 自动 FIFO 分配（收单即扣减，缩短超卖窗口）
+  const alloc = await allocateOrder(db, r.orderId, null)
+  return c.json({ ok: true, duplicated: false, orderId: r.orderId, allocated: alloc.allocatedQty, shortage: alloc.shortage })
+})
+
+// 手动/定时拉单（admin）：调用平台适配器拉取待发货订单 → 落库 → 自动分配
+app.post('/api/platforms/:platform/orders/fetch', async (c) => {
+  const user = c.get('user')
+  if (user.role !== 'admin') return c.json({ error: '权限不足：仅管理员可拉单' }, 403)
+  const platform = c.req.param('platform')
+  if (!PLATFORMS.includes(platform)) return c.json({ error: `未知平台：${platform}` }, 400)
+  const db = createDb(c.env.DB)
+  const configs = await loadPlatformConfigs(db)
+  const cfg = configs.find(x => x.platform === platform)
+  if (!cfg) return c.json({ error: `未知平台：${platform}` }, 400)
+  if (!cfg.enabled) return c.json({ error: '该平台未启用，请先在配置中启用' }, 400)
+  const adapter = getAdapter(platform)
+  if (!adapter?.fetchOrders) return c.json({ error: '该平台适配器未实现订单拉取' }, 501)
+  const tags = await db.select({ code: tagSeries.code, platformCode: tagSeries.platformCode }).from(tagSeries).all()
+  const skus = tags.map(t => (t.platformCode && !t.platformCode.startsWith('{') ? t.platformCode : t.code))
+  let orders: Awaited<ReturnType<NonNullable<typeof adapter.fetchOrders>>>
+  try {
+    orders = await adapter.fetchOrders(cfg, { skus })
+  } catch (e) {
+    return c.json({ error: '拉单失败：' + (e instanceof Error ? e.message : String(e)) }, 502)
+  }
+  const results: { orderNo: string; orderId: string; duplicated: boolean; allocated: number; shortage: boolean }[] = []
+  for (const o of orders) {
+    const r = await receiveOrder(db, platform, {
+      platformOrderNo: o.platformOrderNo, buyerNick: o.buyerNick, buyerRemark: o.buyerRemark,
+      payAmount: o.payAmount, paidAt: o.paidAt, items: o.items, raw: o,
+    }, { operator: user.username, operatorId: user.id })
+    if (r.duplicated) {
+      results.push({ orderNo: o.platformOrderNo, orderId: r.orderId, duplicated: true, allocated: 0, shortage: false })
+      continue
+    }
+    const alloc = await allocateOrder(db, r.orderId, { id: user.id, username: user.username })
+    results.push({
+      orderNo: o.platformOrderNo, orderId: r.orderId, duplicated: false,
+      allocated: alloc.allocatedQty, shortage: alloc.shortage,
+    })
+  }
+  return c.json({ platform, fetched: orders.length, results })
+})
+
+// 订单列表（管理员与配货员均可查看）
+app.get('/api/orders', async (c) => {
+  const db = createDb(c.env.DB)
+  const rows = await listOrders(db, {
+    status: c.req.query('status') || undefined,
+    platform: c.req.query('platform') || undefined,
+    limit: Number(c.req.query('limit') || 100),
+  })
+  return c.json(rows)
+})
+
+// 待配货清单（配货员视角，含 FIFO 分配到的货位）
+app.get('/api/orders/picking', async (c) => {
+  const db = createDb(c.env.DB)
+  return c.json(await pickingList(db))
+})
+
+// 订单详情（含明细与分配货位）
+app.get('/api/orders/:id', async (c) => {
+  const db = createDb(c.env.DB)
+  const d = await getOrderDetail(db, c.req.param('id'))
+  if (!d) return c.json({ error: '订单不存在' }, 404)
+  return c.json(d)
+})
+
+// 分配 / 重新分配（admin）：按入库时间 FIFO 扣减
+app.post('/api/orders/:id/allocate', async (c) => {
+  const user = c.get('user')
+  if (user.role !== 'admin') return c.json({ error: '权限不足：仅管理员可分配' }, 403)
+  const db = createDb(c.env.DB)
+  try {
+    const r = await allocateOrder(db, c.req.param('id'), { id: user.id, username: user.username })
+    return c.json({ success: true, ...r })
+  } catch (e) {
+    return c.json({ error: e instanceof Error ? e.message : String(e) }, 400)
+  }
+})
+
+// 标记配货完成
+app.post('/api/orders/:id/pick', async (c) => {
+  const user = c.get('user')
+  const db = createDb(c.env.DB)
+  try {
+    const r = await markPicked(db, c.req.param('id'), { id: user.id, username: user.username })
+    return c.json({ success: true, ...r })
+  } catch (e) {
+    return c.json({ error: e instanceof Error ? e.message : String(e) }, 400)
+  }
+})
+
+// 取消订单（admin）：已分配部分回滚库存并推送平台
+app.post('/api/orders/:id/cancel', async (c) => {
+  const user = c.get('user')
+  if (user.role !== 'admin') return c.json({ error: '权限不足：仅管理员可取消' }, 403)
+  const db = createDb(c.env.DB)
+  try {
+    const r = await cancelOrder(db, c.req.param('id'), { id: user.id, username: user.username })
+    return c.json({ success: true, ...r })
+  } catch (e) {
+    return c.json({ error: e instanceof Error ? e.message : String(e) }, 400)
+  }
 })
 
 // ============ 电商平台接入预留（stub 兼容增强） ============
