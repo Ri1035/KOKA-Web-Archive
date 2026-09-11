@@ -334,6 +334,22 @@
   <div id="toast"></div>
   <div id="load-error">Three.js 加载失败，请检查网络连接后刷新重试。</div>
 
+  <script>
+    // v4.4：Three.js 走 CDN（jsdelivr），国内网络偶发加载失败 → 主动检测并提示，避免白屏无反馈
+    window.__box3dReady = false
+    window.addEventListener('error', function () {
+      if (window.__box3dReady) return
+      var el = document.getElementById('load-error')
+      if (el) el.style.display = 'flex'
+    }, true)
+    setTimeout(function () {
+      if (!window.__box3dReady) {
+        var el = document.getElementById('load-error')
+        if (el) el.style.display = 'flex'
+      }
+    }, 15000)
+  </script>
+
   <script type="module">
     import * as THREE from 'three'
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
@@ -381,6 +397,7 @@
       tagsOriginal: [], // 加载时的原始位置快照（用于同步 tags 变更）
       boxes: [],      // 渲染后的吊牌套引用
       rackGroups: [], // 货架 THREE.Group 引用
+      deletedRackIds: [], // v4.4：本会话显式删除的货架 id（保存时只删这些，避免误删他端新增）
       editOn: false,  // 3D编辑开关
       lastQuery: '',
     }
@@ -1041,12 +1058,13 @@
           finalRacks.push({ id: created.id, coordsSet: r.coordsSet ? 1 : 0, _placed: false, ...payload })
         }
       }
-      // 删除系统中已不在本地的货架
-      for (const ex of existing) {
-        if (!finalRacks.some(r => r.id === ex.id)) {
-          await apiFetch(`/api/racks/${ex.id}`, { method: 'DELETE' })
-        }
+      // v4.4：只删除本会话中**显式点过删除**的货架；
+      // 不再按「本地没有就删」的方式清理，避免把其他端（仓库找货）新增的货架误删
+      for (const delId of state.deletedRackIds) {
+        const stillExists = existing.some(r => r.id === delId)
+        if (stillExists) await apiFetch(`/api/racks/${delId}`, { method: 'DELETE' })
       }
+      state.deletedRackIds = []
       // 保存仓库/货物尺寸
       await apiFetch('/api/warehouse-config', { method: 'POST', body: JSON.stringify(state.config) })
       // 同步吊牌套位置变更（拖拽后），与仓库找货双向一致
@@ -1150,6 +1168,8 @@
           const hasTags = state.tags.some(t => t.rackId === rack.id && (!t.status || t.status === 'in_stock'))
           if (hasTags) { showToast('该货架下有吊牌套，请先在仓库找货中清空'); return }
           if (!confirm(`确认删除货架 ${rack.name}？`)) return
+          // v4.4：记录删除意图，保存时才真正删库（避免误删他端新增的货架）
+          if (!String(rack.id).startsWith('tmp_')) state.deletedRackIds.push(rack.id)
           state.racks = state.racks.filter(r => r.id !== rack.id)
           buildScene()
           renderRackList()
@@ -1180,10 +1200,12 @@
       showToast('新货架已放入「待摆放区」，拖拽到目标位置后保存')
     })
 
-    // 保存货架位置：仅将当前拖拽/编辑后的货架坐标入库并标记 coordsSet=1
+    // 保存货架位置：仅将**已拖拽摆放或原本已有坐标**的货架坐标入库并标记 coordsSet=1
+    // v4.4：不再把从未摆放的货架（仍在待摆放区、坐标是 0）一起写成 coordsSet=1，避免全部堆到坐标原点
     $('save-pos').addEventListener('click', async () => {
-      const targets = state.racks.filter(r => !String(r.id).startsWith('tmp_'))
-      if (!targets.length) { showToast('没有可保存的货架'); return }
+      const targets = state.racks.filter(r => !String(r.id).startsWith('tmp_') && (r._placed || r.coordsSet))
+      const skipped = state.racks.filter(r => !String(r.id).startsWith('tmp_') && !r._placed && !r.coordsSet).length
+      if (!targets.length) { showToast('没有需要保存位置的货架：请先把货架从「待摆放区」拖到目标位置'); return }
       pushHistory()
       try {
         for (const r of targets) {
@@ -1195,7 +1217,7 @@
         }
         buildScene()
         renderRackList()
-        showToast(`已保存 ${targets.length} 个货架位置，坐标已入库`)
+        showToast(`已保存 ${targets.length} 个货架位置${skipped ? `（另有 ${skipped} 个仍在待摆放区未保存）` : ''}`)
       } catch (e) {
         undoStack.pop()
         updateHistoryButtons()
@@ -1330,6 +1352,7 @@
     })
 
     // ==================== 启动 ====================
+    window.__box3dReady = true   // v4.4：标记 Three.js 与脚本已成功加载（供顶部兜底提示判断）
     applyEditVisibility()
     verifyEditPermission()
     loadData()

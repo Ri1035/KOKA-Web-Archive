@@ -93,6 +93,7 @@ export default function Orders({ isAdmin }: { isAdmin: boolean }) {
       await api.pickOrder(id)
       setMsg('已标记为配货完成')
       await loadOrders()
+      await loadPicking()   // v4.4：同步刷新待配货清单，避免已完成订单仍显示在清单里
       if (detail?.id === id) setDetail(null)
     } catch (e) { setMsg('操作失败：' + (e as Error).message) }
     setLoading(false)

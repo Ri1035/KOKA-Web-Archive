@@ -56,8 +56,9 @@ async function loadBuffers(db: Db, platform: string): Promise<Map<string, number
 }
 
 // 写入/更新某吊牌套在某平台的库存记录
+// qty 传 null 表示「保留原值」（用于推送失败时只更新状态与错误，不覆盖平台当前值）
 export async function upsertPlatformStock(db: Db, p: {
-  tagId: string; platform: string; platformCode: string; qty: number
+  tagId: string; platform: string; platformCode: string; qty: number | null
   syncStatus: string; lastError?: string | null; shopId?: string
 }) {
   const ts = now()
@@ -70,13 +71,15 @@ export async function upsertPlatformStock(db: Db, p: {
     )).get()
   if (existing) {
     await db.update(schema.tagPlatformStock).set({
-      platformCode: p.platformCode, qty: p.qty, syncStatus: p.syncStatus,
+      platformCode: p.platformCode,
+      ...(p.qty != null ? { qty: p.qty } : {}),   // 保留原 qty，避免失败时把平台库存写成 0 误导对账
+      syncStatus: p.syncStatus,
       lastError: p.lastError ?? null, lastSyncedAt: ts, updatedAt: ts,
     }).where(eq(schema.tagPlatformStock.id, existing.id))
   } else {
     await db.insert(schema.tagPlatformStock).values({
       id: genId(), tagId: p.tagId, platform: p.platform, shopId: shop,
-      platformCode: p.platformCode, qty: p.qty, buffer: 0, syncStatus: p.syncStatus,
+      platformCode: p.platformCode, qty: p.qty ?? 0, buffer: 0, syncStatus: p.syncStatus,
       lastError: p.lastError ?? null, lastSyncedAt: ts, createdAt: ts, updatedAt: ts,
     })
   }
@@ -135,8 +138,9 @@ export async function syncPlatformStock(
         .set({ syncStatus: 'failed', lastSyncAt: ts, updatedAt: ts })
         .where(inArray(schema.tagSeries.id, g.tags.map(t => t.id)))
       for (const t of g.tags) {
+        // 失败仅更新状态与错误，保留上次成功推送的平台库存值（不写 0）
         await upsertPlatformStock(db, {
-          tagId: t.id, platform, platformCode: g.sku, qty: 0, syncStatus: 'failed', lastError: msg,
+          tagId: t.id, platform, platformCode: g.sku, qty: null, syncStatus: 'failed', lastError: msg,
         })
       }
       // 失败入重试队列（由 job 触发的重试不再二次入队，避免循环）

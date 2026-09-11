@@ -413,6 +413,16 @@ export interface FetchOrdersResult {
   results: { orderNo: string; orderId: string; duplicated: boolean; allocated: number; shortage: boolean }[]
 }
 
+// v4.4 用户管理
+export interface ManagedUser {
+  id: string
+  username: string
+  displayName: string
+  role: 'admin' | 'picker'
+  createdAt: number
+  updatedAt: number
+}
+
 export interface DashboardData {
   totalTags: number
   inStock: number

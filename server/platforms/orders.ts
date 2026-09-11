@@ -4,7 +4,7 @@
 //   2) 系统实物库存为唯一权威；分配即扣减系统库存，随后推送平台同步
 //   3) 出库/分配按【入库时间 FIFO】：先扣最早入库的那一套，扣完顺延
 //   4) 支持部分分配：库存不足时能扣多少扣多少，并标记 shortage 供人工处理
-import { and, eq, inArray, desc } from 'drizzle-orm'
+import { and, eq, inArray, desc, gte } from 'drizzle-orm'
 import * as schema from '../db/schema'
 import { genId, logOp, now, type Db } from '../db/log'
 import { effectivePlatformCode } from './code'
@@ -107,6 +107,11 @@ export async function allocateOrder(
   const order = await db.select().from(schema.platformOrders).where(eq(schema.platformOrders.id, orderId)).get()
   if (!order) throw new Error('订单不存在')
   if (order.status === 'cancelled') throw new Error('订单已取消，无法分配')
+  if (order.status === 'picked') throw new Error('订单已配货完成；如需重新分配请先取消订单')
+  // 🔒 防重复分配（v4.4）：已扣过库存的订单必须先「取消订单」回滚，否则会二次扣减导致库存永久丢失
+  if ((order.status === 'allocated' || order.status === 'shortage') && Number(order.allocatedQty) > 0) {
+    throw new Error('该订单已分配过库存，请先「取消订单」回滚库存后再重新分配（防止重复扣减）')
+  }
   const items = await db.select().from(schema.platformOrderItems)
     .where(eq(schema.platformOrderItems.orderId, orderId)).all()
   if (items.length === 0) throw new Error('订单无明细')
@@ -143,9 +148,12 @@ export async function allocateOrder(
       const take = Math.min(stock, remaining)
       if (take <= 0) continue
       const left = stock - take
-      await db.update(schema.tagSeries)
+      // 条件更新（乐观锁）：仅当库存在此刻仍充足时才扣减，防止并发/多平台同时下单导致超卖
+      const updated = await db.update(schema.tagSeries)
         .set({ stock: left, updatedAt: ts })
-        .where(eq(schema.tagSeries.id, c.id))
+        .where(and(eq(schema.tagSeries.id, c.id), gte(schema.tagSeries.stock, take)))
+        .returning({ id: schema.tagSeries.id })
+      if (updated.length === 0) continue   // 并发下库存已被其他请求改动，跳过该套改扣下一套
       // 台账：出库（订单分配扣减）
       await db.insert(schema.stockMovements).values({
         id: genId(), type: 'outbound', tagSeriesId: c.id, code: c.code, quantity: take,
@@ -195,7 +203,10 @@ export async function listOrders(db: Db, f?: { status?: string; platform?: strin
     .orderBy(desc(schema.platformOrders.receivedAt)).limit(limit).all()
   if (f?.status) rows = rows.filter(r => r.status === f.status)
   if (f?.platform) rows = rows.filter(r => r.platform === f.platform)
-  const items = await db.select().from(schema.platformOrderItems).all()
+  if (rows.length === 0) return []
+  // 仅查这些订单的明细（v4.4：不再全表拉取后内存过滤）
+  const items = await db.select().from(schema.platformOrderItems)
+    .where(inArray(schema.platformOrderItems.orderId, rows.map(r => r.id))).all()
   return rows.map(o => {
     const its = items.filter(i => i.orderId === o.id)
     return {
@@ -287,7 +298,9 @@ export async function cancelOrder(db: Db, orderId: string, user: { id: string; u
 export async function pickingList(db: Db) {
   const orders = await db.select().from(schema.platformOrders).all()
   const pending = orders.filter(o => o.status === 'allocated' || o.status === 'shortage' || o.status === 'picked')
-  const items = await db.select().from(schema.platformOrderItems).all()
+  if (pending.length === 0) return []
+  const items = await db.select().from(schema.platformOrderItems)
+    .where(inArray(schema.platformOrderItems.orderId, pending.map(o => o.id))).all()
   const rows: {
     orderId: string; platform: string; platformOrderNo: string; status: string
     buyerRemark: string; sku: string; qty: number; allocQty: number; allocStatus: string

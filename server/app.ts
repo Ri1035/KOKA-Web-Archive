@@ -24,11 +24,35 @@ function genId() {
   return crypto.randomUUID()
 }
 
+// 白名单挑字段（防止 mass assignment：客户端不可通过请求体篡改 id / createdAt / 外键等敏感列）
+function pickFields(body: Record<string, unknown>, keys: string[]): Record<string, unknown> {
+  const out: Record<string, unknown> = {}
+  for (const k of keys) if (body[k] !== undefined) out[k] = body[k]
+  return out
+}
+
 // ============ 认证 / 鉴权 ============
 
-async function hashPassword(password: string) {
+// 密码哈希（v4.4：随机盐 + SHA-256，格式 sha256$<salt>$<hash>）
+// 兼容旧的无盐格式 sha256:<hash>，旧账号首次登录成功时自动升级为新格式
+async function hashPassword(password: string, salt?: string) {
+  const s = salt || crypto.randomUUID().replace(/-/g, '').slice(0, 16)
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s + password))
+  const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('')
+  return `sha256$${s}$${hex}`
+}
+
+// 校验密码（返回 matched 与是否需要升级哈希）
+async function verifyPassword(password: string, stored: string): Promise<{ matched: boolean; needsUpgrade: boolean }> {
+  if (stored.startsWith('sha256$')) {
+    const [, s, hex] = stored.split('$')
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s + password))
+    const calc = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('')
+    return { matched: calc === hex, needsUpgrade: false }
+  }
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(password))
-  return 'sha256:' + [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('')
+  const legacy = 'sha256:' + [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('')
+  return { matched: legacy === stored, needsUpgrade: true }
 }
 
 async function getAuthUser(c: { env: Bindings }): Promise<UserRow | null> {
@@ -42,8 +66,10 @@ async function getAuthUser(c: { env: Bindings }): Promise<UserRow | null> {
 
 // 鉴权中间件：账号功能开启时强制登录，写操作需管理员；停用时免登录放行
 app.use('/api/*', async (c, next) => {
-  if (c.req.path === '/api/auth/login' || c.req.path === '/api/auth/init-admin' || c.req.path === '/api/settings/auth') return next()
-  // v4.3：平台订单 Webhook 由平台服务器调用，不经用户登录态（内部用共享密钥校验）
+  if (c.req.path === '/api/auth/login' || c.req.path === '/api/auth/init-admin') return next()
+  // 账号开关：仅 GET 免登录（前端启动时判断是否显示登录页）；POST 改开关必须走下面鉴权 + 管理员校验
+  if (c.req.path === '/api/settings/auth' && c.req.method === 'GET') return next()
+  // v4.3：平台订单 Webhook 由平台服务器调用，不经用户登录态（处理器内强制共享密钥校验）
   if (c.req.path.startsWith('/api/platforms/') && c.req.path.endsWith('/webhook')) return next()
   const db = createDb(c.env.DB)
   const authSetting = await db.select().from(settings).where(eq(settings.key, 'auth_enabled')).get()
@@ -61,7 +87,9 @@ app.use('/api/*', async (c, next) => {
   c.set('user', user)
   const method = c.req.method
   if ((method === 'POST' || method === 'PUT' || method === 'DELETE') && user.role !== 'admin') {
-    return c.json({ error: '权限不足：仅管理员可执行该操作' }, 403)
+    // v4.4：配货员可执行的写操作白名单（配货完成是配货员的核心动作）
+    const pickerAllowed = method === 'POST' && /^\/api\/orders\/[^/]+\/pick$/.test(c.req.path)
+    if (!pickerAllowed) return c.json({ error: '权限不足：仅管理员可执行该操作' }, 403)
   }
   return next()
 })
@@ -97,10 +125,15 @@ app.post('/api/auth/login', async (c) => {
   const db = createDb(c.env.DB)
   const user = await db.select().from(users).where(eq(users.username, body.username)).get()
   if (!user) return c.json({ error: '用户名或密码错误' }, 401)
-  const hash = await hashPassword(String(body.password || ''))
-  if (hash !== user.passwordHash) return c.json({ error: '用户名或密码错误' }, 401)
+  const { matched, needsUpgrade } = await verifyPassword(String(body.password || ''), user.passwordHash)
+  if (!matched) return c.json({ error: '用户名或密码错误' }, 401)
   const token = crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, '')
-  await db.update(users).set({ sessionToken: token, updatedAt: now() }).where(eq(users.id, user.id))
+  // 旧无盐哈希 → 登录成功时顺手升级为加盐哈希
+  await db.update(users)
+    .set(needsUpgrade
+      ? { sessionToken: token, passwordHash: await hashPassword(String(body.password || '')), updatedAt: now() }
+      : { sessionToken: token, updatedAt: now() })
+    .where(eq(users.id, user.id))
   // 日志：登录
   await logOp(db, {
     userId: user.id, username: user.username, action: 'login', targetType: 'auth',
@@ -139,23 +172,130 @@ app.get('/api/auth/me', async (c) => {
   })
 })
 
-// 创建默认管理员（幂等，首次部署后手动调用或由 seed 脚本执行）
+// 创建初始管理员：**仅在系统尚无任何用户时允许**（防止匿名创建管理员账号提权）
 app.post('/api/auth/init-admin', async (c) => {
   const body = await c.req.json()
   const db = createDb(c.env.DB)
-  const existing = await db.select().from(users).where(eq(users.username, body.username || 'admin')).get()
-  if (existing) return c.json({ error: '管理员已存在' }, 400)
+  const anyUser = await db.select({ id: users.id }).from(users).limit(1).get()
+  if (anyUser) {
+    return c.json({ error: '系统已存在用户账号，初始化接口已关闭；请用管理员账号在「用户管理」中新增账号' }, 403)
+  }
+  const username = String(body.username || 'admin').trim()
+  const password = String(body.password || '').trim()
+  if (!username) return c.json({ error: '用户名不能为空' }, 400)
+  if (password.length < 6) return c.json({ error: '密码至少 6 位（禁止默认弱口令）' }, 400)
   const ts = now()
   await db.insert(users).values({
     id: genId(),
-    username: body.username || 'admin',
-    passwordHash: await hashPassword(body.password || 'admin123'),
-    displayName: body.displayName || '管理员',
+    username,
+    passwordHash: await hashPassword(password),
+    displayName: String(body.displayName || '管理员').trim() || '管理员',
     role: 'admin',
     createdAt: ts,
     updatedAt: ts,
   })
-  return c.json({ success: true, message: '初始管理员已创建（admin / admin123）' }, 201)
+  await logOp(db, {
+    username, action: 'create', targetType: 'auth', targetId: username, targetCode: username,
+    detail: JSON.stringify({ role: 'admin', initAdmin: true }), createdAt: ts,
+  })
+  return c.json({ success: true, message: '初始管理员已创建' }, 201)
+})
+
+// ============ v4.4 用户管理（仅管理员）============
+
+// 用户列表（不含密码哈希）
+app.get('/api/users', async (c) => {
+  const user = c.get('user')
+  if (user.role !== 'admin') return c.json({ error: '权限不足：仅管理员可查看用户' }, 403)
+  const db = createDb(c.env.DB)
+  return c.json(await db.select({
+    id: users.id, username: users.username, displayName: users.displayName,
+    role: users.role, createdAt: users.createdAt, updatedAt: users.updatedAt,
+  }).from(users).all())
+})
+
+// 新增用户（配货员 / 管理员）
+app.post('/api/users', async (c) => {
+  const user = c.get('user')
+  if (user.role !== 'admin') return c.json({ error: '权限不足：仅管理员可新增用户' }, 403)
+  const body = await c.req.json()
+  const username = String(body.username || '').trim()
+  const password = String(body.password || '')
+  const displayName = String(body.displayName || '').trim() || username
+  const role = body.role === 'admin' ? 'admin' : 'picker'
+  if (!/^[A-Za-z0-9_.-]{2,32}$/.test(username)) return c.json({ error: '用户名需 2-32 位字母/数字/下划线/点/横线' }, 400)
+  if (password.length < 6) return c.json({ error: '密码至少 6 位' }, 400)
+  const db = createDb(c.env.DB)
+  const exists = await db.select().from(users).where(eq(users.username, username)).get()
+  if (exists) return c.json({ error: '用户名已存在' }, 400)
+  const ts = now()
+  const id = genId()
+  await db.insert(users).values({
+    id, username, passwordHash: await hashPassword(password), displayName, role, createdAt: ts, updatedAt: ts,
+  })
+  await logOp(db, {
+    userId: user.id, username: user.username, action: 'create', targetType: 'user',
+    targetId: id, targetCode: username, detail: JSON.stringify({ role, displayName }), createdAt: ts,
+  })
+  return c.json({ success: true, id }, 201)
+})
+
+// 修改用户（显示名 / 角色 / 重置密码）
+app.put('/api/users/:id', async (c) => {
+  const user = c.get('user')
+  if (user.role !== 'admin') return c.json({ error: '权限不足：仅管理员可修改用户' }, 403)
+  const id = c.req.param('id')
+  const body = await c.req.json()
+  const db = createDb(c.env.DB)
+  const target = await db.select().from(users).where(eq(users.id, id)).get()
+  if (!target) return c.json({ error: '用户不存在' }, 404)
+  const ts = now()
+  const updates: Record<string, unknown> = { updatedAt: ts }
+  if (body.displayName !== undefined) updates.displayName = String(body.displayName).trim() || target.displayName
+  if (body.role !== undefined) {
+    const role = body.role === 'admin' ? 'admin' : 'picker'
+    if (target.role === 'admin' && role !== 'admin') {
+      const admins = await db.select().from(users).where(eq(users.role, 'admin')).all()
+      if (admins.length <= 1) return c.json({ error: '不能降级唯一的管理员账号' }, 400)
+    }
+    updates.role = role
+  }
+  let passwordReset = false
+  if (body.password) {
+    const pwd = String(body.password)
+    if (pwd.length < 6) return c.json({ error: '密码至少 6 位' }, 400)
+    updates.passwordHash = await hashPassword(pwd)
+    updates.sessionToken = null   // 改密后强制该账号重新登录
+    passwordReset = true
+  }
+  await db.update(users).set(updates).where(eq(users.id, id))
+  await logOp(db, {
+    userId: user.id, username: user.username, action: 'update', targetType: 'user',
+    targetId: id, targetCode: target.username,
+    detail: JSON.stringify({ fields: Object.keys(updates), passwordReset }), createdAt: ts,
+  })
+  return c.json({ success: true })
+})
+
+// 删除用户（不能删自己 / 不能删唯一管理员）
+app.delete('/api/users/:id', async (c) => {
+  const user = c.get('user')
+  if (user.role !== 'admin') return c.json({ error: '权限不足：仅管理员可删除用户' }, 403)
+  const id = c.req.param('id')
+  if (id === user.id) return c.json({ error: '不能删除当前登录的账号' }, 400)
+  const db = createDb(c.env.DB)
+  const target = await db.select().from(users).where(eq(users.id, id)).get()
+  if (!target) return c.json({ error: '用户不存在' }, 404)
+  if (target.role === 'admin') {
+    const admins = await db.select().from(users).where(eq(users.role, 'admin')).all()
+    if (admins.length <= 1) return c.json({ error: '不能删除唯一的管理员账号' }, 400)
+  }
+  await db.delete(users).where(eq(users.id, id))
+  await logOp(db, {
+    userId: user.id, username: user.username, action: 'delete', targetType: 'user',
+    targetId: id, targetCode: target.username, detail: JSON.stringify({ role: target.role }), createdAt: now(),
+  })
+  return c.json({ success: true })
 })
 
 // ============ Warehouses ============
@@ -186,7 +326,7 @@ app.put('/api/warehouses/:id', async (c) => {
   const id = c.req.param('id')
   const body = await c.req.json()
   const db = createDb(c.env.DB)
-  await db.update(warehouses).set({ ...body, updatedAt: now() }).where(eq(warehouses.id, id))
+  await db.update(warehouses).set({ ...pickFields(body, ['name', 'code', 'address']), updatedAt: now() }).where(eq(warehouses.id, id))
   const row = await db.select().from(warehouses).where(eq(warehouses.id, id)).get()
   return c.json(row)
 })
@@ -235,7 +375,7 @@ app.put('/api/locations/:id', async (c) => {
   const id = c.req.param('id')
   const body = await c.req.json()
   const db = createDb(c.env.DB)
-  await db.update(locations).set({ ...body, updatedAt: now() }).where(eq(locations.id, id))
+  await db.update(locations).set({ ...pickFields(body, ['code', 'zone', 'shelf', 'level', 'position', 'capacity']), updatedAt: now() }).where(eq(locations.id, id))
   const row = await db.select().from(locations).where(eq(locations.id, id)).get()
   return c.json(row)
 })
@@ -285,7 +425,7 @@ app.put('/api/products/:id', async (c) => {
   const id = c.req.param('id')
   const body = await c.req.json()
   const db = createDb(c.env.DB)
-  await db.update(products).set({ ...body, updatedAt: now() }).where(eq(products.id, id))
+  await db.update(products).set({ ...pickFields(body, ['sku', 'name', 'barcode', 'category', 'unit', 'spec', 'imageUrl']), updatedAt: now() }).where(eq(products.id, id))
   const row = await db.select().from(products).where(eq(products.id, id)).get()
   return c.json(row)
 })
@@ -928,39 +1068,42 @@ app.put('/api/tag-series/:id', async (c) => {
   if (body.stockQty !== undefined) updates.stockQty = body.stockQty
   if (body.syncStatus !== undefined) updates.syncStatus = body.syncStatus
   if (body.lastSyncAt !== undefined) updates.lastSyncAt = body.lastSyncAt
-  // 位置变化 → move 日志 + 调货台账；否则 → update 日志（事务写入）
+  // 位置变化 → move 日志 + 调货台账；库存变化 → adjust 台账；其余 → update 日志（同一事务写入）
   const ts = now()
   const moved = old.rackId !== targetRackId || old.level !== targetLevel || old.slot !== targetSlot
-  if (moved) {
-    await db.batch([
-      db.update(tagSeries).set(updates).where(eq(tagSeries.id, id)),
-      db.insert(operationLogs).values({
-        id: genId(), userId: user.id, username: user.username, action: 'move', targetType: 'tag_series',
-        targetId: id, targetCode: nextCode,
-        detail: JSON.stringify({
-          from: { rackId: old.rackId, level: old.level, slot: old.slot },
-          to: { rackId: targetRackId, level: targetLevel, slot: targetSlot },
-        }),
-        createdAt: ts,
+  const newStock = updates.stock !== undefined ? Number(updates.stock) : Number(old.stock)
+  const stockChanged = newStock !== Number(old.stock)
+  const stmts = [
+    db.update(tagSeries).set(updates).where(eq(tagSeries.id, id)),
+    db.insert(operationLogs).values(moved ? {
+      id: genId(), userId: user.id, username: user.username, action: 'move', targetType: 'tag_series',
+      targetId: id, targetCode: nextCode,
+      detail: JSON.stringify({
+        from: { rackId: old.rackId, level: old.level, slot: old.slot },
+        to: { rackId: targetRackId, level: targetLevel, slot: targetSlot },
       }),
-      db.insert(stockMovements).values({
-        id: genId(), type: 'transfer', tagSeriesId: id, code: nextCode, quantity: 1,
-        fromLocation: JSON.stringify({ rackId: old.rackId, level: old.level, slot: old.slot }),
-        toLocation: JSON.stringify({ rackId: targetRackId, level: targetLevel, slot: targetSlot }),
-        operator: user.username, operatorId: user.id, createdAt: ts,
-      }),
-    ])
-  } else {
-    await db.batch([
-      db.update(tagSeries).set(updates).where(eq(tagSeries.id, id)),
-      db.insert(operationLogs).values({
-        id: genId(), userId: user.id, username: user.username, action: 'update', targetType: 'tag_series',
-        targetId: id, targetCode: nextCode,
-        detail: JSON.stringify({ code: nextCode, name: updates.name ?? old.name, cardCount: updates.cardCount ?? old.cardCount, stock: updates.stock ?? old.stock }),
-        createdAt: ts,
-      }),
-    ])
-  }
+      createdAt: ts,
+    } : {
+      id: genId(), userId: user.id, username: user.username, action: 'update', targetType: 'tag_series',
+      targetId: id, targetCode: nextCode,
+      detail: JSON.stringify({ code: nextCode, name: updates.name ?? old.name, cardCount: updates.cardCount ?? old.cardCount, stock: updates.stock ?? old.stock }),
+      createdAt: ts,
+    }),
+    ...(moved ? [db.insert(stockMovements).values({
+      id: genId(), type: 'transfer', tagSeriesId: id, code: nextCode, quantity: 1,
+      fromLocation: JSON.stringify({ rackId: old.rackId, level: old.level, slot: old.slot }),
+      toLocation: JSON.stringify({ rackId: targetRackId, level: targetLevel, slot: targetSlot }),
+      operator: user.username, operatorId: user.id, createdAt: ts,
+    })] : []),
+    // v4.4：手动改库存也写台账，保证台账与实物库存始终一致（此前只写日志、台账会漏）
+    ...(stockChanged ? [db.insert(stockMovements).values({
+      id: genId(), type: 'adjust', tagSeriesId: id, code: nextCode, quantity: newStock - Number(old.stock),
+      toLocation: JSON.stringify({ rackId: targetRackId, level: targetLevel, slot: targetSlot }),
+      operator: user.username, operatorId: user.id,
+      remark: `手动修改库存（${old.stock} → ${newStock}）`, createdAt: ts,
+    })] : []),
+  ]
+  await db.batch(stmts as never)
   const row = await db.select().from(tagSeries).where(eq(tagSeries.id, id)).get()
   // v4.0：库存数量变更 → 事件推送平台（后台执行，不阻塞主请求）
   if (body.stock !== undefined && row && row.stock !== old.stock) {
@@ -976,9 +1119,8 @@ app.delete('/api/tag-series/:id', async (c) => {
   const old = await db.select().from(tagSeries).where(eq(tagSeries.id, id)).get()
   const ts = now()
   if (old) {
-    // 事务：删除台账外键记录 + 出库台账 + 删除吊牌
+    // 事务：追加出库台账 + 删除吊牌（**保留历史台账**，台账无外键约束，删除后可继续溯源）
     await db.batch([
-      db.delete(stockMovements).where(eq(stockMovements.tagSeriesId, id)),
       db.insert(stockMovements).values({
         id: genId(), type: 'outbound', tagSeriesId: id, code: old.code, quantity: 1,
         fromLocation: JSON.stringify({ rackId: old.rackId, level: old.level, slot: old.slot }),
@@ -1226,7 +1368,7 @@ app.get('/api/platforms/batches', async (c) => {
   const user = c.get('user')
   if (user.role !== 'admin') return c.json({ error: '权限不足：仅管理员可查看' }, 403)
   const db = createDb(c.env.DB)
-  const limit = Math.min(Number(c.req.query('limit') || 50) || 50, 200)
+  const limit = Math.min(Math.max(Number(c.req.query('limit')) || 50, 1), 200)
   const rows = await db.select().from(syncBatches).orderBy(sql`created_at desc`).limit(limit).all()
   return c.json(rows)
 })
@@ -1255,12 +1397,17 @@ app.post('/api/platforms/:platform/webhook', async (c) => {
   const platform = c.req.param('platform')
   if (!PLATFORMS.includes(platform)) return c.json({ error: `未知平台：${platform}` }, 400)
   const db = createDb(c.env.DB)
-  // 共享密钥校验（未配置密钥则跳过，便于演示与联调）
+  // 🔒 安全：Webhook 必须配置共享密钥后才能使用（未配置时直接拒绝，防止匿名伪造订单扣减真实库存）
   const secretRow = await db.select().from(settings).where(eq(settings.key, 'platform_webhook_token')).get()
-  if (secretRow?.value) {
-    const got = c.req.header('X-Webhook-Token') || ''
-    if (got !== secretRow.value) return c.json({ error: 'Webhook 校验失败' }, 401)
+  const expected = secretRow?.value || ''
+  if (!expected) {
+    return c.json({
+      error: 'Webhook 未启用：请先在「电商库存同步 → 授权管理」设置 Webhook 密钥',
+      code: 'WEBHOOK_NOT_CONFIGURED',
+    }, 503)
   }
+  const got = c.req.header('X-Webhook-Token') || ''
+  if (got !== expected) return c.json({ error: 'Webhook 校验失败' }, 401)
   const body = await c.req.json()
   // 兼容常见报文：{ orderNo/platformOrderNo, items:[{sku, qty}] }
   const items = (body.items || body.orderItems || []).map((i: Record<string, unknown>) => ({
@@ -1483,7 +1630,7 @@ app.get('/api/stats', async (c) => {
 // ============ v2.0 操作日志 ============
 app.get('/api/logs', async (c) => {
   const db = createDb(c.env.DB)
-  const limit = Math.min(Number(c.req.query('limit') || 100), 500)
+  const limit = Math.min(Math.max(Number(c.req.query('limit')) || 100, 1), 500)
   const rows = await db.select().from(operationLogs).orderBy(sql`created_at desc`).limit(limit).all()
   return c.json(rows)
 })
@@ -1491,7 +1638,7 @@ app.get('/api/logs', async (c) => {
 // ============ v2.0 库存台账 ============
 app.get('/api/movements', async (c) => {
   const db = createDb(c.env.DB)
-  const limit = Math.min(Number(c.req.query('limit') || 100), 500)
+  const limit = Math.min(Math.max(Number(c.req.query('limit')) || 100, 1), 500)
   const rows = await db.select().from(stockMovements).orderBy(sql`created_at desc`).limit(limit).all()
   return c.json(rows)
 })
@@ -1588,8 +1735,15 @@ app.post('/api/filters', async (c) => {
 })
 
 app.delete('/api/filters/:id', async (c) => {
+  const user = c.get('user')
   const id = c.req.param('id')
   const db = createDb(c.env.DB)
+  const row = await db.select().from(quickFilters).where(eq(quickFilters.id, id)).get()
+  if (!row) return c.json({ error: '筛选不存在' }, 404)
+  // 权限：只能删自己创建的快捷筛选（管理员可删任意）
+  if (row.createdBy && row.createdBy !== user.id && user.role !== 'admin') {
+    return c.json({ error: '权限不足：只能删除自己创建的筛选' }, 403)
+  }
   await db.delete(quickFilters).where(eq(quickFilters.id, id))
   return c.json({ success: true })
 })

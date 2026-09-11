@@ -148,17 +148,18 @@ export async function handleCallback(db: Db, platform: PlatformId, code: string)
 }
 
 // 读取某平台可用 token（供适配器调用真实 API 时使用，仅服务端）
-export async function getAccessToken(db: Db, platform: PlatformId): Promise<string | null> {
-  const r = await db.select().from(schema.platformAuth)
-    .where(and(eq(schema.platformAuth.platform, platform), isNull(schema.platformAuth.accessToken)))
-    .get()
-  return r ? null : (await db.select().from(schema.platformAuth).where(eq(schema.platformAuth.platform, platform)).get())?.accessToken || null
+export async function getAccessToken(db: Db, platform: PlatformId, shopId = ''): Promise<string | null> {
+  const rows = await db.select().from(schema.platformAuth)
+    .where(eq(schema.platformAuth.platform, platform)).all()
+  const row = rows.find(r => (r.shopId || '') === shopId && !!r.accessToken) || rows.find(r => !!r.accessToken)
+  return row?.accessToken || null
 }
 
 // 刷新即将过期的 token（骨架：真实实现按各平台要求调用刷新接口）
-export async function refreshTokenIfNeeded(db: Db, platform: PlatformId) {
-  const r = await db.select().from(schema.platformAuth)
-    .where(or(eq(schema.platformAuth.platform, platform), isNull(schema.platformAuth.id))).get()
+export async function refreshTokenIfNeeded(db: Db, platform: PlatformId, shopId = '') {
+  const rows = await db.select().from(schema.platformAuth)
+    .where(eq(schema.platformAuth.platform, platform)).all()
+  const r = rows.find(x => (x.shopId || '') === shopId && !!x.refreshToken) || rows.find(x => !!x.refreshToken)
   if (!r?.refreshToken || !r.expiresAt) return { refreshed: false, reason: 'no_refresh_token' }
   if (r.expiresAt > now() + 3_600_000) return { refreshed: false, reason: 'not_expiring_soon' }
   // TODO: 按平台调用刷新接口，成功后更新 accessToken / expiresAt / status

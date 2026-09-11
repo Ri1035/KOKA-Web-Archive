@@ -1,0 +1,54 @@
+# 定时拉取平台订单（兜底通道）
+#
+# 背景：Cloudflare Pages 不支持 Cron Triggers（那是 Workers 的能力），
+#       而系统部署在 Pages 上，因此用 GitHub Actions 做定时调度兜底。
+#       主通道仍然是平台 Webhook（实时推送，见 /api/platforms/:platform/webhook）。
+#
+# 使用方式：
+#   1. 本工作流默认每 10 分钟调用一次三个平台的拉单接口（平台未启用时接口会返回错误，已被忽略）
+#   2. 若系统开启了「账号登录功能」，需要在仓库 Settings → Secrets 添加：
+#        BOX_WMS_USER / BOX_WMS_PASS（一个管理员账号，用于换取登录 token）
+#      未开启登录功能时（免登录模式）可直接调用，无需任何 Secret
+#   3. 需要修改目标域名时，改下方 BOX_WMS_BASE 即可
+
+name: 定时拉取平台订单
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch: {}   # 支持手动触发测试
+
+env:
+  BOX_WMS_BASE: https://box-wms.pages.dev
+
+jobs:
+  pull-orders:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 获取登录 token（若系统开启账号功能）
+        id: auth
+        env:
+          U: ${{ secrets.BOX_WMS_USER }}
+          P: ${{ secrets.BOX_WMS_PASS }}
+        run: |
+          if [ -z "$U" ] || [ -z "$P" ]; then
+            echo "未配置账号 Secret，按免登录模式调用"
+            echo "token=" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+          TOKEN=$(curl -fsS -X POST "$BOX_WMS_BASE/api/auth/login" \
+            -H 'Content-Type: application/json' \
+            -d "{\"username\":\"$U\",\"password\":\"$P\"}" | jq -r '.token // empty')
+          echo "token=$TOKEN" >> $GITHUB_OUTPUT
+
+      - name: 依次拉取各平台订单
+        env:
+          TOKEN: ${{ steps.auth.outputs.token }}
+        run: |
+          for P in taobao pdd douyin; do
+            echo "=== 拉取 $P 订单 ==="
+            curl -sS -X POST "$BOX_WMS_BASE/api/platforms/$P/orders/fetch" \
+              -H 'Content-Type: application/json' \
+              ${TOKEN:+-H "Authorization: Bearer $TOKEN"} \
+              -w "\nHTTP %{http_code}\n" || true
+          done

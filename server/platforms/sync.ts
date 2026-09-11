@@ -19,30 +19,51 @@ export function defaultConfigs(): PlatformConfig[] {
   }))
 }
 
-// 读取平台配置（settings 表 key=platform_configs）
+// 读取平台配置
+// v4.4：**凭据以 platform_auth 表为唯一来源**（settings 只存启用状态与显示名），
+//       并兼容旧数据：settings 里残留的 appKey/appSecret 首次读取时自动回填到 platform_auth
 export async function loadPlatformConfigs(db: Db): Promise<PlatformConfig[]> {
   const s = await db.select().from(schema.settings).where(eq(schema.settings.key, 'platform_configs')).get()
-  if (!s || !s.value) return defaultConfigs()
-  try {
-    const arr = JSON.parse(s.value)
-    // 与默认配置合并，保证三平台都存在
-    const defaults = defaultConfigs()
-    for (const d of defaults) {
-      const found = arr.find((x: PlatformConfig) => x.platform === d.platform)
-      if (found) d.enabled = !!found.enabled
-      if (found?.appKey) d.appKey = found.appKey
-      if (found?.appSecret) d.appSecret = found.appSecret
-      if (found?.name) d.name = found.name
-      if (found?.lastSyncAt != null) d.lastSyncAt = found.lastSyncAt
+  let arr: PlatformConfig[] = []
+  if (s?.value) { try { arr = JSON.parse(s.value) as PlatformConfig[] } catch { arr = [] } }
+  const auths = await db.select().from(schema.platformAuth).all()
+  const defaults = defaultConfigs()
+  const ts = now()
+  for (const d of defaults) {
+    const found = arr.find(x => x.platform === d.platform)
+    if (found) {
+      d.enabled = !!found.enabled
+      if (found.name) d.name = found.name
+      if (found.lastSyncAt != null) d.lastSyncAt = found.lastSyncAt
     }
-    return defaults
-  } catch { return defaultConfigs() }
+    const a = auths.find(x => x.platform === d.platform)
+    const legacyKey = found?.appKey || ''
+    const legacySecret = found?.appSecret || ''
+    if ((!a?.appKey && !a?.appSecret) && (legacyKey || legacySecret)) {
+      // 兼容迁移：旧版本密钥存在 settings JSON 中 → 回填到 platform_auth（单次生效）
+      await db.insert(schema.platformAuth).values({
+        id: genId(), platform: d.platform, shopId: '', shopName: found?.name || d.name,
+        appKey: legacyKey, appSecret: legacySecret, status: 'unauthorized', createdAt: ts, updatedAt: ts,
+      }).onConflictDoNothing()
+      d.appKey = legacyKey
+      d.appSecret = legacySecret
+    } else {
+      if (a?.appKey) d.appKey = a.appKey
+      if (a?.appSecret) d.appSecret = a.appSecret
+    }
+  }
+  return defaults
 }
 
-// 保存平台配置
+// 保存平台配置：**只持久化非敏感字段**（密钥唯一存放于 platform_auth 表，避免双写冲突）
 export async function savePlatformConfigs(db: Db, configs: PlatformConfig[]) {
-  await db.insert(schema.settings).values({ key: 'platform_configs', value: JSON.stringify(configs), updatedAt: now() })
-    .onConflictDoUpdate({ target: schema.settings.key, set: { value: JSON.stringify(configs), updatedAt: now() } })
+  const safe = configs.map(c => ({
+    platform: c.platform, enabled: !!c.enabled, name: c.name,
+    appKey: '', appSecret: '', lastSyncAt: c.lastSyncAt ?? null,
+  }))
+  const value = JSON.stringify(safe)
+  await db.insert(schema.settings).values({ key: 'platform_configs', value, updatedAt: now() })
+    .onConflictDoUpdate({ target: schema.settings.key, set: { value, updatedAt: now() } })
 }
 
 // ============ 拉取 → 匹配 → 差异 ============

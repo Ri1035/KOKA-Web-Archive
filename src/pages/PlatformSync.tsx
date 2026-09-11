@@ -47,6 +47,7 @@ export default function PlatformSync() {
   const [auths, setAuths] = useState<PlatformAuthView[]>([])
   const [guides, setGuides] = useState<OauthGuideItem[]>([])
   const [credEdit, setCredEdit] = useState<{ appKey: string; appSecret: string; shopName: string }>({ appKey: '', appSecret: '', shopName: '' })
+  const [webhookToken, setWebhookToken] = useState('')
   const [jobs, setJobs] = useState<SyncJob[]>([])
   const [jobStats, setJobStats] = useState<SyncJobStats>({ pending: 0, failed: 0, success: 0 })
   const [jobFilter, setJobFilter] = useState('')
@@ -164,6 +165,19 @@ export default function PlatformSync() {
       setCredEdit({ appKey: '', appSecret: '', shopName: '' })
       loadAuth()
     } catch (e) { setMsg('保存凭据失败：' + (e as Error).message) }
+    setLoading(false)
+  }
+
+  // v4.4：Webhook 密钥（平台推送订单时的校验凭据）
+  const saveWebhookToken = async () => {
+    setLoading(true)
+    try {
+      const r = await api.setWebhookToken(webhookToken.trim())
+      setMsg(r.hasToken
+        ? 'Webhook 密钥已保存：平台推送订单需携带请求头 X-Webhook-Token'
+        : 'Webhook 密钥已清除：订单 Webhook 接口将拒绝所有请求')
+      setWebhookToken('')
+    } catch (e) { setMsg('保存密钥失败：' + (e as Error).message) }
     setLoading(false)
   }
 
@@ -548,6 +562,25 @@ export default function PlatformSync() {
                 </ol>
               </div>
             ) : <p className="text-sm text-gray-400">加载中…</p>}
+
+            <div className="mt-5 pt-4 border-t border-gray-100">
+              <h4 className="text-sm font-medium text-gray-700 mb-1">Webhook 密钥（平台订单回调）</h4>
+              <p className="text-xs text-gray-400 mb-2">
+                配置后，平台推送订单必须携带请求头 <code className="px-1 bg-gray-100 rounded">X-Webhook-Token</code>；
+                <span className="text-amber-600">未配置密钥时订单 Webhook 接口会拒绝一切请求</span>（防伪造订单扣库存）。
+              </p>
+              <div className="flex gap-2">
+                <input
+                  type="password" value={webhookToken} onChange={e => setWebhookToken(e.target.value)}
+                  placeholder="设置或更新密钥（留空并保存 = 清除）"
+                  className="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-sm outline-none focus:border-blue-400"
+                />
+                <button onClick={saveWebhookToken} disabled={loading}
+                  className="px-4 py-2 bg-gray-800 text-white rounded-lg text-sm hover:bg-gray-900 disabled:opacity-50">
+                  保存密钥
+                </button>
+              </div>
+            </div>
 
             <div className="mt-5 pt-4 border-t border-gray-100">
               <h4 className="text-sm font-medium text-gray-700 mb-2">三平台凭据概览</h4>

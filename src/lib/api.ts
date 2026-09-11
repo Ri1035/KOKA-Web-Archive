@@ -1,4 +1,4 @@
-import type { Warehouse, Location, Product, InventoryItem, InboundOrder, OutboundOrder, Stats, Rack, TagSeries, Department, Shop, RackShop, User, OperationLog, StockMovement, Stocktake, QuickFilter, DashboardData, PlatformInfo, PlatformConfig, SyncDiffItem, PlatformAuthView, OauthGuideItem, AuthorizeResult, PlatformStockRow, SyncJob, SyncJobStats, SyncBatch, PlatformOrder, PlatformOrderDetail, PickingRow, FetchOrdersResult } from './types'
+import type { Warehouse, Location, Product, InventoryItem, InboundOrder, OutboundOrder, Stats, Rack, TagSeries, Department, Shop, RackShop, User, OperationLog, StockMovement, Stocktake, QuickFilter, DashboardData, PlatformInfo, PlatformConfig, SyncDiffItem, PlatformAuthView, OauthGuideItem, AuthorizeResult, PlatformStockRow, SyncJob, SyncJobStats, SyncBatch, PlatformOrder, PlatformOrderDetail, PickingRow, FetchOrdersResult, ManagedUser } from './types'
 
 const BASE = '/api'
 
@@ -40,8 +40,11 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
     },
   })
   if (!res.ok) {
-    // 401 未登录 → 清除本地登录态
-    if (res.status === 401) auth.clear()
+    // 401 未登录 → 清除本地登录态，并通知应用层重置（v4.4：避免界面卡在 401 状态）
+    if (res.status === 401) {
+      auth.clear()
+      try { window.dispatchEvent(new CustomEvent('boxwms:unauthorized')) } catch { /* 忽略 */ }
+    }
     const err = await res.json().catch(() => ({ error: 'Request failed' }))
     throw new Error(err.error || `HTTP ${res.status}`)
   }
@@ -274,4 +277,12 @@ export const api = {
   cancelOrder: (id: string) =>
     request<{ success: boolean; status: string; restoredQty: number }>(`/orders/${id}/cancel`, { method: 'POST' }),
   getPickingList: () => request<PickingRow[]>('/orders/picking'),
+
+  // ============ v4.4 用户管理（仅管理员） ============
+  getUsers: () => request<ManagedUser[]>('/users'),
+  createUser: (data: { username: string; password: string; displayName?: string; role?: string }) =>
+    request<{ success: boolean; id: string }>('/users', { method: 'POST', body: JSON.stringify(data) }),
+  updateUser: (id: string, data: { displayName?: string; role?: string; password?: string }) =>
+    request<{ success: boolean }>(`/users/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteUser: (id: string) => request<{ success: boolean }>(`/users/${id}`, { method: 'DELETE' }),
 }
