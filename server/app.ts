@@ -1,11 +1,14 @@
 import { Hono } from 'hono'
-import { warehouses, locations, products, inventory, inboundOrders, outboundOrders, racks, tagSeries, departments, shops, rackShops, users, operationLogs, stockMovements, stocktakes, stocktakeItems, quickFilters, settings } from './db/schema'
+import { warehouses, locations, products, inventory, inboundOrders, outboundOrders, racks, tagSeries, departments, shops, rackShops, users, operationLogs, stockMovements, stocktakes, stocktakeItems, quickFilters, settings, tagPlatformStock, platformAuth, syncJobs, syncBatches } from './db/schema'
 import { createDb } from './db'
 import { logOp, now } from './db/log'
 import { eq, like, and, sql } from 'drizzle-orm'
 import { getAdapter, listAdapters } from './platforms'
 import { loadPlatformConfigs, savePlatformConfigs, fetchDiff, applyDiff, pushAllMapped, pushStock, countMapped } from './platforms/sync'
 import type { PlatformConfig } from './platforms/types'
+import { listAuth, saveCredentials, buildAuthorizeUrl, handleCallback, OAUTH_GUIDE } from './platforms/auth'
+import { getPlatformStockView, setBuffer } from './platforms/stock'
+import { listJobs, jobStats, retryJob, processPendingJobs } from './platforms/queue'
 
 type Bindings = {
   DB: D1Database
@@ -1081,6 +1084,148 @@ app.post('/api/platforms/:platform/push', async (c) => {
   if (!cfg.enabled) return c.json({ error: '该平台未启用' }, 400)
   const result = await pushAllMapped(db, platform, cfg, { id: user.id, username: user.username })
   return c.json({ success: true, ...result })
+})
+
+// ============ v4.2 电商对接基建（迭代 A）============
+// 授权管理 / 分平台库存对照 / 重试队列 / 同步历史
+// 说明：OAuth 真实换取 token 逻辑待平台权限开通后补齐，当前提供接口契约 + UI 可视化
+
+const PLATFORMS = ['taobao', 'pdd', 'douyin']
+
+// 各平台授权接入要点（供前端可视化展示）
+app.get('/api/platforms/oauth-guide', async (c) => {
+  return c.json(Object.entries(OAUTH_GUIDE).map(([platform, g]) => ({ platform, ...g })))
+})
+
+// 授权列表（密钥/token 一律掩码返回）
+app.get('/api/platforms/auth', async (c) => {
+  const user = c.get('user')
+  if (user.role !== 'admin') return c.json({ error: '权限不足：仅管理员可查看授权配置' }, 403)
+  const db = createDb(c.env.DB)
+  return c.json(await listAuth(db))
+})
+
+// 保存应用凭据（appKey/appSecret；secret 不回显，留空则保留原值）
+app.post('/api/platforms/auth', async (c) => {
+  const user = c.get('user')
+  if (user.role !== 'admin') return c.json({ error: '权限不足：仅管理员可配置授权' }, 403)
+  const body = await c.req.json()
+  const platform = String(body.platform || '')
+  if (!PLATFORMS.includes(platform)) return c.json({ error: `未知平台：${platform}` }, 400)
+  if (String(body.appKey || '').length > 200) return c.json({ error: 'appKey 过长' }, 400)
+  if (String(body.appSecret || '').length > 500) return c.json({ error: 'appSecret 过长' }, 400)
+  const db = createDb(c.env.DB)
+  const r = await saveCredentials(db, {
+    platform: platform as 'taobao' | 'pdd' | 'douyin',
+    appKey: body.appKey, appSecret: body.appSecret, shopId: body.shopId, shopName: body.shopName,
+    user: { id: user.id, username: user.username },
+  })
+  return c.json({ success: true, ...r })
+})
+
+// 生成授权跳转地址（骨架：平台权限开通后实现回调换取 token）
+app.post('/api/platforms/:platform/authorize', async (c) => {
+  const user = c.get('user')
+  if (user.role !== 'admin') return c.json({ error: '权限不足：仅管理员可授权' }, 403)
+  const platform = c.req.param('platform')
+  if (!PLATFORMS.includes(platform)) return c.json({ error: `未知平台：${platform}` }, 400)
+  const db = createDb(c.env.DB)
+  const auths = await listAuth(db)
+  const a = auths.find(x => x.platform === platform)
+  const origin = new URL(c.req.url).origin
+  const state = genId()
+  const r = buildAuthorizeUrl(
+    platform as 'taobao' | 'pdd' | 'douyin',
+    a?.appKey || '',
+    `${origin}/api/platforms/${platform}/callback`,
+    state,
+  )
+  await logOp(db, {
+    userId: user.id, username: user.username, action: 'update', targetType: 'platform_auth',
+    targetCode: platform, detail: JSON.stringify({ event: 'authorize_requested', supported: r.supported }),
+  })
+  return c.json(r)
+})
+
+// OAuth 回调（骨架）
+app.get('/api/platforms/:platform/callback', async (c) => {
+  const platform = c.req.param('platform')
+  if (!PLATFORMS.includes(platform)) return c.json({ error: `未知平台：${platform}` }, 400)
+  const db = createDb(c.env.DB)
+  const r = await handleCallback(db, platform as 'taobao' | 'pdd' | 'douyin', c.req.query('code') || '')
+  return c.json(r, r.ok ? 200 : 501)
+})
+
+// 分平台库存对照（实物库存 vs 各平台记录 + 缓冲值）
+app.get('/api/platforms/:platform/stock', async (c) => {
+  const platform = c.req.param('platform')
+  if (!PLATFORMS.includes(platform)) return c.json({ error: `未知平台：${platform}` }, 400)
+  const db = createDb(c.env.DB)
+  const rows = await getPlatformStockView(db, platform)
+  return c.json({
+    platform,
+    note: '实物库存为唯一权威；平台库存分平台记录；推送值 = 同SKU实物合计 - 缓冲值',
+    rows,
+  })
+})
+
+// 设置缓冲值（0 = 全量反映实物库存）
+app.post('/api/platforms/:platform/buffer', async (c) => {
+  const user = c.get('user')
+  if (user.role !== 'admin') return c.json({ error: '权限不足：仅管理员可设置' }, 403)
+  const platform = c.req.param('platform')
+  if (!PLATFORMS.includes(platform)) return c.json({ error: `未知平台：${platform}` }, 400)
+  const body = await c.req.json()
+  const tagId = String(body.tagId || '')
+  if (!tagId) return c.json({ error: '缺少 tagId' }, 400)
+  const buffer = Number(body.buffer)
+  if (!Number.isFinite(buffer) || buffer < 0 || buffer > 99999) return c.json({ error: '缓冲值非法（0~99999）' }, 400)
+  const db = createDb(c.env.DB)
+  const r = await setBuffer(db, tagId, platform, buffer)
+  await logOp(db, {
+    userId: user.id, username: user.username, action: 'update', targetType: 'platform_stock',
+    targetId: tagId, targetCode: platform,
+    detail: JSON.stringify({ buffer: r.buffer }), createdAt: now(),
+  })
+  return c.json({ success: true, ...r })
+})
+
+// 同步任务列表 + 统计
+app.get('/api/platforms/jobs', async (c) => {
+  const user = c.get('user')
+  if (user.role !== 'admin') return c.json({ error: '权限不足：仅管理员可查看任务' }, 403)
+  const db = createDb(c.env.DB)
+  const status = c.req.query('status') || undefined
+  const [jobs, stats] = await Promise.all([listJobs(db, status), jobStats(db)])
+  return c.json({ stats, jobs })
+})
+
+// 执行到期的待处理任务（手动触发重试）
+app.post('/api/platforms/jobs/run', async (c) => {
+  const user = c.get('user')
+  if (user.role !== 'admin') return c.json({ error: '权限不足：仅管理员可执行' }, 403)
+  const db = createDb(c.env.DB)
+  const r = await processPendingJobs(db, 20)
+  return c.json({ ok: true, ...r })
+})
+
+// 手动重推单个任务
+app.post('/api/platforms/jobs/:id/retry', async (c) => {
+  const user = c.get('user')
+  if (user.role !== 'admin') return c.json({ error: '权限不足：仅管理员可重推' }, 403)
+  const db = createDb(c.env.DB)
+  const r = await retryJob(db, c.req.param('id'), { id: user.id, username: user.username })
+  return c.json({ success: true, ...r })
+})
+
+// 同步批次历史（对账追溯）
+app.get('/api/platforms/batches', async (c) => {
+  const user = c.get('user')
+  if (user.role !== 'admin') return c.json({ error: '权限不足：仅管理员可查看' }, 403)
+  const db = createDb(c.env.DB)
+  const limit = Math.min(Number(c.req.query('limit') || 50) || 50, 200)
+  const rows = await db.select().from(syncBatches).orderBy(sql`created_at desc`).limit(limit).all()
+  return c.json(rows)
 })
 
 // ============ 电商平台接入预留（stub 兼容增强） ============

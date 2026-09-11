@@ -2,6 +2,40 @@
 
 > 迭代记录与 AI 开发提示词归档。README 仅做项目整体介绍，详细迭代记录统一归档于此。
 
+## v4.2.0 - 电商对接基建（迭代 A）：SKU 聚合 / 授权骨架 / 重试队列 / 库存对照（2026-09-11）
+
+**回退节点**：commit 见 git log（`feat(v4.2.0)`）
+
+**背景**：为第二阶段「对接电商平台（订单同步 + 库存实时同步）」打地基。用户已确认业务规则：
+① 一套吊牌套 ↔ 一个 SKU ② 系统实物库存为唯一权威 + 平台展示同步 ③ 出库按入库时间 FIFO
+④ 多平台共享同一批实物，平台库存分开记录但都反映实物库存
+
+**数据库变更（新增 4 表，纯新增不改现有表）**：
+- `tag_platform_stock`：分平台库存记录（qty / buffer 缓冲值 / syncStatus / lastError），唯一索引 (tag_id, platform, shop_id)
+- `platform_auth`：平台授权（appKey / appSecret / accessToken / refreshToken / expiresAt / status），密钥仅服务端
+- `sync_jobs`：同步任务重试队列（attempts / maxAttempts / nextRetryAt / lastError）+ 状态索引
+- `sync_batches`：同步批次历史（拉取/覆盖/推送的成功失败计数与操作人）
+- 迁移文件 `drizzle/0010_motionless_cyclops.sql`，已应用远程 D1
+
+**后端（新增 server/platforms/ 三个模块 + sync 改造）**：
+- `code.ts`：编码工具抽出（parsePlatformCode / buildPlatformCode / effectivePlatformCode），供 sync/stock 共用
+- `stock.ts`：**按 SKU 聚合推送**——同 SKU 多套求和后推送（修 v4.0「逐条推送互相覆盖」缺陷）；推送值 = max(0, 同SKU实物合计 − 缓冲值)；`getPlatformStockView` 库存对照视图；`setBuffer` 缓冲设置；`recordBatch` 批次记录
+- `queue.ts`：失败任务入队 + 指数退避自动重试（1m→5m→15m→1h→6h，最多 5 次）+ 手动重推 + 任务统计；同平台同 SKU 待处理任务去重
+- `auth.ts`：**OAuth 授权骨架**（列表掩码返回 / 凭据保存 / 授权地址生成 / 回调占位 / token 读取与刷新占位）+ 三平台接入指引
+- `sync.ts`：pushStock 改为聚合推送且失败入队；pushAllMapped 复用聚合引擎；applyDiff 增加分平台库存回写与批次记录
+- `app.ts` 新增路由：`/api/platforms/auth`（GET/POST）、`/oauth-guide`、`/:platform/authorize`、`/:platform/callback`、`/:platform/stock`、`/:platform/buffer`、`/jobs`、`/jobs/run`、`/jobs/:id/retry`、`/batches`（写操作均强制 admin）
+
+**前端（PlatformSync 页重构为 5 个 Tab）**：
+- 同步操作：平台配置（密钥入口移交授权页）+ 拉取差异 + 确认覆盖
+- 库存对照：实物库存 / 同 SKU 合计 / 缓冲值（可直接编辑）/ 平台当前值 / 同步状态
+- 授权管理：授权状态、AppKey 与 AppSecret 掩码输入（留空保留原值）、授权按钮、三平台接入指引与凭据概览
+- 失败任务：统计角标、按状态筛选、一键执行待处理任务、单条重推
+- 同步历史：批次记录（时间/平台/动作/成功失败/操作人）
+
+**说明（重要）**：用户尚未开通各平台开放平台权限，故 OAuth 的真实 token 换取与刷新**本轮只落地接口契约 + 可视化 UI + 数据模型**，待权限到位后按 `auth.ts` 中的 TODO 补齐即可，前端与接口无需返工。
+
+**验证**：TypeScript 检查无新增错误；构建通过；已部署；接口线上验证见提交说明。
+
 ## v4.1.1 - 版本号显示统一修正（2026-09-06）
 
 **回退节点**：commit `1be00dc`（见 git log）

@@ -1,4 +1,4 @@
-import type { Warehouse, Location, Product, InventoryItem, InboundOrder, OutboundOrder, Stats, Rack, TagSeries, Department, Shop, RackShop, User, OperationLog, StockMovement, Stocktake, QuickFilter, DashboardData, PlatformInfo, PlatformConfig, SyncDiffItem } from './types'
+import type { Warehouse, Location, Product, InventoryItem, InboundOrder, OutboundOrder, Stats, Rack, TagSeries, Department, Shop, RackShop, User, OperationLog, StockMovement, Stocktake, QuickFilter, DashboardData, PlatformInfo, PlatformConfig, SyncDiffItem, PlatformAuthView, OauthGuideItem, AuthorizeResult, PlatformStockRow, SyncJob, SyncJobStats, SyncBatch } from './types'
 
 const BASE = '/api'
 
@@ -228,4 +228,29 @@ export const api = {
     request<{ success: boolean; applied: number }>(`/platforms/${platform}/apply`, { method: 'POST', body: JSON.stringify({ items }) }),
   pushPlatformStock: (platform: string) =>
     request<{ success: boolean; pushed: number; failed: number }>(`/platforms/${platform}/push`, { method: 'POST' }),
+
+  // ============ v4.2 电商对接基建（迭代 A） ============
+  // 授权管理（密钥掩码返回，明文不回显）
+  getPlatformAuth: () => request<PlatformAuthView[]>('/platforms/auth'),
+  savePlatformAuth: (data: { platform: string; appKey?: string; appSecret?: string; shopId?: string; shopName?: string }) =>
+    request<{ success: boolean }>('/platforms/auth', { method: 'POST', body: JSON.stringify(data) }),
+  getOauthGuide: () => request<OauthGuideItem[]>('/platforms/oauth-guide'),
+  authorizePlatform: (platform: string) =>
+    request<AuthorizeResult>(`/platforms/${platform}/authorize`, { method: 'POST' }),
+  // 分平台库存对照 + 缓冲值
+  getPlatformStock: (platform: string) =>
+    request<{ platform: string; note: string; rows: PlatformStockRow[] }>(`/platforms/${platform}/stock`),
+  setPlatformBuffer: (platform: string, tagId: string, buffer: number) =>
+    request<{ success: boolean; buffer: number }>(`/platforms/${platform}/buffer`, {
+      method: 'POST', body: JSON.stringify({ tagId, buffer }),
+    }),
+  // 重试队列
+  getSyncJobs: (status?: string) =>
+    request<{ stats: SyncJobStats; jobs: SyncJob[] }>(`/platforms/jobs${status ? `?status=${status}` : ''}`),
+  runSyncJobs: () =>
+    request<{ ok: boolean; picked: number; success: number; failed: number; skipped: number }>('/platforms/jobs/run', { method: 'POST' }),
+  retrySyncJob: (id: string) =>
+    request<{ success: boolean; id: string; status: string }>(`/platforms/jobs/${id}/retry`, { method: 'POST' }),
+  // 同步批次历史
+  getSyncBatches: (limit = 50) => request<SyncBatch[]>(`/platforms/batches?limit=${limit}`),
 }

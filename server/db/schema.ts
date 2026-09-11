@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer, real } from 'drizzle-orm/sqlite-core'
+import { sqliteTable, text, integer, real, index, uniqueIndex } from 'drizzle-orm/sqlite-core'
 
 export const warehouses = sqliteTable('warehouses', {
   id: text('id').primaryKey(),
@@ -230,4 +230,78 @@ export const settings = sqliteTable('settings', {
   key: text('key').primaryKey(),
   value: text('value'),
   updatedAt: integer('updated_at').notNull().default(0),
+})
+
+// ============ v4.2 电商平台对接基建（迭代 A） ============
+
+// 平台库存分表：实物库存共享（tag_series.stock 为唯一权威），
+// 每个平台各自记录一条库存（分平台独立），推送值 = max(0, 实物 - buffer)
+export const tagPlatformStock = sqliteTable('tag_platform_stock', {
+  id: text('id').primaryKey(),
+  tagId: text('tag_id').notNull().references(() => tagSeries.id),
+  platform: text('platform').notNull(),               // taobao / pdd / douyin
+  shopId: text('shop_id'),                            // 平台店铺（多店铺预留）
+  platformCode: text('platform_code'),                // 该平台商品/SKU 编码
+  qty: integer('qty').notNull().default(0),           // 最近一次推送到平台的库存
+  buffer: integer('buffer').notNull().default(0),     // 安全缓冲：推送值 = max(0, 实物 - buffer)
+  syncStatus: text('sync_status').default(''),        // pending / synced / failed
+  lastSyncedAt: integer('last_synced_at'),
+  lastError: text('last_error'),
+  createdAt: integer('created_at').notNull().default(0),
+  updatedAt: integer('updated_at').notNull().default(0),
+}, (t) => [
+  uniqueIndex('uniq_tag_platform_shop').on(t.tagId, t.platform, t.shopId),
+])
+
+// 平台授权（OAuth token 管理）：appSecret/accessToken 仅服务端使用，接口一律掩码返回
+export const platformAuth = sqliteTable('platform_auth', {
+  id: text('id').primaryKey(),
+  platform: text('platform').notNull(),
+  shopId: text('shop_id'),
+  shopName: text('shop_name'),
+  appKey: text('app_key'),
+  appSecret: text('app_secret'),                      // 服务端存储，不返回前端
+  accessToken: text('access_token'),
+  refreshToken: text('refresh_token'),
+  expiresAt: integer('expires_at'),
+  status: text('status').notNull().default('unauthorized'), // unauthorized/authorized/expired/revoked
+  lastRefreshAt: integer('last_refresh_at'),
+  createdAt: integer('created_at').notNull().default(0),
+  updatedAt: integer('updated_at').notNull().default(0),
+}, (t) => [
+  uniqueIndex('uniq_auth_platform_shop').on(t.platform, t.shopId),
+])
+
+// 同步任务队列：推送/拉取失败自动重试（指数退避），解决 fire-and-forget 丢事件
+export const syncJobs = sqliteTable('sync_jobs', {
+  id: text('id').primaryKey(),
+  platform: text('platform').notNull(),
+  jobType: text('job_type').notNull(),                // push_stock / fetch_inventory / fetch_orders
+  tagId: text('tag_id'),
+  platformCode: text('platform_code'),
+  payload: text('payload'),                           // JSON 附加数据
+  status: text('status').notNull().default('pending'), // pending / running / success / failed
+  attempts: integer('attempts').notNull().default(0),
+  maxAttempts: integer('max_attempts').notNull().default(5),
+  lastError: text('last_error'),
+  nextRetryAt: integer('next_retry_at'),
+  createdAt: integer('created_at').notNull().default(0),
+  updatedAt: integer('updated_at').notNull().default(0),
+}, (t) => [
+  index('idx_sync_jobs_status').on(t.status),
+  index('idx_sync_jobs_platform').on(t.platform),
+])
+
+// 同步批次历史：每次拉取/覆盖/推送的记录，供对账与追溯
+export const syncBatches = sqliteTable('sync_batches', {
+  id: text('id').primaryKey(),
+  platform: text('platform').notNull(),
+  action: text('action').notNull(),                   // fetch / apply / push
+  totalCount: integer('total_count').notNull().default(0),
+  successCount: integer('success_count').notNull().default(0),
+  failedCount: integer('failed_count').notNull().default(0),
+  detail: text('detail'),                             // JSON 摘要
+  operator: text('operator'),
+  operatorId: text('operator_id'),
+  createdAt: integer('created_at').notNull().default(0),
 })

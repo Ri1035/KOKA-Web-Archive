@@ -164,6 +164,7 @@ export interface User {
   username: string
   displayName: string
   role: 'admin' | 'picker'
+  token?: string
 }
 
 export interface OperationLog {
@@ -240,6 +241,92 @@ export interface SyncDiffItem {
   localStock: number
   diff: number
   matchType: 'platformCode' | 'code' | 'unmatched'
+}
+
+// ============ v4.2 电商对接基建类型（迭代 A） ============
+
+// 平台授权状态（密钥/token 均掩码返回，明文不出服务端）
+export interface PlatformAuthView {
+  platform: PlatformId
+  name: string
+  shopId: string
+  shopName: string
+  appKey: string
+  appSecretMasked: string
+  hasSecret: boolean
+  accessTokenMasked: string
+  hasToken: boolean
+  status: string // unauthorized / authorized / expired / revoked
+  expiresAt: number | null
+  lastRefreshAt: number | null
+  updatedAt: number | null
+}
+
+// 各平台 OAuth 接入要点（可视化展示）
+export interface OauthGuideItem {
+  platform: PlatformId
+  authorizeUrl: string
+  docs: string
+  steps: string[]
+}
+
+export interface AuthorizeResult {
+  supported: boolean
+  url: string | null
+  note: string
+  docs?: string
+  steps?: string[]
+}
+
+// 分平台库存对照行（实物 vs 平台）
+export interface PlatformStockRow {
+  tagId: string
+  code: string
+  name: string
+  rackName: string | null
+  localStock: number
+  sku: string
+  skuTotal: number
+  buffer: number
+  platformQty: number | null
+  syncStatus: string
+  lastSyncedAt: number | null
+  lastError: string | null
+}
+
+// 同步任务（重试队列）
+export interface SyncJob {
+  id: string
+  platform: string
+  jobType: string
+  platformCode: string | null
+  tagId: string | null
+  status: string // pending / running / success / failed
+  attempts: number
+  maxAttempts: number
+  lastError: string | null
+  nextRetryAt: number | null
+  createdAt: number
+  updatedAt: number
+}
+
+export interface SyncJobStats {
+  pending: number
+  failed: number
+  success: number
+}
+
+// 同步批次历史
+export interface SyncBatch {
+  id: string
+  platform: string
+  action: string // fetch / apply / push
+  totalCount: number
+  successCount: number
+  failedCount: number
+  detail: string | null
+  operator: string | null
+  createdAt: number
 }
 
 export interface DashboardData {
