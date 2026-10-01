@@ -284,13 +284,13 @@
     $("#breadcrumb").innerHTML = '<span class="cur">首页</span>';
     $("#toc-wrap").style.display = "none";
     $("#pager").innerHTML = "";
-    let h = '<div class="home"><div class="hero"><h1>' + esc(KB.meta.title) + "</h1>";
+    let h = '<div class="home"><div class="hero"><img class="hero-logo" src="assets/img/logo.svg" alt="Vibe Coding 吉祥物" width="120" height="120" /><div class="hero-text"><h1>' + esc(KB.meta.title) + "</h1>";
     h += "<p>项目实战 + 交互设计词典：从 0 到 1 教程、AI 编程工具、完整产品项目，以及可直接复制给 AI 的动效与界面术语。</p>";
     h += '<div class="home-stats">' +
       '<div class="stat"><b>' + KB.meta.articleCount + '</b><span>篇文章</span></div>' +
       '<div class="stat"><b>' + (KB.meta.tableCount || 0) + '</b><span>个数据表</span></div>' +
       '<div class="stat"><b>' + (KB.meta.diagramCount || 0) + '</b><span>张流程图</span></div>' +
-      "</div></div><div class='section-cards'>";
+      "</div></div></div><div class='section-cards'>";
     sections.forEach(function (sec, i) {
       const firstArticle = flatArticles.find(function (a) { return sectionOf.get(a.id) === sec; });
       const nArticles = sec.tree ? countArticles(sec.tree) : 0;
