@@ -1,0 +1,457 @@
+/* Vibe Coding knowledge base — static reader */
+(function () {
+  "use strict";
+  const KB = window.KB_DATA;
+  if (!KB) { document.getElementById("content").innerHTML = "<p>数据加载失败。</p>"; return; }
+
+  /* ---------- helpers ---------- */
+  const esc = (s) => String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  const escAttr = esc;
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+
+  /* ---------- flatten / index ---------- */
+  const sections = KB.sections || [];
+  const nodeById = new Map();
+  const parentOf = new Map();
+  const sectionOf = new Map();
+  const pathOf = new Map();
+  const flatArticles = [];
+
+  function walk(node, section, ancestors) {
+    nodeById.set(node.id, node);
+    sectionOf.set(node.id, section);
+    pathOf.set(node.id, ancestors.slice());
+    (node.children || []).forEach(function (ch) {
+      parentOf.set(ch.id, node.id);
+      walk(ch, section, ancestors.concat([node]));
+    });
+    if (node.type === "article") flatArticles.push(node);
+  }
+  sections.forEach(function (sec) {
+    const root = sec.tree;
+    if (root) {
+      nodeById.set(root.id, root);
+      sectionOf.set(root.id, sec);
+      pathOf.set(root.id, []);
+      (root.children || []).forEach(function (ch) {
+        parentOf.set(ch.id, root.id);
+        walk(ch, sec, [root]);
+      });
+    }
+  });
+
+  /* ---------- markdown ---------- */
+  const renderer = new marked.Renderer();
+  renderer.code = function (obj) {
+    const text = (obj && obj.text != null) ? obj.text : obj;
+    const lang = (obj && obj.lang) || "";
+    return '<div class="code-wrap">' +
+      (lang ? '<span class="lang-tag">' + esc(lang) + "</span>" : "") +
+      '<pre><code' + (lang ? ' class="language-' + escAttr(lang) + '"' : "") + ">" +
+      esc(text).replace(/\n$/, "") +
+      "</code></pre>" +
+      '<button class="copy-btn" type="button">复制</button></div>';
+  };
+  renderer.codespan = function (code) {
+    const text = (code && code.text != null) ? code.text : code;
+    return "<code>" + esc(text) + "</code>";
+  };
+  marked.setOptions({ gfm: true, breaks: false, headerIds: false, mangle: false, renderer: renderer });
+
+  function renderSheet(key) {
+    const t = KB.tables && KB.tables[key];
+    if (!t) return '<div class="table-wrap"><table><tbody><tr><td>（表格数据缺失：' + esc(key) + "）</td></tr></tbody></table></div>";
+    const heads = t.headers || [];
+    const longCol = heads.map(function (h) { return /话术|描述|提示|prompt|说明|文案|示例|内容/i.test(h || ""); });
+    let h = '<div class="table-wrap"><table><thead><tr>';
+    heads.forEach(function (c) { h += "<th>" + esc(c).replace(/\n/g, "<br>") + "</th>"; });
+    h += "</tr></thead><tbody>";
+    (t.rows || []).forEach(function (row) {
+      h += "<tr>";
+      row.forEach(function (cell, i) {
+        const txt = cell == null ? "" : String(cell);
+        const copyable = longCol[i] || txt.length >= 24;
+        h += '<td' + (copyable ? ' class="copyable"' : "") + ">" +
+          esc(txt).replace(/\n/g, "<br>") +
+          (copyable && txt.trim() ? '<button class="copy-cell-btn" type="button">复制</button>' : "") +
+          "</td>";
+      });
+      h += "</tr>";
+    });
+    return h + "</tbody></table></div>";
+  }
+
+  function extCard(kind, title, url) {
+    const badge = kind === "figma" ? "Figma" : "演示";
+    const label = kind === "figma" ? "在 Figma 中打开设计稿" : "在新窗口打开在线演示";
+    return '\n\n<a class="ext-card ' + kind + '" href="' + escAttr(url) +
+      '" target="_blank" rel="noopener noreferrer"><span class="ext-badge">' + badge +
+      '</span><span class="ext-meta"><b>' + esc(title) + "</b><span>" + label +
+      '</span></span><span class="ext-go">→</span></a>\n\n';
+  }
+
+  function prepareMarkdown(md) {
+    let s = md || "";
+    // mermaid diagrams
+    s = s.replace(/\{\{MERMAID\|([\s\S]*?)\}\}/g, function (_, code) {
+      const src = code.trim();
+      return '\n\n<div class="diagram"><pre class="mermaid">' + esc(src) + "</pre></div>\n\n";
+    });
+    // inline tables
+    s = s.replace(/\{\{SHEET\|([^}]+)\}\}/g, function (_, key) {
+      return "\n\n" + renderSheet(key.trim()) + "\n\n";
+    });
+    // callout
+    s = s.replace(/\{\{CALLOUT\|([^}]*)\}\}/g, function (_, ico) {
+      return '\n\n<div class="callout"><span class="callout-ico">' + (ico || "💡") +
+        '</span><div class="callout-body">\n\n';
+    });
+    s = s.replace(/\{\{\/CALLOUT\}\}/g, "\n\n</div></div>\n\n");
+    // columns
+    s = s.replace(/\{\{COLUMNS\}\}/g, "\n\n<div class=\"columns\">\n\n");
+    s = s.replace(/\{\{\/COLUMNS\}\}/g, "\n\n</div>\n\n");
+    s = s.replace(/\{\{COL\|([0-9.]+)\}\}/g, function (_, w) {
+      return '\n\n<div class="col" style="flex-grow:' + Number(w) + ';flex-basis:0;min-width:220px">\n\n';
+    });
+    s = s.replace(/\{\{\/COL\}\}/g, "\n\n</div>\n\n");
+    // external cards
+    s = s.replace(/\{\{EMBED\|([^|]*)\|([^}]+)\}\}/g, function (_, t, u) { return extCard("figma", t.trim(), u.trim()); });
+    s = s.replace(/\{\{LINK\|([^|]*)\|([^}]+)\}\}/g, function (_, t, u) { return extCard("demo", t.trim(), u.trim()); });
+    // strip any leftover unknown placeholders
+    s = s.replace(/\{\{[A-Z_]+[^}]*\}\}/g, "");
+    return s;
+  }
+
+  function renderMarkdown(md) {
+    return marked.parse(prepareMarkdown(md));
+  }
+
+  /* ---------- mermaid ---------- */
+  let mmdSeq = 0;
+  if (window.mermaid) {
+    mermaid.initialize({
+      startOnLoad: false, securityLevel: "loose", theme: "base",
+      useMaxWidth: false,
+      fontFamily: 'inherit',
+      flowchart: { useMaxWidth: false, htmlLabels: true, curve: "basis", nodeSpacing: 42, rankSpacing: 48 },
+      themeVariables: {
+        primaryColor: "#f6e7e0", primaryBorderColor: "#c0573a", primaryTextColor: "#2b2620",
+        lineColor: "#a99f8f", secondaryColor: "#f1e9dc", tertiaryColor: "#fffdf9",
+        edgeLabelBackground: "#fffdf9", fontSize: "14px"
+      }
+    });
+  }
+  async function renderDiagrams(container) {
+    if (!window.mermaid) return;
+    const nodes = $$("pre.mermaid", container);
+    for (const node of nodes) {
+      const src = node.textContent.trim();
+      const wrap = node.closest(".diagram");
+      let ok = false;
+      try { ok = await mermaid.parse(src); } catch (e) { ok = false; }
+      if (ok) {
+        try {
+          const id = "mmd-" + Date.now() + "-" + mmdSeq++;
+          const out = await mermaid.render(id, src);
+          node.outerHTML = '<div class="mermaid">' + out.svg + "</div>";
+          continue;
+        } catch (e) { /* fall through */ }
+      }
+      if (wrap) wrap.classList.add("is-fallback");
+      node.outerHTML = '<pre class="mermaid-src">' + esc(src) + "</pre>";
+    }
+  }
+
+  /* ---------- sidebar ---------- */
+  function buildSidebar() {
+    const nav = $("#side-nav");
+    let html = "";
+    sections.forEach(function (sec) {
+      html += '<div class="side-section"><div class="side-section-title">' + esc(sec.name) + "</div>";
+      const root = sec.tree;
+      (root ? root.children || [] : []).forEach(function (n) { html += sideNode(n); });
+      html += "</div>";
+    });
+    nav.innerHTML = html;
+  }
+  function sideNode(node) {
+    if (node.type === "group") {
+      let h = '<div class="side-group" data-group="' + node.id + '">';
+      h += '<button class="group-head" type="button"><span class="twist">▼</span><span class="gname">' + esc(node.title) + "</span></button>";
+      h += '<div class="group-kids">';
+      (node.children || []).forEach(function (c) { h += sideNode(c); });
+      h += "</div></div>";
+      return h;
+    }
+    return '<div class="side-leaf"><a class="side-link" data-id="' + node.id + '" href="#/a/' + node.id + '">' + esc(node.title) + "</a></div>";
+  }
+  function highlightSide(id) {
+    $$(".side-link").forEach(function (a) { a.classList.toggle("active", a.dataset.id === id); });
+    $$(".side-group").forEach(function (g) {
+      const has = g.querySelector('.side-link[data-id="' + id + '"]');
+      g.classList.toggle("collapsed", false);
+    });
+  }
+
+  /* ---------- breadcrumb ---------- */
+  function crumbs(node) {
+    const path = pathOf.get(node.id) || [];
+    let h = '<a href="#/">首页</a>';
+    // path[0] 是板块根节点（名称即板块名），直接用路径避免板块名重复
+    path.forEach(function (p) { h += '<span class="sep">/</span>' + esc(p.title); });
+    h += '<span class="sep">/</span><span class="cur">' + esc(node.title) + "</span>";
+    return h;
+  }
+
+  /* ---------- toc ---------- */
+  let tocObserver = null;
+  function buildTOC(articleEl) {
+    const wrap = $("#toc-wrap"), toc = $("#toc");
+    const heads = $$("h2, h3", articleEl).filter(function (h) { return h.textContent.trim(); });
+    if (heads.length < 2) { wrap.style.display = "none"; toc.innerHTML = ""; return; }
+    wrap.style.display = "";
+    let h = '<div class="toc-title">本页目录</div>';
+    heads.forEach(function (hd, i) {
+      const id = "sec-" + i + "-" + encodeURIComponent(hd.textContent.trim().slice(0, 12));
+      hd.id = id; hd.style.scrollMarginTop = "84px";
+      h += '<a class="' + (hd.tagName === "H3" ? "lvl3" : "lvl2") + '" data-toc href="#/a/' +
+        currentId() + '" data-target="' + id + '">' + esc(hd.textContent.trim()) + "</a>";
+    });
+    toc.innerHTML = h;
+    $$("a[data-target]", toc).forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        const tgt = document.getElementById(a.dataset.target);
+        if (tgt) tgt.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+    if (tocObserver) tocObserver.disconnect();
+    tocObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          $$("a[data-target]", toc).forEach(function (a) {
+            a.classList.toggle("active", a.dataset.target === en.target.id);
+          });
+        }
+      });
+    }, { rootMargin: "-80px 0px -70% 0px", threshold: 0 });
+    heads.forEach(function (hd) { tocObserver.observe(hd); });
+  }
+
+  /* ---------- pager ---------- */
+  function buildPager(node) {
+    const idx = flatArticles.findIndex(function (a) { return a.id === node.id; });
+    const p = flatArticles[idx - 1], n = flatArticles[idx + 1];
+    const card = function (x, label, next) {
+      if (!x) return '<span style="flex:1"></span>';
+      return '<a class="' + (next ? "next" : "prev") + '" href="#/a/' + x.id + '">' +
+        '<span class="pager-label">' + label + "</span>" +
+        '<span class="pager-title">' + esc(x.title) + "</span></a>";
+    };
+    $("#pager").innerHTML = card(p, "← 上一篇", false) + card(n, "下一篇 →", true);
+  }
+
+  /* ---------- home ---------- */
+  function countArticles(node) {
+    let n = node.type === "article" ? 1 : 0;
+    (node.children || []).forEach(function (c) { n += countArticles(c); });
+    return n;
+  }
+  function renderHome() {
+    $("#breadcrumb").innerHTML = '<span class="cur">首页</span>';
+    $("#toc-wrap").style.display = "none";
+    $("#pager").innerHTML = "";
+    let h = '<div class="home"><div class="hero"><h1>' + esc(KB.meta.title) + "</h1>";
+    h += "<p>项目实战 + 交互设计词典：从 0 到 1 教程、AI 编程工具、完整产品项目，以及可直接复制给 AI 的动效与界面术语。</p>";
+    h += '<div class="home-stats">' +
+      '<div class="stat"><b>' + KB.meta.articleCount + '</b><span>篇文章</span></div>' +
+      '<div class="stat"><b>' + (KB.meta.tableCount || 0) + '</b><span>个数据表</span></div>' +
+      '<div class="stat"><b>' + (KB.meta.diagramCount || 0) + '</b><span>张流程图</span></div>' +
+      "</div></div><div class='section-cards'>";
+    sections.forEach(function (sec, i) {
+      const firstArticle = flatArticles.find(function (a) { return sectionOf.get(a.id) === sec; });
+      const nArticles = sec.tree ? countArticles(sec.tree) : 0;
+      const nGroups = (sec.tree && sec.tree.children || []).length;
+      h += '<a class="section-card" href="#/a/' + (firstArticle ? firstArticle.id : "") + '">' +
+        '<div class="idx">板块 0' + (i + 1) + "</div><h2>" + esc(sec.name) + "</h2>" +
+        "<p>" + esc(sec.subtitle || "") + "</p>" +
+        '<div class="meta"><span>' + nArticles + " 篇</span><span>" + nGroups + " 个分类</span></div></a>";
+    });
+    h += "</div></div>";
+    $("#content").innerHTML = h;
+    document.title = KB.meta.title;
+    closeDrawer();
+  }
+
+  /* ---------- article ---------- */
+  function currentId() {
+    const m = location.hash.match(/^#\/a\/([^?#]+)/);
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+  function renderArticle(id) {
+    const node = nodeById.get(id);
+    if (!node || node.type !== "article") { location.hash = "#/"; return; }
+    $("#breadcrumb").innerHTML = crumbs(node);
+    let h = '<div class="article-head"><h1>' + esc(node.title) + "</h1></div>";
+    h += '<div class="article-body">' + renderMarkdown(node.content || "") + "</div>";
+    $("#content").innerHTML = h;
+    const body = $(".article-body", $("#content"));
+    buildTOC(body);
+    buildPager(node);
+    renderDiagrams(body);
+    highlightSide(id);
+    document.title = node.title + " · Vibe Coding";
+    window.scrollTo({ top: 0 });
+    closeDrawer();
+  }
+
+  function route() {
+    const id = currentId();
+    if (id) renderArticle(id); else renderHome();
+  }
+
+  /* ---------- copy ---------- */
+  async function copyText(txt) {
+    try { await navigator.clipboard.writeText(txt); return true; }
+    catch (e) {
+      const ta = document.createElement("textarea");
+      ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+      ta.remove(); return ok;
+    }
+  }
+  document.addEventListener("click", function (e) {
+    const codeBtn = e.target.closest(".copy-btn");
+    if (codeBtn) {
+      const code = $("pre code", codeBtn.closest(".code-wrap"));
+      copyText(code ? code.textContent : "").then(function (ok) {
+        codeBtn.textContent = ok ? "已复制" : "复制失败";
+        codeBtn.classList.toggle("done", ok);
+        setTimeout(function () { codeBtn.textContent = "复制"; codeBtn.classList.remove("done"); }, 1400);
+      });
+      return;
+    }
+    const cellBtn = e.target.closest(".copy-cell-btn");
+    if (cellBtn) {
+      const td = cellBtn.closest("td");
+      const txt = td ? td.textContent.replace(/\s*复制$/, "") : "";
+      copyText(txt).then(function (ok) {
+        cellBtn.textContent = ok ? "已复制" : "复制失败";
+        setTimeout(function () { cellBtn.textContent = "复制"; }, 1200);
+      });
+    }
+  });
+
+  /* ---------- search ---------- */
+  function plainText(md) {
+    return (md || "")
+      .replace(/\{\{MERMAID\|[\s\S]*?\}\}/g, " ")
+      .replace(/\{\{SHEET\|[^}]+\}\}/g, " 数据表 ")
+      .replace(/\{\{[#\/A-Z_]+\|[^}]*\}\}/g, " ")
+      .replace(/\{\{\/?[A-Z_]+\}\}/g, " ")
+      .replace(/```[\s\S]*?```/g, " ")
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/[#>*`_~|{}]/g, " ")
+      .replace(/\s+/g, " ").trim();
+  }
+  const searchIndex = flatArticles.map(function (a) {
+    const sec = sectionOf.get(a.id);
+    const path = pathOf.get(a.id) || [];
+    return {
+      id: a.id, title: a.title,
+      crumb: (sec ? sec.name + " · " : "") + path.map(function (p) { return p.title; }).join(" / "),
+      plain: plainText(a.content)
+    };
+  });
+  const searchOverlay = $("#searchOverlay"), searchInput = $("#searchInput"), searchResults = $("#searchResults");
+  let selIdx = 0, curResults = [];
+  function openSearch() { searchOverlay.hidden = false; searchInput.value = ""; runSearch(""); setTimeout(function () { searchInput.focus(); }, 30); }
+  function closeSearch() { searchOverlay.hidden = true; }
+  function highlight(str, q) {
+    if (!q) return esc(str.slice(0, 90));
+    const i = str.toLowerCase().indexOf(q.toLowerCase());
+    if (i < 0) return esc(str.slice(0, 90));
+    const s = Math.max(0, i - 34);
+    return (s > 0 ? "…" : "") + esc(str.slice(s, i)) + "<mark>" + esc(str.slice(i, i + q.length)) + "</mark>" + esc(str.slice(i + q.length, i + q.length + 70));
+  }
+  function runSearch(q) {
+    q = q.trim();
+    curResults = [];
+    if (q) {
+      const ql = q.toLowerCase();
+      searchIndex.forEach(function (it) {
+        const ti = it.title.toLowerCase().indexOf(ql);
+        const pi = it.plain.toLowerCase().indexOf(ql);
+        if (ti >= 0 || pi >= 0) curResults.push({ it: it, pos: ti >= 0 ? ti : pi, titleHit: ti >= 0 });
+      });
+      curResults.sort(function (a, b) { return (b.titleHit - a.titleHit) || (a.pos - b.pos); });
+      curResults = curResults.slice(0, 30);
+    }
+    selIdx = 0;
+    if (!q) {
+      searchResults.innerHTML = '<div class="search-empty">输入关键词，跨全部文章搜索标题与正文（Ctrl/⌘ + K）</div>';
+      return;
+    }
+    if (!curResults.length) { searchResults.innerHTML = '<div class="search-empty">没有找到相关内容</div>'; return; }
+    searchResults.innerHTML = curResults.map(function (r, i) {
+      return '<button class="search-item' + (i === selIdx ? " sel" : "") + '" data-i="' + i + '" type="button">' +
+        '<div class="si-crumb">' + esc(r.it.crumb) + "</div>" +
+        '<div class="si-title">' + highlight(r.it.title, q) + "</div>" +
+        '<div class="si-snip">' + highlight(r.it.plain, q) + "</div></button>";
+    }).join("");
+  }
+  searchInput.addEventListener("input", function () { runSearch(searchInput.value); });
+  searchInput.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowDown") { e.preventDefault(); selIdx = Math.min(selIdx + 1, curResults.length - 1); paintSel(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); selIdx = Math.max(selIdx - 1, 0); paintSel(); }
+    else if (e.key === "Enter") { const r = curResults[selIdx]; if (r) { location.hash = "#/a/" + r.it.id; closeSearch(); } }
+    else if (e.key === "Escape") closeSearch();
+  });
+  searchResults.addEventListener("click", function (e) {
+    const b = e.target.closest(".search-item");
+    if (b) { const r = curResults[Number(b.dataset.i)]; if (r) { location.hash = "#/a/" + r.it.id; closeSearch(); } }
+  });
+  function paintSel() {
+    $$(".search-item", searchResults).forEach(function (b, i) { b.classList.toggle("sel", i === selIdx); });
+    const s = $(".search-item.sel", searchResults); if (s) s.scrollIntoView({ block: "nearest" });
+  }
+  $("#searchOpen").addEventListener("click", openSearch);
+  $("#searchOpenTop").addEventListener("click", openSearch);
+  $("#searchClose").addEventListener("click", closeSearch);
+  searchOverlay.addEventListener("click", function (e) { if (e.target === searchOverlay) closeSearch(); });
+  document.addEventListener("keydown", function (e) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openSearch(); }
+    else if (e.key === "Escape" && !searchOverlay.hidden) closeSearch();
+  });
+
+  /* ---------- mobile drawer ---------- */
+  const sidebar = $("#sidebar"), mask = $("#sidebarMask");
+  function closeDrawer() { sidebar.classList.remove("open"); mask.classList.remove("show"); }
+  $("#menuBtn").addEventListener("click", function () { sidebar.classList.add("open"); mask.classList.add("show"); });
+  mask.addEventListener("click", closeDrawer);
+  $("#side-nav").addEventListener("click", function (e) {
+    const gh = e.target.closest(".group-head");
+    if (gh) { gh.closest(".side-group").classList.toggle("collapsed"); }
+  });
+  $("#brand").addEventListener("click", function () { location.hash = "#/"; });
+
+  /* ---------- progress ---------- */
+  const bar = $("#progress-bar");
+  window.addEventListener("scroll", function () {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + "%";
+  }, { passive: true });
+
+  /* ---------- boot ---------- */
+  buildSidebar();
+  $("#side-count").textContent = KB.meta.articleCount + " 篇 · " + (KB.meta.tableCount || 0) + " 表 · " + (KB.meta.diagramCount || 0) + " 图";
+  window.addEventListener("hashchange", route);
+  if (!location.hash) location.hash = "#/";
+  route();
+})();
