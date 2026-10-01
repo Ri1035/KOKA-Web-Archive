@@ -2,6 +2,24 @@
 
 本项目遵循语义化版本。
 
+## v1.7.0 — 可交互动效扩到 37 个（Hover / Cursor / Button / Card / List / 缓动 / 滚动）
+
+### 新增（在 v1.6.0 的 21 个上再加 16 个）
+- **Hover 反馈**：图片放大 Image Zoom、下划线展开 Underline Slide、3D 倾斜 Tilt、聚光灯 Spotlight、边框发光 Border Glow。
+- **Cursor**：光标跟随 Cursor Follow（圆环带延迟插值跟随）。
+- **Button**：按压反馈 Press Feedback、成功按钮 Success Button（点击→加载→打勾）、长按确认 Hold to Confirm（进度走完才执行，松开可取消）。
+- **Card / List**：翻转卡片 Flip Card、卡片展开 Card Expand、列表侧滑操作 Swipe Action。
+- **Motion System**：缓动对比 Easing（ease-in / out / in-out / linear 四方块同时出发同时到达，直观看出手感差异）。
+- **滚动类**：视差滚动 Parallax（背景层慢速）、滚动隐藏顶栏 Hide on Scroll、回到顶部 Back to Top（滚动出现按钮、点击平滑回顶并停止自驱动）。
+
+### 修复
+- 修复 Hide on Scroll 在自动演示时因方向阈值大于每帧步长而不触发隐藏的问题（阈值收紧到 0.6px）。
+- 修复 Back to Top 在自动滚动未停止时点击回顶会被顶回去的问题：点击回顶先取消自驱动再平滑滚动。
+
+### 说明
+- 仍只追加 `assets/cases.js`（DEMOS + 术语映射），未改动任何原始表格数据；37 个动效术语与表格第一列逐一核对、零孤儿，第一部分正文内共 33 个播放器。
+- 全部为页内固定框体（桌面 280px / 移动 240px），无 iframe、无外部资源，移动端 390px 零横向溢出。
+
 ## v1.6.0 — 全站内容审查补正 + 标题去重 + 动效扩到 21 个
 
 ### 内容补正（不改原始事实，仅补全与清理）

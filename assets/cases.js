@@ -438,6 +438,413 @@
           else { st.raf = null; }
         })();
       }
+    },
+
+    imagezoom: {
+      title: "图片放大 Image Zoom",
+      hint: "播放后悬停图片，在容器内放大、超出裁剪",
+      body: '<div class="iz"><div class="ph"><span class="tag">HOVER</span></div></div>',
+      css:
+        "%S%{display:grid;place-items:center}" +
+        "%S% .iz{width:230px;height:150px;border-radius:14px;overflow:hidden;border:1px solid #e7dfd2}" +
+        "%S% .ph{width:100%;height:100%;display:grid;place-items:center;" +
+        "background:linear-gradient(135deg,#d9cbb2,#b7c6bb);transition:transform .35s cubic-bezier(.2,.8,.25,1)}" +
+        "%S% .tag{font-size:12px;letter-spacing:2px;color:#5d554b;background:rgba(255,255,255,.7);padding:4px 10px;border-radius:20px}" +
+        "%S%.playing .iz:hover .ph{transform:scale(1.12)}"
+    },
+
+    underlineslide: {
+      title: "下划线展开 Underline Slide",
+      hint: "播放后悬停链接，下划线从左向右展开",
+      body: '<a class="ul" href="javascript:void(0)">悬停查看下划线动画</a>',
+      css:
+        "%S%{display:grid;place-items:center}" +
+        "%S% .ul{position:relative;font-size:17px;font-weight:600;color:#3f6f5b;text-decoration:none;padding:4px 2px}" +
+        "%S% .ul::after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:#3f6f5b;" +
+        "transform:scaleX(0);transform-origin:left center;transition:transform .3s cubic-bezier(.2,.8,.25,1)}" +
+        "%S%.playing .ul:hover::after{transform:scaleX(1)}"
+    },
+
+    tilt: {
+      title: "3D 倾斜 Tilt",
+      hint: "播放后在卡片上移动鼠标，卡片随光标做轻微 3D 倾斜",
+      body: '<div class="tl"><h4>3D Tilt Card</h4><p>跟随鼠标的立体倾斜</p></div>',
+      css:
+        "%S%{display:grid;place-items:center;perspective:800px}" +
+        "%S% .tl{width:230px;border-radius:16px;padding:24px;background:#fffdf9;border:1px solid #e7dfd2;" +
+        "box-shadow:0 18px 40px -22px rgba(60,45,20,.5);transform-style:preserve-3d;" +
+        "transition:transform .12s ease-out;will-change:transform}" +
+        "%S% .tl h4{margin:0 0 8px;color:#3c352b;font-size:16px}" +
+        "%S% .tl p{margin:0;color:#8b8175;font-size:13px}",
+      mount: function (box, cv) {
+        var card = cv.querySelector(".tl");
+        cv.addEventListener("mousemove", function (e) {
+          if (!cv.classList.contains("playing")) return;
+          var r = card.getBoundingClientRect();
+          var px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
+          card.style.transform = "rotateY(" + (px * 12) + "deg) rotateX(" + (-py * 12) + "deg)";
+        });
+        cv.addEventListener("mouseleave", function () { card.style.transform = ""; });
+      },
+      play: function (box, cv) { cv.classList.add("playing"); },
+      pause: function (box, cv) { cv.classList.remove("playing"); cv.querySelector(".tl").style.transform = ""; },
+      replay: function (box, cv) { cv.classList.add("playing"); }
+    },
+
+    spotlight: {
+      title: "聚光灯 Spotlight",
+      hint: "播放后在卡片上移动，鼠标位置浮现径向光晕",
+      body: '<div class="sp2"><h4>Spotlight Card</h4><p>移动鼠标感受光晕跟随</p></div>',
+      css:
+        "%S%{display:grid;place-items:center}" +
+        "%S% .sp2{position:relative;width:235px;border-radius:16px;padding:26px;background:#2b2620;overflow:hidden}" +
+        "%S% .sp2::before{content:'';position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity .25s;" +
+        "background:radial-gradient(180px circle at var(--mx,50%) var(--my,50%),rgba(120,180,150,.35),transparent 65%)}" +
+        "%S% .sp2 h4{position:relative;margin:0 0 8px;color:#f3ede2;font-size:16px}" +
+        "%S% .sp2 p{position:relative;margin:0;color:#b6ac9e;font-size:13px}" +
+        "%S%.playing .sp2::before{opacity:1}",
+      mount: function (box, cv) {
+        var card = cv.querySelector(".sp2");
+        cv.addEventListener("mousemove", function (e) {
+          if (!cv.classList.contains("playing")) return;
+          var r = card.getBoundingClientRect();
+          card.style.setProperty("--mx", (e.clientX - r.left) + "px");
+          card.style.setProperty("--my", (e.clientY - r.top) + "px");
+        });
+      },
+      play: function (box, cv) { cv.classList.add("playing"); },
+      pause: function (box, cv) { cv.classList.remove("playing"); },
+      replay: function (box, cv) { cv.classList.add("playing"); }
+    },
+
+    borderglow: {
+      title: "边框发光 Border Glow",
+      hint: "播放后悬停，边框出现柔和高亮",
+      body: '<div class="bgc"><h4>Glow Border</h4><p>悬停聚焦当前卡片</p></div>',
+      css:
+        "%S%{display:grid;place-items:center}" +
+        "%S% .bgc{width:230px;border-radius:16px;padding:22px;background:#fffdf9;border:1px solid #e7dfd2;" +
+        "transition:border-color .25s,box-shadow .25s,transform .25s}" +
+        "%S% .bgc h4{margin:0 0 6px;color:#3c352b;font-size:15px}" +
+        "%S% .bgc p{margin:0;color:#8b8175;font-size:13px}" +
+        "%S%.playing .bgc:hover{border-color:#7fb39c;transform:translateY(-3px);" +
+        "box-shadow:0 0 0 4px rgba(63,111,91,.12),0 18px 34px -20px rgba(63,111,91,.6)}"
+    },
+
+    cursorfollow: {
+      title: "光标跟随 Cursor Follow",
+      hint: "播放后在框内移动鼠标，圆环带延迟地跟随",
+      body: '<span class="cf-ring"></span><span class="cf-tip">在此移动</span>',
+      css:
+        "%S%{display:grid;place-items:center;background:#f7f2e9;border-radius:12px}" +
+        "%S%.playing{cursor:none}" +
+        "%S% .cf-ring{position:absolute;top:0;left:0;width:34px;height:34px;border-radius:50%;" +
+        "border:1.5px solid rgba(63,111,91,.55);pointer-events:none;opacity:0;margin:-17px 0 0 -17px;z-index:3}" +
+        "%S% .cf-tip{color:#9a9082;font-size:13px;pointer-events:none}" +
+        "%S%.playing .cf-ring{opacity:1}" +
+        "%S%.playing .cf-tip{opacity:0}",
+      mount: function (box, cv) {
+        var ring = cv.querySelector(".cf-ring");
+        var tx = cv.clientWidth / 2, ty = cv.clientHeight / 2, rx = tx, ry = ty, raf = null, active = false;
+        function loop() {
+          rx += (tx - rx) * .16; ry += (ty - ry) * .16;
+          ring.style.left = rx + "px"; ring.style.top = ry + "px";
+          if (Math.abs(tx - rx) > .3 || Math.abs(ty - ry) > .3) { raf = requestAnimationFrame(loop); }
+          else { raf = null; }
+        }
+        cv.addEventListener("mousemove", function (e) {
+          if (!cv.classList.contains("playing")) return;
+          var r = cv.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top;
+          if (!raf) raf = requestAnimationFrame(loop);
+        });
+        cv.addEventListener("mouseleave", function () { active = false; });
+      },
+      play: function (box, cv) { cv.classList.add("playing"); },
+      pause: function (box, cv) { cv.classList.remove("playing"); cv.style.cursor = ""; },
+      replay: function (box, cv) { cv.classList.add("playing"); }
+    },
+
+    pressfeedback: {
+      title: "按压反馈 Press Feedback",
+      hint: "播放后按住按钮，按钮轻微缩小模拟物理按压",
+      body: '<button class="pf" type="button">按住我 Press</button>',
+      css:
+        "%S%{display:grid;place-items:center}" +
+        "%S% .pf{padding:14px 30px;border:0;border-radius:12px;background:#5d554b;color:#fff;font-size:15px;" +
+        "font-weight:600;cursor:pointer;box-shadow:0 8px 20px -10px rgba(60,45,20,.6);" +
+        "transition:transform .08s ease,box-shadow .08s ease}" +
+        "%S%.playing .pf:active{transform:scale(.94);box-shadow:0 3px 10px -8px rgba(60,45,20,.6)}"
+    },
+
+    successbutton: {
+      title: "成功按钮 Success Button",
+      hint: "点击提交：按钮先转加载，随后变成成功打勾",
+      body: '<button class="sbtn" type="button"><span class="slabel">提交订单</span><span class="sspin"></span><span class="sok">✓</span></button>',
+      css:
+        "%S%{display:grid;place-items:center}" +
+        "%S% .sbtn{position:relative;min-width:150px;height:48px;padding:0 22px;border:0;border-radius:12px;" +
+        "background:#5d554b;color:#fff;font-size:15px;font-weight:600;cursor:pointer;overflow:hidden;transition:background .3s}" +
+        "%S% .slabel{transition:opacity .2s}" +
+        "%S% .sspin{position:absolute;top:50%;left:50%;width:18px;height:18px;margin:-9px 0 0 -9px;" +
+        "border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;opacity:0}" +
+        "%S% .sok{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;color:#fff;opacity:0;transform:scale(.4)}" +
+        "%S%.playing .sbtn.loading{cursor:default}" +
+        "%S%.playing .sbtn.loading .slabel{opacity:0}" +
+        "%S%.playing .sbtn.loading .sspin{opacity:1;animation:k-sspin .8s linear infinite}" +
+        "%S%.playing .sbtn.done{background:#3f6f5b;cursor:default}" +
+        "%S%.playing .sbtn.done .slabel{opacity:0}" +
+        "%S%.playing .sbtn.done .sok{opacity:1;animation:k-sok .35s cubic-bezier(.34,1.56,.64,1) forwards}" +
+        "@keyframes k-sspin{to{transform:rotate(360deg)}}" +
+        "@keyframes k-sok{to{transform:scale(1)}}",
+      mount: function (box, cv) {
+        var b = cv.querySelector(".sbtn"), timer = null;
+        b.addEventListener("click", function () {
+          if (!cv.classList.contains("playing")) return;
+          if (b.classList.contains("loading") || b.classList.contains("done")) return;
+          b.classList.add("loading");
+          timer = setTimeout(function () { b.classList.remove("loading"); b.classList.add("done"); }, 1100);
+        });
+        cv._sbReset = function () { clearTimeout(timer); b.classList.remove("loading", "done"); };
+      },
+      play: function (box, cv) { cv.classList.add("playing"); },
+      pause: function (box, cv) { cv.classList.remove("playing"); },
+      replay: function (box, cv) { cv.classList.add("playing"); cv._sbReset(); }
+    },
+
+    holdconfirm: {
+      title: "长按确认 Hold to Confirm",
+      hint: "播放后长按按钮，进度走完才执行，松开可取消",
+      body: '<button class="hc" type="button"><span class="hc-fill"></span><span class="hc-tx">长按确认删除</span></button>',
+      css:
+        "%S%{display:grid;place-items:center}" +
+        "%S% .hc{position:relative;width:210px;height:50px;border:0;border-radius:12px;overflow:hidden;" +
+        "background:#5d554b;color:#fff;font-size:15px;font-weight:600;cursor:pointer;user-select:none;-webkit-user-select:none}" +
+        "%S% .hc-fill{position:absolute;inset:0 auto 0 0;width:0;background:#a4462f;z-index:0}" +
+        "%S% .hc-tx{position:relative;z-index:1}" +
+        "%S%.playing .hc.holding .hc-fill{animation:k-hfill 1.1s linear forwards}" +
+        "%S%.playing .hc.confirmed{background:#a4462f;cursor:default}" +
+        "@keyframes k-hfill{from{width:0}to{width:100%}}",
+      mount: function (box, cv) {
+        var b = cv.querySelector(".hc"), fill = cv.querySelector(".hc-fill"), tx = cv.querySelector(".hc-tx"), done = false, timer = null;
+        function start(e) {
+          if (!cv.classList.contains("playing") || done) return;
+          e.preventDefault();
+          b.classList.add("holding");
+          fill.addEventListener("animationend", function () {
+            if (b.classList.contains("holding") && !done) {
+              done = true; b.classList.remove("holding"); b.classList.add("confirmed"); tx.textContent = "已确认删除";
+            }
+          });
+        }
+        function cancel() { if (!done) b.classList.remove("holding"); fill.style.animation = "none"; void fill.offsetWidth; fill.style.animation = ""; }
+        b.addEventListener("pointerdown", start);
+        b.addEventListener("pointerup", cancel);
+        b.addEventListener("pointerleave", cancel);
+        cv._hcReset = function () { done = false; b.classList.remove("holding", "confirmed"); tx.textContent = "长按确认删除"; fill.style.animation = "none"; void fill.offsetWidth; fill.style.animation = ""; };
+      },
+      play: function (box, cv) { cv.classList.add("playing"); },
+      pause: function (box, cv) { cv.classList.remove("playing"); },
+      replay: function (box, cv) { cv.classList.add("playing"); cv._hcReset(); }
+    },
+
+    flipcard: {
+      title: "翻转卡片 Flip Card",
+      hint: "播放后点击卡片，正反面绕 Y 轴翻转",
+      body: '<div class="fc"><div class="fc-in"><div class="fc-face fc-front">点击翻转</div><div class="fc-face fc-back">背面内容 ✦</div></div></div>',
+      css:
+        "%S%{display:grid;place-items:center;perspective:900px}" +
+        "%S% .fc{width:220px;height:130px;cursor:pointer}" +
+        "%S% .fc-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;" +
+        "transition:transform .6s cubic-bezier(.2,.8,.25,1)}" +
+        "%S% .fc.flipped .fc-in{transform:rotateY(180deg)}" +
+        "%S% .fc-face{position:absolute;inset:0;display:grid;place-items:center;border-radius:14px;" +
+        "font-weight:700;backface-visibility:hidden;-webkit-backface-visibility:hidden}" +
+        "%S% .fc-front{background:#3f6f5b;color:#fff}" +
+        "%S% .fc-back{background:#c0573a;color:#fff;transform:rotateY(180deg)}",
+      mount: function (box, cv) {
+        var c = cv.querySelector(".fc");
+        c.addEventListener("click", function () { if (cv.classList.contains("playing")) c.classList.toggle("flipped"); });
+      },
+      play: function (box, cv) { cv.classList.add("playing"); },
+      pause: function (box, cv) { cv.classList.remove("playing"); },
+      replay: function (box, cv) { cv.classList.add("playing"); cv.querySelector(".fc").classList.remove("flipped"); }
+    },
+
+    cardexpand: {
+      title: "卡片展开 Card Expand",
+      hint: "播放后点击卡片，详情区域平滑展开/收起",
+      body: '<div class="ce"><div class="ce-h">展开查看更多详情 <span class="ce-ar">▾</span></div><div class="ce-b"><p>这里是被折叠的补充说明：点击后高度平滑过渡，避免布局跳动，常用于设置项与信息卡片。</p></div></div>',
+      css:
+        "%S%{display:grid;place-items:center}" +
+        "%S% .ce{width:270px;background:#fffdf9;border:1px solid #e7dfd2;border-radius:14px;overflow:hidden;cursor:pointer}" +
+        "%S% .ce-h{padding:15px 18px;font-weight:600;font-size:14px;color:#3c352b;display:flex;justify-content:space-between;align-items:center}" +
+        "%S% .ce-ar{transition:transform .3s}" +
+        "%S% .ce.open .ce-ar{transform:rotate(180deg)}" +
+        "%S% .ce-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.2,.8,.25,1)}" +
+        "%S% .ce.open .ce-b{grid-template-rows:1fr}" +
+        "%S% .ce-b p{overflow:hidden;margin:0;padding:0 18px;font-size:13px;line-height:1.7;color:#6b6358}" +
+        "%S% .ce.open .ce-b p{padding:0 18px 16px}",
+      mount: function (box, cv) {
+        var c = cv.querySelector(".ce");
+        c.addEventListener("click", function () { if (cv.classList.contains("playing")) c.classList.toggle("open"); });
+      },
+      play: function (box, cv) { cv.classList.add("playing"); },
+      pause: function (box, cv) { cv.classList.remove("playing"); },
+      replay: function (box, cv) { cv.classList.add("playing"); cv.querySelector(".ce").classList.remove("open"); }
+    },
+
+    swipeaction: {
+      title: "侧滑操作 Swipe Action",
+      hint: "播放后按住列表项向左拖动，露出删除操作（松手吸附/回弹）",
+      body: '<div class="sw"><div class="sw-bg"><button type="button">删除</button></div><div class="sw-row"><span class="sw-ic">☰</span><span>向左拖动我这一行</span></div></div>',
+      css:
+        "%S%{display:grid;place-items:center}" +
+        "%S% .sw{position:relative;width:280px;height:58px;border-radius:12px;overflow:hidden}" +
+        "%S% .sw-bg{position:absolute;inset:0;display:flex;justify-content:flex-end;align-items:stretch;background:#a4462f}" +
+        "%S% .sw-bg button{width:80px;border:0;background:transparent;color:#fff;font-size:14px;font-weight:600;cursor:pointer}" +
+        "%S% .sw-row{position:absolute;inset:0;display:flex;align-items:center;gap:12px;padding:0 16px;" +
+        "background:#fffdf9;border:1px solid #e7dfd2;border-radius:12px;touch-action:pan-y;cursor:grab}" +
+        "%S% .sw-row.anim{transition:transform .25s cubic-bezier(.2,.8,.25,1)}" +
+        "%S% .sw-ic{color:#a99f90}",
+      mount: function (box, cv) {
+        var row = cv.querySelector(".sw-row"), LIMIT = 80;
+        var startX = 0, x = 0, dragging = false;
+        function set(v) { x = Math.max(-LIMIT, Math.min(0, v)); row.style.transform = "translateX(" + x + "px)"; }
+        row.addEventListener("pointerdown", function (e) {
+          if (!cv.classList.contains("playing")) return;
+          dragging = true; startX = e.clientX; row.classList.remove("anim"); row.setPointerCapture(e.pointerId);
+        });
+        row.addEventListener("pointermove", function (e) { if (dragging) set(x + (e.clientX - startX)); startX = e.clientX; });
+        function end() {
+          if (!dragging) return; dragging = false;
+          row.classList.add("anim"); x = (x < -LIMIT / 2) ? -LIMIT : 0; row.style.transform = "translateX(" + x + "px)";
+        }
+        row.addEventListener("pointerup", end);
+        row.addEventListener("pointercancel", end);
+      },
+      play: function (box, cv) { cv.classList.add("playing"); },
+      pause: function (box, cv) { cv.classList.remove("playing"); },
+      replay: function (box, cv) {
+        cv.classList.add("playing");
+        var row = cv.querySelector(".sw-row"); row.classList.add("anim"); row.style.transform = "translateX(0)";
+        setTimeout(function () { row.classList.remove("anim"); }, 260);
+      }
+    },
+
+    easingrace: {
+      title: "缓动对比 Easing",
+      hint: "四个方块同时出发、同时到达，用不同缓动看出手感差异",
+      body: '<div class="er"><div class="lane"><span class="ball b1"></span><label>ease-in</label></div><div class="lane"><span class="ball b2"></span><label>ease-out</label></div><div class="lane"><span class="ball b3"></span><label>ease-in-out</label></div><div class="lane"><span class="ball b4"></span><label>linear</label></div></div>',
+      css:
+        "%S%{display:grid;place-items:center}" +
+        "%S% .er{width:300px}" +
+        "%S% .lane{position:relative;height:38px;border-bottom:1px dashed #e2d8c6}" +
+        "%S% .lane label{position:absolute;left:6px;top:10px;font-size:11px;color:#a99f90}" +
+        "%S% .ball{position:absolute;left:74px;top:7px;width:24px;height:24px;border-radius:7px;transform:none}" +
+        "%S% .b1{background:#3f6f5b}%S% .b2{background:#c0573a}%S% .b3{background:#5d554b}%S% .b4{background:#8a7a5e}" +
+        "%S%.playing .ball{animation:k-race 2s both}" +
+        "%S%.playing .b1{animation-timing-function:ease-in}" +
+        "%S%.playing .b2{animation-timing-function:ease-out}" +
+        "%S%.playing .b3{animation-timing-function:ease-in-out}" +
+        "%S%.playing .b4{animation-timing-function:linear}" +
+        "@keyframes k-race{from{transform:translateX(0)}to{transform:translateX(180px)}}"
+    },
+
+    parallax: {
+      title: "视差滚动 Parallax",
+      hint: "播放后内容滚动，背景层以更慢速度移动形成纵深感",
+      body: '<div class="px"><div class="px-far">PARALLAX</div><div class="px-near"><p>前景内容正常速度滚动</p><p>背景文字移动得更慢</p><p>前后速度差产生景深</p><p>常用于产品落地页首屏</p><p>继续向下滚动观察</p><p>背景与前景逐渐错位</p></div></div>',
+      css:
+        "%S%{display:grid;place-items:center}" +
+        "%S% .px{position:relative;width:280px;height:210px;overflow-y:auto;border:1px solid #e7dfd2;border-radius:12px;background:#f3ede2}" +
+        "%S% .px-far{position:absolute;left:0;right:0;top:26px;text-align:center;font-weight:800;font-size:40px;" +
+        "letter-spacing:4px;color:rgba(63,111,91,.16);pointer-events:none;z-index:0}" +
+        "%S% .px-near{position:relative;z-index:1;padding:120px 18px 20px}" +
+        "%S% .px-near p{margin:0 0 46px;font-size:14px;color:#4a433a;background:rgba(255,253,249,.82);padding:10px 12px;border-radius:10px}",
+      mount: function (box, cv) {
+        var vp = cv.querySelector(".px"), far = cv.querySelector(".px-far"), raf = null;
+        function paint() { far.style.transform = "translateY(" + (vp.scrollTop * .45) + "px)"; }
+        vp.addEventListener("scroll", paint); paint();
+        function tick() {
+          if (!cv.classList.contains("playing") || cv.classList.contains("paused")) { raf = null; return; }
+          var max = vp.scrollHeight - vp.clientHeight;
+          if (vp.scrollTop < max - .5) { vp.scrollTop = Math.min(max, vp.scrollTop + 1.2); paint(); raf = requestAnimationFrame(tick); }
+          else { raf = null; }
+        }
+        cv._px = { vp: vp, paint: paint, getRaf: function () { return raf; }, setRaf: function (v) { raf = v; }, tick: tick };
+      },
+      play: function (box, cv) { var s = cv._px; cv.classList.remove("paused"); cv.classList.add("playing"); if (!s.getRaf()) s.setRaf(requestAnimationFrame(s.tick)); },
+      pause: function (box, cv) { cv.classList.add("paused"); if (cv._px.getRaf()) { cancelAnimationFrame(cv._px.getRaf()); cv._px.setRaf(null); } },
+      replay: function (box, cv) { var s = cv._px; if (s.getRaf()) cancelAnimationFrame(s.getRaf()); s.vp.scrollTop = 0; s.paint(); cv.classList.remove("paused"); cv.classList.add("playing"); s.setRaf(requestAnimationFrame(s.tick)); }
+    },
+
+    hidescroll: {
+      title: "滚动隐藏顶栏 Hide on Scroll",
+      hint: "播放后向下滚动顶栏隐藏，向上滚动时重新出现",
+      body: '<div class="hs"><div class="hs-bar">顶部导航栏</div><div class="hs-scr"><p>向下滚动，观察顶栏隐藏</p><p>再向上滚动，顶栏滑回</p><p>这能为阅读区让出空间</p><p>常用于内容流页面</p><p>继续向下</p><p>更多内容占位</p><p>再往下一些</p><p>接近底部</p></div></div>',
+      css:
+        "%S%{display:grid;place-items:center}" +
+        "%S% .hs{position:relative;width:280px;height:210px;border:1px solid #e7dfd2;border-radius:12px;overflow:hidden;background:#fffdf9}" +
+        "%S% .hs-bar{position:absolute;top:0;left:0;right:0;height:40px;display:flex;align-items:center;padding:0 16px;" +
+        "background:#2b2620;color:#fff;font-size:13px;font-weight:600;z-index:2;transition:transform .3s cubic-bezier(.2,.8,.25,1)}" +
+        "%S% .hs-bar.hide{transform:translateY(-100%)}" +
+        "%S% .hs-scr{height:100%;overflow-y:auto;padding:52px 16px 16px}" +
+        "%S% .hs-scr p{margin:0 0 40px;font-size:14px;color:#4a433a}",
+      mount: function (box, cv) {
+        var scr = cv.querySelector(".hs-scr"), bar = cv.querySelector(".hs-bar"), raf = null, last = 0;
+        function onScroll() {
+          var y = scr.scrollTop;
+          if (y > last + .6 && y > 44) { bar.classList.add("hide"); }
+          else if (y < last - .6) { bar.classList.remove("hide"); }
+          last = y;
+        }
+        scr.addEventListener("scroll", onScroll);
+        function tick() {
+          if (!cv.classList.contains("playing") || cv.classList.contains("paused")) { raf = null; return; }
+          var max = scr.scrollHeight - scr.clientHeight;
+          if (scr.scrollTop < max - .5) { scr.scrollTop = Math.min(max, scr.scrollTop + 1.1); raf = requestAnimationFrame(tick); }
+          else { raf = null; }
+        }
+        cv._hs = { scr: scr, bar: bar, getRaf: function () { return raf; }, setRaf: function (v) { raf = v; }, tick: tick, reset: function () { last = 0; } };
+      },
+      play: function (box, cv) { var s = cv._hs; cv.classList.remove("paused"); cv.classList.add("playing"); if (!s.getRaf()) s.setRaf(requestAnimationFrame(s.tick)); },
+      pause: function (box, cv) { cv.classList.add("paused"); if (cv._hs.getRaf()) { cancelAnimationFrame(cv._hs.getRaf()); cv._hs.setRaf(null); } },
+      replay: function (box, cv) { var s = cv._hs; if (s.getRaf()) cancelAnimationFrame(s.getRaf()); s.scr.scrollTop = 0; s.bar.classList.remove("hide"); s.reset(); cv.classList.remove("paused"); cv.classList.add("playing"); s.setRaf(requestAnimationFrame(s.tick)); }
+    },
+
+    backtotop: {
+      title: "回到顶部 Back to Top",
+      hint: "播放后向下滚动出现按钮，点击它平滑回到顶部",
+      body: '<div class="bt"><div class="bt-scr"><p>向下滚动</p><p>更多内容</p><p>继续向下</p><p>回顶按钮出现在右下</p><p>点击即可返回</p><p>占位内容</p><p>接近底部</p><p>最后一段</p></div><button class="bt-btn" type="button">↑</button></div>',
+      css:
+        "%S%{display:grid;place-items:center}" +
+        "%S% .bt{position:relative;width:280px;height:210px;border:1px solid #e7dfd2;border-radius:12px;overflow:hidden;background:#fffdf9}" +
+        "%S% .bt-scr{height:100%;overflow-y:auto;padding:16px 18px}" +
+        "%S% .bt-scr p{margin:0 0 44px;font-size:14px;color:#4a433a}" +
+        "%S% .bt-btn{position:absolute;right:14px;bottom:14px;width:40px;height:40px;border:0;border-radius:50%;" +
+        "background:#3f6f5b;color:#fff;font-size:18px;cursor:pointer;box-shadow:0 10px 22px -10px rgba(63,111,91,.8);" +
+        "opacity:0;transform:translateY(12px) scale(.8);pointer-events:none;transition:opacity .25s,transform .25s;z-index:2}" +
+        "%S% .bt-btn.show{opacity:1;transform:none;pointer-events:auto}",
+      mount: function (box, cv) {
+        var scr = cv.querySelector(".bt-scr"), btn = cv.querySelector(".bt-btn"), raf = null;
+        function paint() { if (scr.scrollTop > 60) btn.classList.add("show"); else btn.classList.remove("show"); }
+        scr.addEventListener("scroll", paint);
+        btn.addEventListener("click", function () {
+          if (!cv.classList.contains("playing")) return;
+          if (raf) { cancelAnimationFrame(raf); raf = null; } // 先停自驱动，避免与平滑回顶冲突
+          scr.scrollTo({ top: 0, behavior: "smooth" });
+        });
+        function tick() {
+          if (!cv.classList.contains("playing") || cv.classList.contains("paused")) { raf = null; return; }
+          var max = scr.scrollHeight - scr.clientHeight;
+          if (scr.scrollTop < max - .5) { scr.scrollTop = Math.min(max, scr.scrollTop + 1.2); raf = requestAnimationFrame(tick); }
+          else { raf = null; }
+        }
+        cv._bt = { getRaf: function () { return raf; }, setRaf: function (v) { raf = v; }, tick: tick };
+      },
+      play: function (box, cv) { var s = cv._bt; cv.classList.remove("paused"); cv.classList.add("playing"); if (!s.getRaf()) s.setRaf(requestAnimationFrame(s.tick)); },
+      pause: function (box, cv) { cv.classList.add("paused"); if (cv._bt.getRaf()) { cancelAnimationFrame(cv._bt.getRaf()); cv._bt.setRaf(null); } },
+      replay: function (box, cv) { var s = cv._bt; if (s.getRaf()) cancelAnimationFrame(s.getRaf()); cv.querySelector(".bt-scr").scrollTop = 0; cv.querySelector(".bt-btn").classList.remove("show"); cv.classList.remove("paused"); cv.classList.add("playing"); s.setRaf(requestAnimationFrame(s.tick)); }
     }
   };
 
@@ -466,6 +873,22 @@
   add("缩放退出 Scale Out", "scaleout");
   add("Mask Reveal", "maskreveal");
   add("Scroll Progress", "scrollprogress");
+  add("Image Zoom", "imagezoom");
+  add("Underline Slide", "underlineslide");
+  add("Tilt", "tilt");
+  add("Spotlight", "spotlight");
+  add("Border Glow", "borderglow");
+  add("Cursor Follow", "cursorfollow");
+  add("Press Feedback", "pressfeedback");
+  add("Success Button", "successbutton");
+  add("Hold to Confirm", "holdconfirm");
+  add("Flip Card", "flipcard");
+  add("Card Expand", "cardexpand");
+  add("Swipe Action", "swipeaction");
+  add("Easing", "easingrace");
+  add("Parallax", "parallax");
+  add("Hide on Scroll", "hidescroll");
+  add("Back to Top", "backtotop");
 
   Object.keys(DEMOS).forEach(function (k) { if (!DEMOS[k].art) DEMOS[k].art = ART_DEFAULT; });
 
