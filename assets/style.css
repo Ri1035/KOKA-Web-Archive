@@ -237,3 +237,8 @@ kbd{font-family:var(--mono);font-size:11px;background:#f1eadf;border:1px solid v
   .columns .col{min-width:100%}
   .ghost-btn kbd{display:none}
 }
+
+/* 首屏加载占位 */
+.boot-loading{display:flex;align-items:center;justify-content:center;min-height:40vh;color:var(--muted,#8a8072);font-size:15px;letter-spacing:.04em}
+.boot-loading::before{content:"";width:18px;height:18px;margin-right:10px;border:2px solid rgba(192,87,58,.25);border-top-color:var(--accent,#c0573a);border-radius:50%;animation:bootspin .8s linear infinite}
+@keyframes bootspin{to{transform:rotate(360deg)}}
