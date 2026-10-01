@@ -1,6 +1,6 @@
 # 转手 / 交接文档（HANDOVER）
 
-本文面向**接手维护本项目的开发者（或未来的 AI 助手）**。读完应能独立：本地运行、定位代码、扩充术语案例与 Demo、调整导航、发版部署、排查常见问题。
+本文面向**接手维护本项目的开发者（或未来的 AI 助手）**。读完应能独立：本地运行、定位代码、扩充术语动效 Demo、调整导航、发版部署、排查常见问题。
 
 - 线上地址：`https://vibe-coding-kb.pages.dev`
 - 源码仓库：GitHub 私有仓库 `Ri1035/vibe-coding-knowledge-base`（分支 `main`）
@@ -19,7 +19,7 @@
 - Markdown 渲染：`marked`（本地托管 `assets/vendor/`）。
 - 流程图：`mermaid`（本地托管，**按需动态加载**，仅在打开含图文章时注入）。
 - 数据：全量内联在 `assets/data.js`，暴露为 `window.KB_DATA`。
-- 案例：独立的 `assets/cases.js`，暴露 `window.KB_CASES / KB_CASE_NORM / KB_DEMOS / KB_DEMO_LIST`。
+- 动效演示：独立的 `assets/cases.js`，暴露 `window.KB_CASES / KB_CASE_NORM / KB_DEMOS / KB_DEMO_LIST`。
 
 加载顺序（均 `defer`）：marked → data.js → cases.js → app.js。
 
@@ -30,7 +30,7 @@ kb-deploy/
 ├── index.html            # 唯一页面骨架（侧栏/顶栏/内容区/TOC/搜索弹层）
 ├── assets/
 │   ├── app.js            # 路由、渲染、导航编排、案例挂载、搜索、Demo、布局
-│   ├── cases.js          # 术语案例库 + 可交互 Demo（后续主要在这里扩充）
+│   ├── cases.js          # 术语动效演示库（新增 Demo 主要改这里）
 │   ├── data.js           # 权威只读数据 window.KB_DATA（勿手改）
 │   ├── style.css         # 全部样式
 │   ├── vendor/           # marked.min.js、mermaid.min.js（本地化）
@@ -75,59 +75,58 @@ kb-deploy/
 
 ---
 
-## 3. 案例系统如何工作（最常维护的部分）
+## 3. 动效演示系统如何工作（最常维护的部分）
 
-文件：`assets/cases.js`，渲染逻辑在 `app.js` 的 `renderSheet()` 与 `caseRow()`。
+文件：`assets/cases.js`，渲染与播放控制在 `app.js`（`renderSheet()`、`caseRow()`、`mountDemo()`、`demoPlay/Pause/Replay()`）。
+
+> 现状（v1.5.0 起）：术语处**只有可播放的动效 Demo**，不再有“产品案例文字 / 代码片段”，也不再用 iframe。播放器是页内固定框体（高 280px，移动端 240px），底部控制条「播放 / 暂停 / 重新播放」。
 
 ### 3.1 术语匹配
 
-- `KB_CASE_NORM(term)`：把术语转小写并去除空白与标点/符号（保留中英文数字）。
+- `KB_CASE_NORM(term)`：术语转小写并去除空白与标点/符号（保留中英文数字）。
   - 例：`"淡入 Fade In"` → `"淡入fadein"`；`"Magnetic Button"` → `"magneticbutton"`。
-- 渲染每个表格行后，用第一列术语的归一化结果去 `KB_CASES` 查找；命中就在该行下方插入一条**默认折叠**的案例卡。
-- 因此**新增案例不用改正文、不用改表**，只要保证 key 归一化后与术语一致。
+- 渲染每个表格行后，用第一列术语归一化结果查 `KB_CASES`；命中就在该行下方插入一条**默认折叠**的“动效演示”行。
+- 因此**新增演示不用改正文、不用改表**，只要保证术语归一化后一致。
 
-### 3.2 新增一个“案例 + 代码”条目
+### 3.2 新增一个动效演示（两步）
 
-在 `cases.js` 的 `CASES` 区调用：
-
-```js
-add("Hover Lift", {
-  product: "Vercel / Stripe 定价卡片、商品卡片网格", // 真实产品案例
-  note: "悬停时上浮几像素、阴影加深，表达可点击性。",   // 效果解读
-  code: { lang: "css", text: ".card:hover{...}" }      // 可复制片段（可选）
-  // demo: "hoverLift"                                  // 可选：指向 DEMOS 的 key
-});
-```
-
-要求：`product` 必须是真实存在的产品/场景，不要编造；代码片段可直接运行或落地，附必要注释。
-
-### 3.3 新增一个“可交互 Demo”
-
-1. 在 `DEMOS` 对象中加一项，`html` 必须是**完整自包含 HTML 文档**（内联 CSS/JS，不引用外网）：
+1. 在 `cases.js` 的 `DEMOS` 对象里加一项，字段：
 
 ```js
-hoverLift: {
-  title: "悬停上浮 Hover Lift",
-  art: "C0uId6Qluos9AKxH2KDcX0ywnWb", // 归属文章 id（决定首页入口跳到哪篇）
-  html: "<!doctype html><html>...<\/html>"
+myeffect: {
+  title: "中文名 English",          // 芯片与标题展示
+  hint: "播放后……的操作提示",        // 可选，显示在控制条右侧
+  body: '<div class="el">…</div>',  // 注入固定画布的 DOM（不要引外网资源）
+  css:
+    "%S%{display:grid;place-items:center}" +
+    "%S% .el{opacity:1}" +
+    "%S%.playing .el{animation:k-myeffect .6s ease both}" +
+    "@keyframes k-myeffect{from{opacity:0}to{opacity:1}}",
+  // 以下钩子均可选；纯 CSS 动画不写也能用（默认切 .playing/.paused）
+  mount:   function (box, canvas) { /* 首次展开注入后绑定事件，只执行一次 */ },
+  play:    function (box, canvas) { /* 点播放 */ },
+  pause:   function (box, canvas) { /* 点暂停（需手动清状态时） */ },
+  replay:  function (box, canvas) { /* 点重新播放（需自定义重启时） */ }
 }
 ```
 
-2. 在对应术语的案例条目里写 `demo: "hoverLift"`。
-3. Demo 运行在 `<iframe sandbox="allow-scripts" loading="lazy">` 中，点击“运行”才注入 `srcdoc`，默认不加载。
-4. 若该 Demo 属于其它文章，务必显式写 `art`（默认归属“第一部分：视觉与Motion”）。
+2. 在文件底部把它挂到术语：`add("术语名（与表格第一列一致）", "myeffect");`
 
-注意：`cases.js` 用字符串拼 HTML，脚本闭合标签要写成 `"<\/script>"`，避免提前闭合。
+作用域约定（**务必遵守，避免多个演示互相污染**）：
 
-### 3.4 首页 Demo 聚合入口
+- CSS 里用 `%S%` 代表画布根，构建时会被替换成 `[data-d="myeffect"]`；选择器都要以它开头。
+- `@keyframes` 名字统一加 `k-<id>` 前缀（如 `k-myeffect`），不要用通用名。
+- **就绪态**（未播放）元素应处于“可见的静止/终态”；只有画布加了 `.playing` 后动画才运行。
+- 暂停由全局规则 `.demo-canvas.paused *{animation-play-state:paused}` 统一冻结纯 CSS 动画；
+  JS 驱动（如磁吸、涟漪）要在事件里判断 `canvas.classList.contains('playing')`，或在 `pause` 钩子里复位。
+- 重播默认实现：移除 `.playing/.paused` → 强制重排（`void canvas.offsetWidth`）→ 再加 `.playing`。
 
-`KB_DEMO_LIST` 由 `DEMOS` 自动生成；首页渲染“可交互 Demo 体验”芯片。链接为：
+### 3.3 首页 Demo 聚合入口与深链
 
-```
-#/a/<art>?demo=<demoId>
-```
-
-`app.js` 的 `openDemoFromHash()` 会在文章渲染后自动展开该案例并点击运行、滚动定位。
+- `KB_DEMO_LIST` 由 `DEMOS` 自动生成；首页渲染“可交互 Demo 体验”芯片。
+- 每个演示“归属哪篇文章”由 `app.js` 在运行时扫描所有文章的表格、按术语自动匹配（`demoArt`），
+  **一般不需要手填 `art`**；只有当某个演示没有挂到任何表格术语时，才回退用 `DEMOS[id].art`。
+- 链接形如 `#/a/<文章id>?demo=<demoId>`，`openDemoFromHash()` 会自动展开并触发“重新播放”、滚动定位。
 
 ---
 
@@ -207,8 +206,8 @@ CLOUDFLARE_TOKEN=你的Cloudflare令牌
 | --- | --- |
 | 线上看不到新功能 / Demo | 多为缓存。确认 `index.html` 的 `?v=` 已升版并强刷；用 `curl -I .../app.js?v=x` 确认 200 |
 | 某篇文章在左导航消失 | 检查是否误删了导航兜底；项目实战分组用 id **前缀**匹配；核对唯一链接数应为 44 |
-| 案例没出现在某术语下 | 归一化没对上。控制台用 `KB_CASE_NORM('术语')` 查看 key，与 `CASES` 的键比对 |
-| Demo 白屏 / 不运行 | `html` 必须完整文档；脚本闭合用 `<\/script>`；只允许 `allow-scripts`，不要依赖外网资源 |
+| 演示没出现在某术语下 | 归一化没对上。控制台用 `KB_CASE_NORM('术语')` 查看 key，与 `CASES` 的键比对 |
+| Demo 不显示 / 样式串台 | 选择器必须以 `%S%`（画布根）开头，关键帧用 `k-<id>` 前缀；不要引用外网资源；展开才挂载，检查 `mount` 是否报错 |
 | Mermaid 不显示 | 打开的是含图文章才会加载 vendor；解析失败会降级为代码块（检查源语法） |
 | 怀疑密钥泄露 | `grep -RInE 'ghp_|cfat_' . # 令牌特征前缀扫描`；并到对应平台轮换令牌 |
 

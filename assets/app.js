@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   /* 发版时同步修改：① 本版本号  ② index.html 中 css/js 引用的 ?v= 参数 */
-  const APP_VERSION = "1.4.0";
+  const APP_VERSION = "1.5.0";
   const KB = window.KB_DATA;
   if (!KB) { document.getElementById("content").innerHTML = "<p>数据加载失败。</p>"; return; }
 
@@ -90,40 +90,105 @@
     return h + "</tbody></table></div>";
   }
 
-  /* ---------- 术语案例（正文内嵌，默认折叠） ---------- */
+  /* ---------- 术语动效演示（正文内嵌，默认折叠，固定框体内联播放器） ---------- */
   const HAS_CASES = !!(window.KB_CASES && window.KB_CASE_NORM && window.KB_DEMOS);
   function caseRow(c, colspan, term) {
     const demo = (c.demo && window.KB_DEMOS[c.demo]) ? window.KB_DEMOS[c.demo] : null;
-    let panel = '<div class="case-panel" hidden>';
-    panel += '<div class="case-body">';
-    panel += '<div class="case-product"><span class="case-k">产品案例</span>' +
-      '<div><b class="case-prod">' + esc(c.product) + '</b><p class="case-note">' + esc(c.note) + "</p></div></div>";
-    if (c.code && c.code.text) {
-      panel += '<div class="code-wrap case-code">' +
-        (c.code.lang ? '<span class="lang-tag">' + esc(c.code.lang) + "</span>" : "") +
-        "<pre><code" + (c.code.lang ? ' class="language-' + escAttr(c.code.lang) + '"' : "") + ">" +
-        esc(c.code.text).replace(/\n$/, "") + "</code></pre>" +
-        '<button class="copy-btn" type="button">复制</button></div>';
-    }
-    if (demo) {
-      panel += '<div class="demo-runner">' +
-        '<button class="demo-run-btn" type="button"><span class="demo-play">▶</span> 运行可交互 Demo：' +
-        esc(demo.title) + "</button>" +
-        '<div class="demo-stage" hidden><div class="demo-bar"><span>' + esc(demo.title) +
-        '（沙箱实时运行）</span><button class="demo-stop" type="button">收起</button></div>' +
-        '<iframe class="demo-frame" title="' + escAttr(demo.title) + '" sandbox="allow-scripts" loading="lazy"></iframe></div></div>';
-    }
-    panel += "</div></div>";
+    if (!demo) return "";
+    const id = c.demo;
+    const panel =
+      '<div class="case-panel" hidden>' +
+        '<div class="demo-box" data-demo="' + escAttr(id) + '">' +
+          '<div class="demo-canvas" data-d="' + escAttr(id) + '"></div>' +
+          '<div class="demo-ctrl">' +
+            '<button class="dc-btn dc-play" type="button"><span class="dc-ic">▶</span>播放</button>' +
+            '<button class="dc-btn dc-pause" type="button" disabled><span class="dc-ic">⏸</span>暂停</button>' +
+            '<button class="dc-btn dc-replay" type="button"><span class="dc-ic">↻</span>重新播放</button>' +
+            (demo.hint ? '<span class="demo-hint">' + esc(demo.hint) + "</span>" : "") +
+          "</div>" +
+        "</div>" +
+      "</div>";
 
-    const label = "真实产品案例 · 可复制代码" + (demo ? " · 可交互 Demo" : "");
     return '<tr class="case-row"><td colspan="' + colspan + '">' +
-      '<div class="case-inline" data-demo="' + (demo ? escAttr(c.demo) : "") + '">' +
+      '<div class="case-inline" data-demo="' + escAttr(id) + '">' +
       '<button class="case-toggle" type="button" aria-expanded="false">' +
-      '<span class="case-bulb" aria-hidden="true">💡</span>' +
-      '<span class="case-term">' + esc(String(term).trim()) + " · 案例</span>" +
-      '<span class="case-label">' + label + "</span>" +
+      '<span class="case-bulb" aria-hidden="true">▶</span>' +
+      '<span class="case-term">' + esc(String(term).trim()) + " · 动效演示</span>" +
+      '<span class="case-label">可交互 Demo</span>' +
       '<svg class="case-chev" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>' +
       "</button>" + panel + "</div></td></tr>";
+  }
+
+  /* 挂载某个演示：注入作用域样式与画布 DOM，只执行一次 */
+  function mountDemo(box) {
+    if (box.dataset.mounted) return;
+    const id = box.dataset.demo;
+    const d = window.KB_DEMOS && window.KB_DEMOS[id];
+    const canvas = box.querySelector(".demo-canvas");
+    if (!d || !canvas) return;
+    if (d.css) {
+      const st = document.createElement("style");
+      st.textContent = d.css.replace(/%S%/g, '[data-d="' + id + '"]');
+      box.appendChild(st);
+    }
+    canvas.innerHTML = d.body || "";
+    box.dataset.state = "ready";
+    if (typeof d.mount === "function") d.mount(box, canvas);
+    box.dataset.mounted = "1";
+  }
+  function setDemoButtons(box, state) {
+    box.dataset.state = state;
+    const play = box.querySelector(".dc-play"), pause = box.querySelector(".dc-pause");
+    if (play) play.disabled = (state === "playing");
+    if (pause) pause.disabled = (state !== "playing");
+  }
+  function demoPlay(box) {
+    const d = window.KB_DEMOS[box.dataset.demo], cv = box.querySelector(".demo-canvas");
+    if (!d || !cv) return;
+    if (typeof d.play === "function") d.play(box, cv);
+    else { cv.classList.remove("paused"); cv.classList.add("playing"); }
+    setDemoButtons(box, "playing");
+  }
+  function demoPause(box) {
+    const d = window.KB_DEMOS[box.dataset.demo], cv = box.querySelector(".demo-canvas");
+    if (!d || !cv) return;
+    if (typeof d.pause === "function") d.pause(box, cv);
+    else { cv.classList.add("paused"); }
+    setDemoButtons(box, "paused");
+  }
+  function demoReplay(box) {
+    const d = window.KB_DEMOS[box.dataset.demo], cv = box.querySelector(".demo-canvas");
+    if (!d || !cv) return;
+    if (typeof d.replay === "function") {
+      d.replay(box, cv);
+    } else {
+      cv.classList.remove("playing", "paused");
+      void cv.offsetWidth; // 强制重排，让动画从首帧重新开始
+      cv.classList.add("playing");
+    }
+    setDemoButtons(box, "playing");
+  }
+
+  /* 运行时计算每个动效演示实际所在的文章（按表格第一列术语匹配），供首页深链跳转 */
+  const demoArt = new Map();
+  if (HAS_CASES) {
+    flatArticles.forEach(function (a) {
+      const re = /\{\{SHEET\|([^}]+)\}\}/g;
+      let m;
+      while ((m = re.exec(a.content || ""))) {
+        const t = KB.tables && KB.tables[m[1].trim()];
+        if (t && t.rows) t.rows.forEach(function (row) {
+          if (row && row[0] != null) {
+            const cc = window.KB_CASES[window.KB_CASE_NORM(row[0])];
+            if (cc && cc.demo && !demoArt.has(cc.demo)) demoArt.set(cc.demo, a.id);
+          }
+        });
+      }
+    });
+  }
+  function demoHref(id) {
+    const art = demoArt.get(id) || (window.KB_DEMOS[id] && window.KB_DEMOS[id].art);
+    return "#/a/" + encodeURIComponent(art) + "?demo=" + encodeURIComponent(id);
   }
 
   function extCard(kind, title, url) {
@@ -405,9 +470,9 @@
     // 可交互 Demo 聚合入口（Demo 本体仍内嵌在正文术语处，这里只做直达导航）
     if (window.KB_DEMO_LIST && window.KB_DEMO_LIST.length) {
       h += '<div class="home-demos"><div class="hd-head"><h2>可交互 Demo 体验</h2>' +
-        '<p>点击任一效果，直接跳转到对应术语并在沙箱中实时运行，无需翻找。</p></div><div class="demo-chips">';
+        '<p>点击任一效果，直接跳转到对应术语并自动播放，可暂停、重播，无需翻找。</p></div><div class="demo-chips">';
       window.KB_DEMO_LIST.forEach(function (d) {
-        h += '<a class="demo-chip" href="#/a/' + encodeURIComponent(d.art) + "?demo=" + encodeURIComponent(d.id) +
+        h += '<a class="demo-chip" href="' + demoHref(d.id) +
           '"><span class="chip-play">▶</span>' + esc(d.title) + "</a>";
       });
       h += "</div></div>";
@@ -434,10 +499,10 @@
     const tg = box.querySelector(".case-toggle");
     if (tg && tg.getAttribute("aria-expanded") !== "true") tg.click();
     setTimeout(function () {
-      const run = box.querySelector(".demo-run-btn");
-      if (run && !run.hidden) run.click();
+      const rep = box.querySelector(".dc-replay");
+      if (rep) rep.click();
       box.scrollIntoView({ behavior: "smooth", block: "center" });
-    }, 150);
+    }, 170);
   }
   function renderArticle(id) {
     const node = nodeById.get(id);
@@ -496,7 +561,7 @@
     }
   });
 
-  /* ---------- 术语案例：折叠展开 + Demo 懒加载 ---------- */
+  /* ---------- 术语动效演示：展开即挂载（就绪态），播放/暂停/重播控制 ---------- */
   document.addEventListener("click", function (e) {
     const tg = e.target.closest(".case-toggle");
     if (tg) {
@@ -505,26 +570,14 @@
       const open = tg.getAttribute("aria-expanded") === "true";
       tg.setAttribute("aria-expanded", String(!open));
       panel.hidden = open;
+      if (!open) mountDemo(box); // 首次展开时注入，保持就绪静止态
       return;
     }
-    const run = e.target.closest(".demo-run-btn");
-    if (run) {
-      const runner = run.closest(".demo-runner");
-      const stage = runner.querySelector(".demo-stage");
-      const frame = runner.querySelector(".demo-frame");
-      const id = runner.closest(".case-inline").dataset.demo;
-      const d = window.KB_DEMOS && window.KB_DEMOS[id];
-      if (frame && !frame.getAttribute("srcdoc") && d) frame.srcdoc = d.html;
-      stage.hidden = false;
-      run.hidden = true;
-      return;
-    }
-    const stop = e.target.closest(".demo-stop");
-    if (stop) {
-      const runner = stop.closest(".demo-runner");
-      runner.querySelector(".demo-stage").hidden = true;
-      runner.querySelector(".demo-run-btn").hidden = false;
-    }
+    const box = e.target.closest(".case-inline");
+    if (!box || !box.querySelector(".demo-box")) return;
+    if (e.target.closest(".dc-play")) { demoPlay(box); return; }
+    if (e.target.closest(".dc-pause")) { demoPause(box); return; }
+    if (e.target.closest(".dc-replay")) { demoReplay(box); }
   });
 
   /* ---------- search ---------- */
