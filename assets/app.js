@@ -80,8 +80,48 @@
           "</td>";
       });
       h += "</tr>";
+      if (HAS_CASES && row && row[0] != null) {
+        const cc = window.KB_CASES[window.KB_CASE_NORM(row[0])];
+        if (cc) h += caseRow(cc, heads.length, row[0]);
+      }
     });
     return h + "</tbody></table></div>";
+  }
+
+  /* ---------- 术语案例（正文内嵌，默认折叠） ---------- */
+  const HAS_CASES = !!(window.KB_CASES && window.KB_CASE_NORM && window.KB_DEMOS);
+  function caseRow(c, colspan, term) {
+    const demo = (c.demo && window.KB_DEMOS[c.demo]) ? window.KB_DEMOS[c.demo] : null;
+    let panel = '<div class="case-panel" hidden>';
+    panel += '<div class="case-body">';
+    panel += '<div class="case-product"><span class="case-k">产品案例</span>' +
+      '<div><b class="case-prod">' + esc(c.product) + '</b><p class="case-note">' + esc(c.note) + "</p></div></div>";
+    if (c.code && c.code.text) {
+      panel += '<div class="code-wrap case-code">' +
+        (c.code.lang ? '<span class="lang-tag">' + esc(c.code.lang) + "</span>" : "") +
+        "<pre><code" + (c.code.lang ? ' class="language-' + escAttr(c.code.lang) + '"' : "") + ">" +
+        esc(c.code.text).replace(/\n$/, "") + "</code></pre>" +
+        '<button class="copy-btn" type="button">复制</button></div>';
+    }
+    if (demo) {
+      panel += '<div class="demo-runner">' +
+        '<button class="demo-run-btn" type="button"><span class="demo-play">▶</span> 运行可交互 Demo：' +
+        esc(demo.title) + "</button>" +
+        '<div class="demo-stage" hidden><div class="demo-bar"><span>' + esc(demo.title) +
+        '（沙箱实时运行）</span><button class="demo-stop" type="button">收起</button></div>' +
+        '<iframe class="demo-frame" title="' + escAttr(demo.title) + '" sandbox="allow-scripts" loading="lazy"></iframe></div></div>';
+    }
+    panel += "</div></div>";
+
+    const label = "真实产品案例 · 可复制代码" + (demo ? " · 可交互 Demo" : "");
+    return '<tr class="case-row"><td colspan="' + colspan + '">' +
+      '<div class="case-inline" data-demo="' + (demo ? escAttr(c.demo) : "") + '">' +
+      '<button class="case-toggle" type="button" aria-expanded="false">' +
+      '<span class="case-bulb" aria-hidden="true">💡</span>' +
+      '<span class="case-term">' + esc(String(term).trim()) + " · 案例</span>" +
+      '<span class="case-label">' + label + "</span>" +
+      '<svg class="case-chev" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>' +
+      "</button>" + panel + "</div></td></tr>";
   }
 
   function extCard(kind, title, url) {
@@ -366,6 +406,37 @@
         cellBtn.textContent = ok ? "已复制" : "复制失败";
         setTimeout(function () { cellBtn.textContent = "复制"; }, 1200);
       });
+    }
+  });
+
+  /* ---------- 术语案例：折叠展开 + Demo 懒加载 ---------- */
+  document.addEventListener("click", function (e) {
+    const tg = e.target.closest(".case-toggle");
+    if (tg) {
+      const box = tg.closest(".case-inline");
+      const panel = box.querySelector(".case-panel");
+      const open = tg.getAttribute("aria-expanded") === "true";
+      tg.setAttribute("aria-expanded", String(!open));
+      panel.hidden = open;
+      return;
+    }
+    const run = e.target.closest(".demo-run-btn");
+    if (run) {
+      const runner = run.closest(".demo-runner");
+      const stage = runner.querySelector(".demo-stage");
+      const frame = runner.querySelector(".demo-frame");
+      const id = runner.closest(".case-inline").dataset.demo;
+      const d = window.KB_DEMOS && window.KB_DEMOS[id];
+      if (frame && !frame.getAttribute("srcdoc") && d) frame.srcdoc = d.html;
+      stage.hidden = false;
+      run.hidden = true;
+      return;
+    }
+    const stop = e.target.closest(".demo-stop");
+    if (stop) {
+      const runner = stop.closest(".demo-runner");
+      runner.querySelector(".demo-stage").hidden = true;
+      runner.querySelector(".demo-run-btn").hidden = false;
     }
   });
 

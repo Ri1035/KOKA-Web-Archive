@@ -44,8 +44,8 @@ button{font-family:inherit;cursor:pointer}
   display:flex;flex-direction:column;position:sticky;top:0;height:100vh;
 }
 #main{flex:1;min-width:0;display:flex;flex-direction:column}
-.layout{flex:1;display:flex;gap:34px;max-width:1280px;width:100%;margin:0 auto;padding:0 32px;align-items:flex-start}
-.content{min-width:0;flex:1;max-width:860px;padding:8px 0 60px}
+.layout{flex:1;display:flex;gap:34px;max-width:var(--layout-w,1280px);width:100%;margin:0 auto;padding:0 32px;align-items:flex-start}
+.content{min-width:0;flex:1;max-width:var(--content-w,860px);padding:8px 0 60px}
 
 /* sidebar */
 .side-head{display:flex;align-items:center;gap:10px;padding:18px 16px;border-bottom:1px solid var(--line)}
@@ -145,7 +145,7 @@ kbd{font-family:var(--mono);font-size:11px;background:#f1eadf;border:1px solid v
 .table-wrap table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.65}
 .table-wrap th,.table-wrap td{border:1px solid var(--line);padding:9px 13px;text-align:left;vertical-align:top;min-width:72px}
 .table-wrap thead th{background:var(--table-head);font-weight:700;white-space:nowrap}
-.table-wrap tbody tr:nth-child(even){background:#fbf7ef}
+.table-wrap tbody tr:nth-child(even of tr:not(.case-row)){background:#fbf7ef}
 .table-wrap td.copyable{position:relative}
 .copy-cell-btn{position:absolute;top:4px;right:4px;opacity:0;border:1px solid var(--line-strong);background:var(--panel);color:var(--ink-faint);border-radius:6px;font-size:11px;padding:1px 7px}
 .table-wrap td.copyable:hover .copy-cell-btn{opacity:1}
@@ -260,6 +260,11 @@ kbd{font-family:var(--mono);font-size:11px;background:#f1eadf;border:1px solid v
   #sidebar{transition:flex-basis .22s ease,width .22s ease,border-color .22s ease;overflow:hidden}
   body.side-collapsed #sidebar{flex-basis:0;width:0;border-right-color:transparent}
   body.side-collapsed .menu-btn{display:grid}
+  /* 收起后内容区随之拓宽并居中，阅读宽度随收起档位递增 */
+  body.side-collapsed{--layout-w:1380px;--content-w:920px}
+  body.toc-collapsed{--layout-w:1420px;--content-w:1010px}
+  body.side-collapsed.toc-collapsed{--layout-w:1560px;--content-w:1180px}
+  body.side-collapsed .content,body.toc-collapsed .content{margin-left:auto;margin-right:auto}
   /* 收起后 topbar 左侧留出展开按钮位 */
   .side-head{white-space:nowrap}
   body.toc-collapsed .toc-wrap{display:none !important}
@@ -270,3 +275,40 @@ kbd{font-family:var(--mono);font-size:11px;background:#f1eadf;border:1px solid v
   .ghost-btn.toc-toggle{display:none !important}
 }
 body.toc-collapsed .ghost-btn.toc-toggle{color:var(--accent);border-color:var(--accent)}
+
+/* ========== 正文术语内嵌案例 ========== */
+.table-wrap tbody tr.case-row > td{background:transparent;border:0;padding:0}
+.case-inline{margin:0;background:#fffdf9;border-top:1px dashed var(--line-strong)}
+.case-toggle{width:100%;display:flex;align-items:center;gap:10px;padding:9px 14px;background:transparent;border:0;text-align:left;color:var(--ink-soft);font-family:inherit}
+.case-toggle:hover{background:#fdf3ed}
+.case-bulb{font-size:14px;line-height:1;flex:0 0 auto}
+.case-term{font-weight:700;color:var(--accent-dark);font-size:13px;white-space:nowrap;flex:0 0 auto}
+.case-label{color:var(--ink-faint);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.case-chev{color:var(--ink-faint);transition:transform .2s ease;flex:0 0 auto}
+.case-toggle[aria-expanded="true"]{background:#fdf3ed}
+.case-toggle[aria-expanded="true"] .case-chev{transform:rotate(180deg)}
+.case-panel{border-top:1px solid var(--line);background:#fdfaf4}
+.case-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:13px}
+.case-product{display:flex;gap:10px;align-items:flex-start}
+.case-k{flex:0 0 auto;font-size:11px;font-weight:700;color:#fff;background:var(--accent);border-radius:6px;padding:2px 8px;margin-top:2px;letter-spacing:.5px}
+.case-prod{display:block;font-size:13.5px;color:var(--ink);line-height:1.5}
+.case-note{margin:4px 0 0;font-size:13px;color:var(--ink-soft);line-height:1.75}
+.case-code{margin:0}
+.case-code pre{padding-top:30px;max-height:360px}
+
+/* 可交互 Demo 运行器（默认折叠，点击才注入沙箱） */
+.demo-runner{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.demo-run-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px;border:0;background:#f3ece0;color:var(--accent-dark);font-size:13.5px;font-weight:600;font-family:inherit}
+.demo-run-btn:hover{background:#fbe9e0}
+.demo-run-btn[hidden]{display:none}
+.demo-play{font-size:10px}
+.demo-stage{background:#faf7f1}
+.demo-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 12px;background:#f1e9dc;border-bottom:1px solid var(--line);font-size:12px;color:var(--ink-faint)}
+.demo-stop{border:1px solid var(--line-strong);background:#fff;border-radius:6px;font-size:11.5px;padding:2px 10px;color:var(--ink-soft);font-family:inherit;flex:0 0 auto}
+.demo-stop:hover{color:var(--accent);border-color:var(--accent)}
+.demo-frame{display:block;width:100%;height:420px;border:0;background:#faf7f1}
+@media (max-width:720px){
+  .demo-frame{height:360px}
+  .case-label{display:none}
+  .case-term{white-space:normal}
+}
