@@ -129,36 +129,56 @@
     return marked.parse(prepareMarkdown(md));
   }
 
-  /* ---------- mermaid ---------- */
+  /* ---------- mermaid（按需加载，避免首屏被 3MB+ 库阻塞） ---------- */
   let mmdSeq = 0;
-  if (window.mermaid) {
-    mermaid.initialize({
-      startOnLoad: false, securityLevel: "loose", theme: "base",
-      useMaxWidth: false,
-      fontFamily: 'inherit',
-      flowchart: { useMaxWidth: false, htmlLabels: true, curve: "basis", nodeSpacing: 42, rankSpacing: 48 },
-      themeVariables: {
-        primaryColor: "#f6e7e0", primaryBorderColor: "#c0573a", primaryTextColor: "#2b2620",
-        lineColor: "#a99f8f", secondaryColor: "#f1e9dc", tertiaryColor: "#fffdf9",
-        edgeLabelBackground: "#fffdf9", fontSize: "14px"
-      }
-    });
+  let mmdPromise = null;
+  function ensureMermaid() {
+    if (window.mermaid) return Promise.resolve(window.mermaid);
+    if (mmdPromise) return mmdPromise;
+    mmdPromise = new Promise(function (resolve, reject) {
+      const s = document.createElement("script");
+      s.src = "assets/vendor/mermaid.min.js";
+      s.async = true;
+      s.onload = function () {
+        if (!window.mermaid) { reject(new Error("mermaid unavailable")); return; }
+        window.mermaid.initialize({
+          startOnLoad: false, securityLevel: "loose", theme: "base",
+          useMaxWidth: false,
+          fontFamily: 'inherit',
+          flowchart: { useMaxWidth: false, htmlLabels: true, curve: "basis", nodeSpacing: 42, rankSpacing: 48 },
+          themeVariables: {
+            primaryColor: "#f6e7e0", primaryBorderColor: "#c0573a", primaryTextColor: "#2b2620",
+            lineColor: "#a99f8f", secondaryColor: "#f1e9dc", tertiaryColor: "#fffdf9",
+            edgeLabelBackground: "#fffdf9", fontSize: "14px"
+          }
+        });
+        resolve(window.mermaid);
+      };
+      s.onerror = function () { reject(new Error("mermaid load failed")); };
+      document.head.appendChild(s);
+    }).catch(function (e) { mmdPromise = null; throw e; });
+    return mmdPromise;
   }
+
   async function renderDiagrams(container) {
-    if (!window.mermaid) return;
     const nodes = $$("pre.mermaid", container);
+    if (!nodes.length) return;
+    let engine = null;
+    try { engine = await ensureMermaid(); } catch (e) { engine = null; }
     for (const node of nodes) {
       const src = node.textContent.trim();
       const wrap = node.closest(".diagram");
       let ok = false;
-      try { ok = await mermaid.parse(src); } catch (e) { ok = false; }
-      if (ok) {
-        try {
-          const id = "mmd-" + Date.now() + "-" + mmdSeq++;
-          const out = await mermaid.render(id, src);
-          node.outerHTML = '<div class="mermaid">' + out.svg + "</div>";
-          continue;
-        } catch (e) { /* fall through */ }
+      if (engine) {
+        try { ok = await engine.parse(src); } catch (e) { ok = false; }
+        if (ok) {
+          try {
+            const id = "mmd-" + Date.now() + "-" + mmdSeq++;
+            const out = await engine.render(id, src);
+            node.outerHTML = '<div class="mermaid">' + out.svg + "</div>";
+            continue;
+          } catch (e) { /* fall through to fallback */ }
+        }
       }
       if (wrap) wrap.classList.add("is-fallback");
       node.outerHTML = '<pre class="mermaid-src">' + esc(src) + "</pre>";
