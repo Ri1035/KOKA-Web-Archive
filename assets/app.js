@@ -1,6 +1,8 @@
 /* Vibe Coding knowledge base — static reader */
 (function () {
   "use strict";
+  /* 发版时同步修改：① 本版本号  ② index.html 中 css/js 引用的 ?v= 参数 */
+  const APP_VERSION = "1.4.0";
   const KB = window.KB_DATA;
   if (!KB) { document.getElementById("content").innerHTML = "<p>数据加载失败。</p>"; return; }
 
@@ -225,24 +227,76 @@
     }
   }
 
-  /* ---------- sidebar ---------- */
+  /* ---------- sidebar ----------
+   * 项目实战板块原本 19 篇平铺，这里仅在“导航展示层”按主题归组，
+   * 不改动 data 数据、正文、路由与上一篇/下一篇顺序，也不删除任何文章。 */
+  const PROJECT_NAV = [
+    { title: "入门教程 · 全流程", ids: ["BJZ5dSTjQo", "DDIDdfZcjo", "AlwZdts9to", "Z2Q3dh233o"] },
+    { title: "Codex 与编程实战", ids: ["FNFgdrXOio", "BDTEdytP6o", "YpkSdOtZZo", "DvcPdkJDEo"] },
+    { title: "完整产品项目", ids: ["KbcKdib1ao", "IUzJdHvrvo", "OigbdrzIlo", "XMjNdYULLo"] },
+    { title: "Agent 项目实战", ids: ["R2lcdy0beo", "TXDEdi60Qo", "AScWdslK4o", "Kg4odASrBo", "SkhDdqAAvo"] }
+  ];
+  // 单独成组展示的特殊节点（订餐系统专题父篇、页面美化原生分组）
+  const PROJECT_SOLO = ["UpQwdPnkoo", "V0mmdFj8ko"];
+
   function buildSidebar() {
     const nav = $("#side-nav");
     let html = "";
     sections.forEach(function (sec) {
       html += '<div class="side-section"><div class="side-section-title">' + esc(sec.name) + "</div>";
       const root = sec.tree;
-      (root ? root.children || [] : []).forEach(function (n) { html += sideNode(n); });
+      const kids = root ? root.children || [] : [];
+      if (sec.id === "projects" || (root && root.id) === "projects") {
+        const used = {};
+        const startsWith = function (node, prefix) { return node.id && node.id.indexOf(prefix) === 0; };
+        PROJECT_NAV.forEach(function (g) {
+          const items = kids.filter(function (n) {
+            const hit = g.ids.some(function (p) { return startsWith(n, p); });
+            if (hit) used[n.id] = 1;
+            return hit;
+          });
+          if (!items.length) return;
+          html += '<div class="side-group nav-vgroup collapsed" data-group="vg-' + esc(g.title) + '">' +
+            '<button class="group-head" type="button"><span class="twist">▼</span><span class="gname">' + esc(g.title) +
+            '<span class="gcount">' + items.length + "</span></span></button>" +
+            '<div class="group-kids">' + items.map(function (n) { return sideNode(n); }).join("") + "</div></div>";
+        });
+        PROJECT_SOLO.forEach(function (prefix) {
+          const n = kids.find(function (x) { return startsWith(x, prefix); });
+          if (n) { used[n.id] = 1; html += sideNode(n, { collapse: true }); }
+        });
+        // 兜底：任何未归入上述分组的文章都放入“其他实战”，保证一篇都不从导航丢失
+        const rest = kids.filter(function (n) { return !used[n.id]; });
+        if (rest.length) {
+          html += '<div class="side-group nav-vgroup collapsed" data-group="vg-other">' +
+            '<button class="group-head" type="button"><span class="twist">▼</span><span class="gname">其他实战' +
+            '<span class="gcount">' + rest.length + "</span></span></button>" +
+            '<div class="group-kids">' + rest.map(function (n) { return sideNode(n); }).join("") + "</div></div>";
+        }
+      } else {
+        kids.forEach(function (n) { html += sideNode(n, { collapse: false }); });
+      }
       html += "</div>";
     });
     nav.innerHTML = html;
   }
-  function sideNode(node) {
+  function sideNode(node, opts) {
+    const coll = !!(opts && opts.collapse);
     if (node.type === "group") {
-      let h = '<div class="side-group" data-group="' + node.id + '">';
+      let h = '<div class="side-group' + (coll ? " collapsed" : "") + '" data-group="' + node.id + '">';
       h += '<button class="group-head" type="button"><span class="twist">▼</span><span class="gname">' + esc(node.title) + "</span></button>";
       h += '<div class="group-kids">';
-      (node.children || []).forEach(function (c) { h += sideNode(c); });
+      (node.children || []).forEach(function (c) { h += sideNode(c, opts); });
+      h += "</div></div>";
+      return h;
+    }
+    // article 但带子文章（如“术语手册”十部分、“订餐系统”七子篇）：父篇可点，子篇可折叠列出
+    if ((node.children || []).length) {
+      let h = '<div class="side-parent' + (coll ? " collapsed" : "") + '">';
+      h += '<div class="parent-row"><button class="p-twist" type="button" title="展开/收起">▼</button>' +
+        '<a class="side-link side-link-parent" data-id="' + node.id + '" href="#/a/' + node.id + '">' + esc(node.title) + "</a></div>";
+      h += '<div class="side-sub">';
+      node.children.forEach(function (c) { h += sideNode(c, opts); });
       h += "</div></div>";
       return h;
     }
@@ -250,9 +304,12 @@
   }
   function highlightSide(id) {
     $$(".side-link").forEach(function (a) { a.classList.toggle("active", a.dataset.id === id); });
+    // 仅展开“包含当前文章”的分组与父篇，不改动其它折叠状态
     $$(".side-group").forEach(function (g) {
-      const has = g.querySelector('.side-link[data-id="' + id + '"]');
-      g.classList.toggle("collapsed", false);
+      if (g.querySelector('.side-link[data-id="' + id + '"]')) g.classList.remove("collapsed");
+    });
+    $$(".side-parent").forEach(function (p) {
+      if (p.querySelector('.side-link[data-id="' + id + '"]')) p.classList.remove("collapsed");
     });
   }
 
@@ -336,13 +393,26 @@
     sections.forEach(function (sec, i) {
       const firstArticle = flatArticles.find(function (a) { return sectionOf.get(a.id) === sec; });
       const nArticles = sec.tree ? countArticles(sec.tree) : 0;
-      const nGroups = (sec.tree && sec.tree.children || []).length;
+      const nGroups = (sec.id === "projects")
+        ? PROJECT_NAV.length + PROJECT_SOLO.length
+        : (sec.tree && sec.tree.children || []).length;
       h += '<a class="section-card" href="#/a/' + (firstArticle ? firstArticle.id : "") + '">' +
         '<div class="idx">板块 0' + (i + 1) + "</div><h2>" + esc(sec.name) + "</h2>" +
         "<p>" + esc(sec.subtitle || "") + "</p>" +
         '<div class="meta"><span>' + nArticles + " 篇</span><span>" + nGroups + " 个分类</span></div></a>";
     });
-    h += "</div></div>";
+    h += "</div>";
+    // 可交互 Demo 聚合入口（Demo 本体仍内嵌在正文术语处，这里只做直达导航）
+    if (window.KB_DEMO_LIST && window.KB_DEMO_LIST.length) {
+      h += '<div class="home-demos"><div class="hd-head"><h2>可交互 Demo 体验</h2>' +
+        '<p>点击任一效果，直接跳转到对应术语并在沙箱中实时运行，无需翻找。</p></div><div class="demo-chips">';
+      window.KB_DEMO_LIST.forEach(function (d) {
+        h += '<a class="demo-chip" href="#/a/' + encodeURIComponent(d.art) + "?demo=" + encodeURIComponent(d.id) +
+          '"><span class="chip-play">▶</span>' + esc(d.title) + "</a>";
+      });
+      h += "</div></div>";
+    }
+    h += "</div>";
     $("#content").innerHTML = h;
     document.title = KB.meta.title;
     closeDrawer();
@@ -352,6 +422,22 @@
   function currentId() {
     const m = location.hash.match(/^#\/a\/([^?#]+)/);
     return m ? decodeURIComponent(m[1]) : null;
+  }
+  // 支持 #/a/<id>?demo=<demoId> 深链：直达并自动展开、运行对应术语 Demo
+  function openDemoFromHash() {
+    const m = location.hash.match(/[?&]demo=([^&]+)/);
+    if (!m) return;
+    const demoId = decodeURIComponent(m[1]);
+    const safe = demoId.replace(/[^a-zA-Z0-9_-]/g, "");
+    const box = document.querySelector('.case-inline[data-demo="' + safe + '"]');
+    if (!box) return;
+    const tg = box.querySelector(".case-toggle");
+    if (tg && tg.getAttribute("aria-expanded") !== "true") tg.click();
+    setTimeout(function () {
+      const run = box.querySelector(".demo-run-btn");
+      if (run && !run.hidden) run.click();
+      box.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 150);
   }
   function renderArticle(id) {
     const node = nodeById.get(id);
@@ -368,6 +454,7 @@
     document.title = node.title + " · Vibe Coding";
     window.scrollTo({ top: 0 });
     closeDrawer();
+    openDemoFromHash();
   }
 
   function route() {
@@ -556,6 +643,8 @@
   });
 
   $("#side-nav").addEventListener("click", function (e) {
+    const pt = e.target.closest(".p-twist");
+    if (pt) { pt.closest(".side-parent").classList.toggle("collapsed"); return; }
     const gh = e.target.closest(".group-head");
     if (gh) { gh.closest(".side-group").classList.toggle("collapsed"); }
   });
@@ -569,6 +658,8 @@
   }, { passive: true });
 
   /* ---------- boot ---------- */
+  const verEl = $("#appVersion");
+  if (verEl) verEl.textContent = "v" + APP_VERSION;
   buildSidebar();
   $("#side-count").textContent = KB.meta.articleCount + " 篇 · " + (KB.meta.tableCount || 0) + " 表 · " + (KB.meta.diagramCount || 0) + " 图";
   window.addEventListener("hashchange", route);

@@ -312,3 +312,32 @@ body.toc-collapsed .ghost-btn.toc-toggle{color:var(--accent);border-color:var(--
   .case-label{display:none}
   .case-term{white-space:normal}
 }
+
+/* ========== v1.4 信息架构整理 ========== */
+/* 品牌版本号 */
+.brand-title-line{display:flex;align-items:center;gap:7px;min-width:0}
+.brand-ver{flex:0 0 auto;font-size:10px;font-weight:700;line-height:1;color:var(--accent);background:var(--accent-soft);border:1px solid #eccbbf;border-radius:20px;padding:2px 7px;letter-spacing:.3px}
+/* 父篇（带子文章） */
+.side-parent{margin:1px 0}
+.parent-row{display:flex;align-items:center;gap:2px;border-radius:8px}
+.parent-row:hover{background:#f4ede1}
+.p-twist{flex:0 0 18px;width:18px;height:26px;border:0;background:none;color:var(--ink-faint);font-size:9px;cursor:pointer;padding:0;text-align:center}
+.parent-row .side-link-parent{flex:1;min-width:0;font-weight:600}
+.side-sub{margin:1px 0 3px 12px;padding-left:9px;border-left:1px dashed var(--line-strong)}
+.side-parent.collapsed .side-sub{display:none}
+.side-parent.collapsed .p-twist{transform:rotate(-90deg)}
+.side-sub .side-link{font-size:13px;padding:5px 9px}
+.gcount{flex:0 0 auto;margin-left:6px;font-size:10.5px;font-weight:600;color:var(--ink-faint);background:#efe7d8;border-radius:20px;padding:0 7px;line-height:16px}
+
+/* 首页可交互 Demo 区 */
+.home-demos{margin-top:34px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px 26px;box-shadow:var(--shadow)}
+.home-demos .hd-head h2{font-family:var(--serif);font-size:22px;margin:0 0 6px}
+.home-demos .hd-head p{color:var(--ink-soft);font-size:13.5px;margin:0 0 16px}
+.demo-chips{display:flex;flex-wrap:wrap;gap:10px}
+.demo-chip{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line-strong);color:var(--ink);border-radius:22px;padding:8px 16px;font-size:13.5px;font-weight:600;transition:transform .15s,border-color .15s,background .15s}
+.demo-chip:hover{transform:translateY(-2px);border-color:var(--accent);background:var(--accent-soft);color:var(--accent-dark)}
+.chip-play{font-size:9px;color:var(--accent)}
+@media (max-width:720px){
+  .home-demos{padding:18px 16px}
+  .demo-chip{font-size:13px;padding:7px 13px}
+}

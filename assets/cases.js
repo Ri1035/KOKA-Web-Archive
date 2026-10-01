@@ -279,5 +279,10 @@
 
   window.KB_CASE_NORM = norm;
   window.KB_CASES = CASES;
+  // 每个可交互 Demo 归属的文章 id（首页聚合入口深链用，新增跨文章 Demo 时在此指定）
+  Object.keys(DEMOS).forEach(function (k) { if (!DEMOS[k].art) DEMOS[k].art = "C0uId6Qluos9AKxH2KDcX0ywnWb"; });
   window.KB_DEMOS = DEMOS;
+  window.KB_DEMO_LIST = Object.keys(DEMOS).map(function (k) {
+    return { id: k, title: DEMOS[k].title, art: DEMOS[k].art };
+  });
 })();
