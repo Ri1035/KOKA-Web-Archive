@@ -229,11 +229,12 @@
   /* ---------- toc ---------- */
   let tocObserver = null;
   function buildTOC(articleEl) {
-    const wrap = $("#toc-wrap"), toc = $("#toc");
+    const wrap = $("#toc-wrap"), toc = $("#toc"), toggleBtn = $("#tocToggleBtn");
     const heads = $$("h2, h3", articleEl).filter(function (h) { return h.textContent.trim(); });
-    if (heads.length < 2) { wrap.style.display = "none"; toc.innerHTML = ""; return; }
+    if (heads.length < 2) { wrap.style.display = "none"; toc.innerHTML = ""; toggleBtn.hidden = true; return; }
     wrap.style.display = "";
-    let h = '<div class="toc-title">本页目录</div>';
+    toggleBtn.hidden = false;
+    let h = "";
     heads.forEach(function (hd, i) {
       const id = "sec-" + i + "-" + encodeURIComponent(hd.textContent.trim().slice(0, 12));
       hd.id = id; hd.style.scrollMarginTop = "84px";
@@ -283,6 +284,7 @@
   function renderHome() {
     $("#breadcrumb").innerHTML = '<span class="cur">首页</span>';
     $("#toc-wrap").style.display = "none";
+    $("#tocToggleBtn").hidden = true;
     $("#pager").innerHTML = "";
     let h = '<div class="home"><div class="hero"><img class="hero-logo" src="assets/img/logo.svg" alt="Vibe Coding 吉祥物" width="120" height="120" /><div class="hero-text"><h1>' + esc(KB.meta.title) + "</h1>";
     h += "<p>项目实战 + 交互设计词典：从 0 到 1 教程、AI 编程工具、完整产品项目，以及可直接复制给 AI 的动效与界面术语。</p>";
@@ -450,11 +452,38 @@
     else if (e.key === "Escape" && !searchOverlay.hidden) closeSearch();
   });
 
-  /* ---------- mobile drawer ---------- */
+  /* ---------- sidebar：移动端抽屉 + 桌面端可收起 ---------- */
   const sidebar = $("#sidebar"), mask = $("#sidebarMask");
+  function isMobile() { return window.matchMedia("(max-width:860px)").matches; }
   function closeDrawer() { sidebar.classList.remove("open"); mask.classList.remove("show"); }
-  $("#menuBtn").addEventListener("click", function () { sidebar.classList.add("open"); mask.classList.add("show"); });
+
+  // 桌面端收起状态（持久化）
+  try {
+    if (localStorage.getItem("kb-side-collapsed") === "1") document.body.classList.add("side-collapsed");
+    if (localStorage.getItem("kb-toc-collapsed") === "1") document.body.classList.add("toc-collapsed");
+  } catch (e) {}
+  function setSideCollapsed(on) {
+    document.body.classList.toggle("side-collapsed", on);
+    try { localStorage.setItem("kb-side-collapsed", on ? "1" : "0"); } catch (e) {}
+  }
+  function setTocCollapsed(on) {
+    document.body.classList.toggle("toc-collapsed", on);
+    try { localStorage.setItem("kb-toc-collapsed", on ? "1" : "0"); } catch (e) {}
+  }
+
+  $("#sideCollapseBtn").addEventListener("click", function () {
+    if (isMobile()) { closeDrawer(); } else { setSideCollapsed(true); }
+  });
+  $("#menuBtn").addEventListener("click", function () {
+    if (isMobile()) { sidebar.classList.add("open"); mask.classList.add("show"); }
+    else { setSideCollapsed(false); }
+  });
   mask.addEventListener("click", closeDrawer);
+  $("#tocCollapseBtn").addEventListener("click", function () { setTocCollapsed(true); });
+  $("#tocToggleBtn").addEventListener("click", function () {
+    setTocCollapsed(document.body.classList.contains("toc-collapsed") ? false : true);
+  });
+
   $("#side-nav").addEventListener("click", function (e) {
     const gh = e.target.closest(".group-head");
     if (gh) { gh.closest(".side-group").classList.toggle("collapsed"); }

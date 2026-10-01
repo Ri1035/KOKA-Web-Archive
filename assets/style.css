@@ -188,9 +188,12 @@ kbd{font-family:var(--mono);font-size:11px;background:#f1eadf;border:1px solid v
 .pager .pager-title{font-size:14px;font-weight:600;margin-top:2px}
 
 /* toc */
-.toc-wrap{flex:0 0 var(--toc-w);width:var(--toc-w);position:sticky;top:72px;max-height:calc(100vh - 92px);overflow-y:auto;padding:20px 0}
+.toc-wrap{flex:0 0 var(--toc-w);width:var(--toc-w);position:sticky;top:72px;max-height:calc(100vh - 92px);overflow-y:auto;padding:16px 0}
+.toc-head{display:flex;align-items:center;justify-content:space-between;padding:0 10px 8px 12px}
+.toc-head-title{font-size:11.5px;letter-spacing:1px;color:var(--ink-faint);text-transform:uppercase;font-weight:700}
+.toc-collapse-btn{display:grid;place-items:center;width:24px;height:24px;border-radius:6px;border:1px solid transparent;background:none;color:var(--ink-faint)}
+.toc-collapse-btn:hover{color:var(--ink);border-color:var(--line);background:var(--panel)}
 .toc{font-size:13px;border-left:1px solid var(--line)}
-.toc .toc-title{font-size:11.5px;letter-spacing:1px;color:var(--ink-faint);text-transform:uppercase;padding:0 12px 8px;font-weight:700}
 .toc a{display:block;padding:4px 12px;color:var(--ink-faint);border-left:2px solid transparent;margin-left:-1px;line-height:1.5}
 .toc a.lvl3{padding-left:24px;font-size:12.5px}
 .toc a:hover{color:var(--ink)}
@@ -251,3 +254,19 @@ kbd{font-family:var(--mono);font-size:11px;background:#f1eadf;border:1px solid v
   .hero-logo{flex-basis:84px;width:84px;height:84px}
   .hero h1{font-size:30px}
 }
+
+/* 桌面端：左侧导航 / 右侧目录可收起 */
+@media (min-width:861px){
+  #sidebar{transition:flex-basis .22s ease,width .22s ease,border-color .22s ease;overflow:hidden}
+  body.side-collapsed #sidebar{flex-basis:0;width:0;border-right-color:transparent}
+  body.side-collapsed .menu-btn{display:grid}
+  /* 收起后 topbar 左侧留出展开按钮位 */
+  .side-head{white-space:nowrap}
+  body.toc-collapsed .toc-wrap{display:none !important}
+  .ghost-btn.toc-toggle{padding:5px 12px;font-size:13px}
+}
+/* 窄屏无右侧目录，隐藏其切换按钮；目录收起时高亮切换钮 */
+@media (max-width:1100px){
+  .ghost-btn.toc-toggle{display:none !important}
+}
+body.toc-collapsed .ghost-btn.toc-toggle{color:var(--accent);border-color:var(--accent)}

@@ -27,6 +27,9 @@
       <button class="icon-btn search-open" id="searchOpen" title="搜索 (Ctrl/⌘ + K)" aria-label="搜索">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       </button>
+      <button class="icon-btn" id="sideCollapseBtn" title="收起导航" aria-label="收起主导航">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m15 9-3 3 3 3"/></svg>
+      </button>
     </div>
     <nav id="side-nav" class="side-nav"></nav>
     <div class="side-foot">
@@ -38,17 +41,24 @@
 
   <main id="main">
     <header class="topbar">
-      <button class="icon-btn menu-btn" id="menuBtn" aria-label="目录">
+      <button class="icon-btn menu-btn" id="menuBtn" title="展开导航" aria-label="展开主导航">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
       <nav id="breadcrumb" class="breadcrumb"></nav>
       <div class="topbar-right">
+        <button class="ghost-btn toc-toggle" id="tocToggleBtn" hidden>目录</button>
         <button class="ghost-btn search-open" id="searchOpenTop">搜索 <kbd>⌘K</kbd></button>
       </div>
     </header>
     <div class="layout">
       <article id="content" class="content"><div class="boot-loading" id="bootLoading"><img src="assets/img/logo.svg" alt="" width="40" height="40" />正在加载知识库…</div></article>
       <aside id="toc-wrap" class="toc-wrap">
+        <div class="toc-head">
+          <span class="toc-head-title">本页目录</span>
+          <button class="icon-btn toc-collapse-btn" id="tocCollapseBtn" title="收起目录" aria-label="收起本页目录">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m9 9 3 3-3 3"/></svg>
+          </button>
+        </div>
         <div class="toc" id="toc"></div>
       </aside>
     </div>
