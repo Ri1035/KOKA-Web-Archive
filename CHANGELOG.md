@@ -2,6 +2,21 @@
 
 本项目遵循语义化版本。
 
+## v1.8.0 — 新增 12 个可交互组件 Demo（表单控件 / 弹层 / 反馈 / 步骤）
+
+### 新增（累计 49 个 Demo）
+- **表单控件**：开关 Toggle Switch、勾选框 Checkbox、单选组 Radio Group、半选态 Indeterminate Checkbox（全选随子项在全选/半选/未选间联动）、标签页 Tabs（下划线滑动+内容淡入）、手风琴 Accordion（单开互斥）、禁用态 Disabled（满足条件才可用）。
+- **弹层**：弹窗 Modal（遮罩淡入+卡片缩放上浮，点遮罩/按钮关闭）、侧滑抽屉 Drawer（右侧滑入）。
+- **反馈**：旋转加载 Spinner（可暂停）、通知徽标 Notification Badge（点击递减、归零消失）、步骤条 Stepper（上一步/下一步推进、连接线随完成度推进）。
+- 复用既有 Toast / Snackbar / Tooltip，为它们补齐更多表格真实术语映射（Undo Toast、Toast Layer、Tooltip Layer、Chart Tooltip 等），术语映射累计 55 条。
+
+### 修复
+- 修复抽屉 Drawer 收起时面板位于遮罩外侧导致画布出现横向滚动的问题（遮罩裁切）。
+
+### 说明
+- 仍只追加 `assets/cases.js`（DEMOS + 术语映射），未改动任何原始表格数据；全部术语经“正文 SHEET 占位”反查归属，零孤儿。
+- 12 个组件均完成桌面点击状态机与移动端 390px 零横向溢出验证；固定框体（桌面 280px / 移动 240px），无 iframe、无外部资源。
+
 ## v1.7.0 — 可交互动效扩到 37 个（Hover / Cursor / Button / Card / List / 缓动 / 滚动）
 
 ### 新增（在 v1.6.0 的 21 个上再加 16 个）

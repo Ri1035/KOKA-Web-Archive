@@ -845,6 +845,312 @@
       play: function (box, cv) { var s = cv._bt; cv.classList.remove("paused"); cv.classList.add("playing"); if (!s.getRaf()) s.setRaf(requestAnimationFrame(s.tick)); },
       pause: function (box, cv) { cv.classList.add("paused"); if (cv._bt.getRaf()) { cancelAnimationFrame(cv._bt.getRaf()); cv._bt.setRaf(null); } },
       replay: function (box, cv) { var s = cv._bt; if (s.getRaf()) cancelAnimationFrame(s.getRaf()); cv.querySelector(".bt-scr").scrollTop = 0; cv.querySelector(".bt-btn").classList.remove("show"); cv.classList.remove("paused"); cv.classList.add("playing"); s.setRaf(requestAnimationFrame(s.tick)); }
+    },
+
+    toggleswitch: {
+      title: "开关 Toggle Switch",
+      hint: "播放后点击开关，轨道与圆点平滑切换",
+      body: '<div class="tg-row"><label class="tg"><input type="checkbox"><span class="tg-tr"><span class="tg-kn"></span></span><span class="tg-tx">深色模式</span></label><label class="tg"><input type="checkbox" checked><span class="tg-tr"><span class="tg-kn"></span></span><span class="tg-tx">自动同步（默认开）</span></label></div>',
+      css:
+        "%S%{display:grid;place-items:center;gap:18px}" +
+        "%S% .tg-row{display:flex;flex-direction:column;gap:18px}" +
+        "%S% .tg{display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none}" +
+        "%S% .tg input{position:absolute;opacity:0;width:0;height:0}" +
+        "%S% .tg-tr{position:relative;width:48px;height:28px;border-radius:999px;background:#c9c0b2;transition:background .25s;flex:none}" +
+        "%S% .tg-kn{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}" +
+        "%S% .tg input:checked + .tg-tr{background:#3f6f5b}" +
+        "%S% .tg input:checked + .tg-tr .tg-kn{transform:translateX(20px)}" +
+        "%S% .tg-tx{font-size:14px;color:#3c352b}",
+      mount: function (box, cv) { cv.querySelectorAll(".tg input").forEach(function (i) { i.addEventListener("click", function (e) { if (!cv.classList.contains("playing")) e.preventDefault(); }); }); },
+      play: function (box, cv) { cv.classList.add("playing"); },
+      pause: function (box, cv) { cv.classList.remove("playing"); },
+      replay: function (box, cv) { cv.classList.add("playing"); var ins = cv.querySelectorAll(".tg input"); ins[0].checked = false; ins[1].checked = true; }
+    },
+
+    checkbox: {
+      title: "勾选框 Checkbox",
+      hint: "播放后点击，方框打勾带弹性过渡",
+      body: '<div class="cb-row"><label class="cb"><input type="checkbox"><span class="cb-box"></span><span class="cb-tx">记住我的选择</span></label><label class="cb"><input type="checkbox" checked><span class="cb-box"></span><span class="cb-tx">订阅更新提醒</span></label></div>',
+      css:
+        "%S%{display:grid;place-items:center}" +
+        "%S% .cb-row{display:flex;flex-direction:column;gap:18px}" +
+        "%S% .cb{display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none}" +
+        "%S% .cb input{position:absolute;opacity:0;width:0;height:0}" +
+        "%S% .cb-box{width:24px;height:24px;border-radius:7px;border:2px solid #b3a892;background:#fff;flex:none;position:relative;transition:background .2s,border-color .2s}" +
+        "%S% .cb-box::after{content:'';position:absolute;left:7px;top:3px;width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) scale(0);transition:transform .2s cubic-bezier(.3,1.5,.5,1)}" +
+        "%S% .cb input:checked + .cb-box{background:#3f6f5b;border-color:#3f6f5b}" +
+        "%S% .cb input:checked + .cb-box::after{transform:rotate(45deg) scale(1)}" +
+        "%S% .cb-tx{font-size:14px;color:#3c352b}",
+      mount: function (box, cv) { cv.querySelectorAll(".cb input").forEach(function (i) { i.addEventListener("click", function (e) { if (!cv.classList.contains("playing")) e.preventDefault(); }); }); },
+      play: function (box, cv) { cv.classList.add("playing"); },
+      pause: function (box, cv) { cv.classList.remove("playing"); },
+      replay: function (box, cv) { cv.classList.add("playing"); var ins = cv.querySelectorAll(".cb input"); ins[0].checked = false; ins[1].checked = true; }
+    },
+
+    radiogroup: {
+      title: "单选组 Radio Group",
+      hint: "播放后在多个选项中选择，互斥且内点动画",
+      body: '<div class="rg"><label class="rg-i"><input type="radio" name="rgx" checked><span class="rg-d"></span><span>按月付费</span></label><label class="rg-i"><input type="radio" name="rgx"><span class="rg-d"></span><span>按年付费（省 20%）</span></label><label class="rg-i"><input type="radio" name="rgx"><span class="rg-d"></span><span>按量计费</span></label></div>',
+      css:
+        "%S%{display:grid;place-items:center}" +
+        "%S% .rg{display:flex;flex-direction:column;gap:16px}" +
+        "%S% .rg-i{display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none;font-size:14px;color:#3c352b}" +
+        "%S% .rg-i input{position:absolute;opacity:0;width:0;height:0}" +
+        "%S% .rg-d{width:22px;height:22px;border-radius:50%;border:2px solid #b3a892;background:#fff;flex:none;position:relative;transition:border-color .2s}" +
+        "%S% .rg-d::after{content:'';position:absolute;inset:4px;border-radius:50%;background:#3f6f5b;transform:scale(0);transition:transform .2s cubic-bezier(.3,1.5,.5,1)}" +
+        "%S% .rg-i input:checked + .rg-d{border-color:#3f6f5b}" +
+        "%S% .rg-i input:checked + .rg-d::after{transform:scale(1)}",
+      mount: function (box, cv) { cv.querySelectorAll(".rg-i input").forEach(function (i) { i.addEventListener("click", function (e) { if (!cv.classList.contains("playing")) e.preventDefault(); }); }); },
+      play: function (box, cv) { cv.classList.add("playing"); },
+      pause: function (box, cv) { cv.classList.remove("playing"); },
+      replay: function (box, cv) { cv.classList.add("playing"); cv.querySelectorAll('.rg-i input[name="rgx"]')[0].checked = true; }
+    },
+
+    indeterminate: {
+      title: "半选态 Indeterminate",
+      hint: "全选随子项自动变为：全选 / 半选 / 未选",
+      body: '<div class="id-box"><label class="cb id-all"><input type="checkbox" checked><span class="cb-box"></span><span class="cb-tx">全选</span></label><div class="id-sub"><label class="cb"><input type="checkbox" class="id-ch" checked><span class="cb-box"></span><span class="cb-tx">读取</span></label><label class="cb"><input type="checkbox" class="id-ch" checked><span class="cb-box"></span><span class="cb-tx">写入</span></label><label class="cb"><input type="checkbox" class="id-ch"><span class="cb-box"></span><span class="cb-tx">删除</span></label></div></div>',
+      css:
+        "%S%{display:grid;place-items:center}" +
+        "%S% .id-box{border:1px solid #e7dfd2;border-radius:12px;padding:16px 18px;background:#fffdf9}" +
+        "%S% .id-sub{margin:12px 0 0 22px;padding-top:12px;border-top:1px dashed #e7dfd2;display:flex;flex-direction:column;gap:14px}" +
+        "%S% .cb{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}" +
+        "%S% .cb input{position:absolute;opacity:0;width:0;height:0}" +
+        "%S% .cb-box{width:22px;height:22px;border-radius:6px;border:2px solid #b3a892;background:#fff;flex:none;position:relative;transition:background .2s,border-color .2s}" +
+        "%S% .cb-box::after{content:'';position:absolute;left:6px;top:2px;width:6px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) scale(0);transition:transform .18s cubic-bezier(.3,1.5,.5,1)}" +
+        "%S% .cb input:checked + .cb-box{background:#3f6f5b;border-color:#3f6f5b}" +
+        "%S% .cb input:checked + .cb-box::after{transform:rotate(45deg) scale(1)}" +
+        "%S% .id-all input[data-st=half] + .cb-box{background:#3f6f5b;border-color:#3f6f5b}" +
+        "%S% .id-all input[data-st=half] + .cb-box::after{transform:rotate(0) scale(1);left:5px;top:9px;width:10px;height:0;border-width:0 0 2.5px 0}" +
+        "%S% .cb-tx{font-size:13.5px;color:#3c352b}",
+      mount: function (box, cv) {
+        var all = cv.querySelector(".id-all input"), subs = [].slice.call(cv.querySelectorAll(".id-ch"));
+        function sync() {
+          var n = subs.filter(function (s) { return s.checked; }).length;
+          all.checked = n === subs.length; all.indeterminate = (n > 0 && n < subs.length);
+          all.dataset.st = (n > 0 && n < subs.length) ? "half" : "";
+        }
+        all.addEventListener("click", function (e) { if (!cv.classList.contains("playing")) { e.preventDefault(); return; } setTimeout(function () { subs.forEach(function (s) { s.checked = all.checked; }); sync(); }, 0); });
+        subs.forEach(function (s) { s.addEventListener("click", function (e) { if (!cv.classList.contains("playing")) { e.preventDefault(); return; } setTimeout(sync, 0); }); });
+        cv._idReset = function () { subs[0].checked = true; subs[1].checked = true; subs[2].checked = false; sync(); };
+        sync();
+      },
+      play: function (box, cv) { cv.classList.add("playing"); },
+      pause: function (box, cv) { cv.classList.remove("playing"); },
+      replay: function (box, cv) { cv.classList.add("playing"); cv._idReset(); }
+    },
+
+    tabs: {
+      title: "标签页 Tabs",
+      hint: "播放后切换标签，内容淡入、下划线滑动",
+      body: '<div class="tb"><div class="tb-h"><button class="tb-tab on" data-i="0" type="button">概览</button><button class="tb-tab" data-i="1" type="button">活动</button><button class="tb-tab" data-i="2" type="button">设置</button></div><div class="tb-pan"><div class="tb-pane on">这里是概览内容。</div><div class="tb-pane">最近活动列表。</div><div class="tb-pane">偏好与账户设置。</div></div></div>',
+      css:
+        "%S%{display:grid;place-items:center}" +
+        "%S% .tb{width:280px;border:1px solid #e7dfd2;border-radius:12px;overflow:hidden;background:#fffdf9}" +
+        "%S% .tb-h{display:flex;position:relative;background:#f3ede2;border-bottom:1px solid #e7dfd2}" +
+        "%S% .tb-tab{flex:1;border:0;background:transparent;padding:12px 0;font-size:13.5px;color:#7d7466;cursor:pointer;position:relative;z-index:1}" +
+        "%S% .tb-tab.on{color:#2f5d4a;font-weight:700}" +
+        "%S% .tb-h::after{content:'';position:absolute;bottom:0;left:0;width:33.333%;height:2.5px;background:#3f6f5b;transition:transform .28s cubic-bezier(.2,.8,.25,1)}" +
+        "%S% .tb[data-i='1'] .tb-h::after{transform:translateX(100%)}" +
+        "%S% .tb[data-i='2'] .tb-h::after{transform:translateX(200%)}" +
+        "%S% .tb-pan{position:relative;height:88px}" +
+        "%S% .tb-pane{position:absolute;inset:0;padding:16px;font-size:13.5px;line-height:1.7;color:#4a433a;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s;pointer-events:none}" +
+        "%S% .tb-pane.on{opacity:1;transform:none;pointer-events:auto}",
+      mount: function (box, cv) {
+        var root = cv.querySelector(".tb"), tabs = [].slice.call(cv.querySelectorAll(".tb-tab")), panes = [].slice.call(cv.querySelectorAll(".tb-pane"));
+        tabs.forEach(function (b) { b.addEventListener("click", function () { if (!cv.classList.contains("playing")) return; var i = +b.dataset.i; root.dataset.i = i; tabs.forEach(function (x, j) { x.classList.toggle("on", j === i); panes[j].classList.toggle("on", j === i); }); }); });
+      },
+      play: function (box, cv) { cv.classList.add("playing"); },
+      pause: function (box, cv) { cv.classList.remove("playing"); },
+      replay: function (box, cv) { cv.classList.add("playing"); cv.querySelector(".tb").dataset.i = "0"; cv.querySelectorAll(".tb-tab").forEach(function (x, j) { x.classList.toggle("on", j === 0); }); cv.querySelectorAll(".tb-pane").forEach(function (x, j) { x.classList.toggle("on", j === 0); }); }
+    },
+
+    accordion: {
+      title: "手风琴 Accordion",
+      hint: "播放后展开某一项，其余自动收起（单开）",
+      body: '<div class="ac"><div class="ac-i on"><button class="ac-h" type="button">什么是 Vibe Coding？<span class="ac-ar">▾</span></button><div class="ac-b"><p>用自然语言驱动 AI 生成与修改应用的开发方式。</p></div></div><div class="ac-i"><button class="ac-h" type="button">需要会写代码吗？<span class="ac-ar">▾</span></button><div class="ac-b"><p>不必精通，但理解逻辑能更好地验收与纠偏。</p></div></div><div class="ac-i"><button class="ac-h" type="button">产物如何部署？<span class="ac-ar">▾</span></button><div class="ac-b"><p>纯静态站点可直接托管到 Pages 类平台。</p></div></div></div>',
+      css:
+        "%S%{display:grid;place-items:center}" +
+        "%S% .ac{width:280px;border:1px solid #e7dfd2;border-radius:12px;overflow:hidden;background:#fffdf9}" +
+        "%S% .ac-h{width:100%;border:0;background:#fffdf9;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:600;color:#3c352b;cursor:pointer}" +
+        "%S% .ac-i + .ac-i .ac-h{border-top:1px solid #f0e9dc}" +
+        "%S% .ac-ar{transition:transform .25s;color:#a99f90}" +
+        "%S% .ac-i.on .ac-ar{transform:rotate(180deg)}" +
+        "%S% .ac-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s cubic-bezier(.2,.8,.25,1)}" +
+        "%S% .ac-i.on .ac-b{grid-template-rows:1fr}" +
+        "%S% .ac-b p{overflow:hidden;margin:0;padding:0 16px;font-size:12.5px;line-height:1.7;color:#6b6358}" +
+        "%S% .ac-i.on .ac-b p{padding:0 16px 13px}",
+      mount: function (box, cv) {
+        var items = [].slice.call(cv.querySelectorAll(".ac-i"));
+        items.forEach(function (it) { it.querySelector(".ac-h").addEventListener("click", function () { if (!cv.classList.contains("playing")) return; var on = it.classList.contains("on"); items.forEach(function (x) { x.classList.remove("on"); }); if (!on) it.classList.add("on"); }); });
+      },
+      play: function (box, cv) { cv.classList.add("playing"); },
+      pause: function (box, cv) { cv.classList.remove("playing"); },
+      replay: function (box, cv) { cv.classList.add("playing"); var its = cv.querySelectorAll(".ac-i"); its.forEach(function (x, j) { x.classList.toggle("on", j === 0); }); }
+    },
+
+    disabled: {
+      title: "禁用态 Disabled",
+      hint: "未满足条件时按钮置灰、不可点击，光标提示禁止",
+      body: '<div class="ds"><label class="ds-agree"><input type="checkbox" class="ds-chk"><span>我已阅读并同意服务条款</span></label><div class="ds-btns"><button class="ds-btn primary" type="button" disabled>确认提交</button><button class="ds-btn ghost" type="button">取消</button></div><p class="ds-note">勾选协议后，提交按钮才会变为可用</p></div>',
+      css:
+        "%S%{display:grid;place-items:center}" +
+        "%S% .ds{width:280px;border:1px solid #e7dfd2;border-radius:12px;padding:16px 18px;background:#fffdf9}" +
+        "%S% .ds-agree{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:#3c352b;cursor:pointer;user-select:none}" +
+        "%S% .ds-chk{margin-top:2px}" +
+        "%S% .ds-btns{display:flex;gap:10px;margin:16px 0 8px}" +
+        "%S% .ds-btn{flex:1;padding:10px 0;border-radius:9px;font-size:13.5px;font-weight:600;cursor:pointer;border:1px solid transparent}" +
+        "%S% .ds-btn.primary{background:#3f6f5b;color:#fff}" +
+        "%S% .ds-btn.primary:disabled{background:#cfc8ba;color:#f4f0e8;cursor:not-allowed;opacity:.8}" +
+        "%S% .ds-btn.ghost{background:transparent;border-color:#d8cfbf;color:#6b6358}" +
+        "%S% .ds-note{margin:0;font-size:11.5px;color:#a99f90}",
+      mount: function (box, cv) {
+        var chk = cv.querySelector(".ds-chk"), btn = cv.querySelector(".ds-btn.primary");
+        chk.addEventListener("click", function () { if (!cv.classList.contains("playing")) return; setTimeout(function () { btn.disabled = !chk.checked; }, 0); });
+      },
+      play: function (box, cv) { cv.classList.add("playing"); },
+      pause: function (box, cv) { cv.classList.remove("playing"); },
+      replay: function (box, cv) { cv.classList.add("playing"); cv.querySelector(".ds-chk").checked = false; cv.querySelector(".ds-btn.primary").disabled = true; }
+    },
+
+    modal: {
+      title: "弹窗 Modal",
+      hint: "播放后点击打开，遮罩淡入、卡片缩放上浮，点遮罩或关闭退出",
+      body: '<button class="md-open" type="button">打开确认弹窗</button><div class="md-mask"><div class="md-card" role="dialog"><button class="md-x" type="button">×</button><h4>确认删除该文件？</h4><p>删除后不可恢复，请谨慎操作。</p><div class="md-foot"><button class="md-cancel" type="button">取消</button><button class="md-ok" type="button">确认删除</button></div></div></div>',
+      css:
+        "%S%{display:grid;place-items:center;position:relative;overflow:hidden}" +
+        "%S% .md-open{padding:10px 20px;border:0;border-radius:10px;background:#3f6f5b;color:#fff;font-size:13.5px;font-weight:600;cursor:pointer}" +
+        "%S% .md-mask{position:absolute;inset:0;display:grid;place-items:center;background:rgba(30,26,20,.42);opacity:0;pointer-events:none;transition:opacity .25s;z-index:5}" +
+        "%S%.md-on .md-mask{opacity:1;pointer-events:auto}" +
+        "%S% .md-card{width:248px;background:#fffdf9;border-radius:14px;padding:20px 20px 16px;box-shadow:0 24px 50px -18px rgba(0,0,0,.45);transform:scale(.9) translateY(10px);transition:transform .28s cubic-bezier(.2,.9,.3,1.2)}" +
+        "%S%.md-on .md-card{transform:none}" +
+        "%S% .md-x{position:absolute;right:12px;top:10px;border:0;background:transparent;font-size:19px;color:#a99f90;cursor:pointer;line-height:1}" +
+        "%S% .md-card h4{margin:0 0 8px;font-size:15px;color:#2c2620}" +
+        "%S% .md-card p{margin:0 0 18px;font-size:12.5px;line-height:1.65;color:#6b6358}" +
+        "%S% .md-foot{display:flex;justify-content:flex-end;gap:10px}" +
+        "%S% .md-foot button{padding:8px 15px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;border:1px solid transparent}" +
+        "%S% .md-cancel{background:transparent;border-color:#d8cfbf;color:#6b6358}" +
+        "%S% .md-ok{background:#a4462f;color:#fff}",
+      mount: function (box, cv) {
+        function close() { cv.classList.remove("md-on"); }
+        cv.querySelector(".md-open").addEventListener("click", function () { if (cv.classList.contains("playing")) cv.classList.add("md-on"); });
+        cv.querySelector(".md-mask").addEventListener("click", function (e) { if (e.target === this) close(); });
+        cv.querySelector(".md-x").addEventListener("click", close);
+        cv.querySelector(".md-cancel").addEventListener("click", close);
+        cv.querySelector(".md-ok").addEventListener("click", close);
+      },
+      play: function (box, cv) { cv.classList.add("playing"); },
+      pause: function (box, cv) { cv.classList.remove("playing"); cv.classList.remove("md-on"); },
+      replay: function (box, cv) { cv.classList.add("playing"); cv.classList.remove("md-on"); }
+    },
+
+    drawer: {
+      title: "侧滑抽屉 Drawer",
+      hint: "播放后从右侧滑出筛选面板，点遮罩或关闭收回",
+      body: '<button class="dw-open" type="button">打开筛选面板</button><div class="dw-mask"><aside class="dw-pan"><div class="dw-h"><span>筛选条件</span><button class="dw-x" type="button">×</button></div><label class="dw-i"><input type="checkbox" checked> 仅看有库存</label><label class="dw-i"><input type="checkbox"> 包邮商品</label><label class="dw-i"><input type="checkbox"> 今日降价</label><button class="dw-go" type="button">查看结果</button></aside></div>',
+      css:
+        "%S%{display:grid;place-items:center;position:relative;overflow:hidden}" +
+        "%S% .dw-open{padding:10px 20px;border:0;border-radius:10px;background:#3f6f5b;color:#fff;font-size:13.5px;font-weight:600;cursor:pointer}" +
+        "%S% .dw-mask{position:absolute;inset:0;background:rgba(30,26,20,.4);opacity:0;pointer-events:none;transition:opacity .28s;z-index:5;overflow:hidden}" +
+        "%S%.dw-on .dw-mask{opacity:1;pointer-events:auto}" +
+        "%S% .dw-pan{position:absolute;top:0;right:0;height:100%;width:200px;background:#fffdf9;box-shadow:-12px 0 30px -12px rgba(0,0,0,.4);padding:16px;box-sizing:border-box;transform:translateX(105%);transition:transform .3s cubic-bezier(.2,.8,.25,1);display:flex;flex-direction:column;gap:14px}" +
+        "%S%.dw-on .dw-pan{transform:none}" +
+        "%S% .dw-h{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px;color:#2c2620}" +
+        "%S% .dw-x{border:0;background:transparent;font-size:19px;color:#a99f90;cursor:pointer;line-height:1}" +
+        "%S% .dw-i{display:flex;gap:9px;align-items:center;font-size:13px;color:#4a433a;cursor:pointer}" +
+        "%S% .dw-go{margin-top:auto;padding:10px 0;border:0;border-radius:9px;background:#3f6f5b;color:#fff;font-size:13px;font-weight:600;cursor:pointer}",
+      mount: function (box, cv) {
+        function close() { cv.classList.remove("dw-on"); }
+        cv.querySelector(".dw-open").addEventListener("click", function () { if (cv.classList.contains("playing")) cv.classList.add("dw-on"); });
+        cv.querySelector(".dw-mask").addEventListener("click", function (e) { if (e.target === this) close(); });
+        cv.querySelector(".dw-x").addEventListener("click", close);
+        cv.querySelector(".dw-go").addEventListener("click", close);
+      },
+      play: function (box, cv) { cv.classList.add("playing"); },
+      pause: function (box, cv) { cv.classList.remove("playing"); cv.classList.remove("dw-on"); },
+      replay: function (box, cv) { cv.classList.add("playing"); cv.classList.remove("dw-on"); }
+    },
+
+    spinner: {
+      title: "旋转加载 Spinner",
+      hint: "播放后转圈表示加载中，暂停即停",
+      body: '<div class="sp"><span class="sp-ring"></span><span class="sp-tx">正在加载数据…</span></div>',
+      css:
+        "%S%{display:grid;place-items:center;gap:14px}" +
+        "%S% .sp-ring{width:42px;height:42px;border-radius:50%;border:4px solid #e3dac9;border-top-color:#3f6f5b}" +
+        "%S%.playing .sp-ring{animation:k-spin .8s linear infinite}" +
+        "%S%.paused .sp-ring{animation-play-state:paused}" +
+        "%S% .sp-tx{font-size:13px;color:#7d7466}" +
+        "@keyframes k-spin{to{transform:rotate(360deg)}}",
+      play: function (box, cv) { cv.classList.add("playing"); },
+      pause: function (box, cv) { cv.classList.add("paused"); },
+      replay: function (box, cv) { cv.classList.remove("paused"); cv.classList.add("playing"); }
+    },
+
+    notificationbadge: {
+      title: "通知徽标 Badge",
+      hint: "播放后点击铃铛，未读数减少，归零后徽标消失",
+      body: '<div class="bd"><button class="bd-bell" type="button"><span class="bd-ico">🔔</span><span class="bd-num">3</span></button><p class="bd-tx">未读消息 <b>3</b> 条</p></div>',
+      css:
+        "%S%{display:grid;place-items:center;gap:10px}" +
+        "%S% .bd-bell{position:relative;width:56px;height:56px;border-radius:50%;border:1px solid #e0d7c7;background:#fffdf9;font-size:24px;cursor:pointer;line-height:1}" +
+        "%S% .bd-num{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#a4462f;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;box-sizing:border-box;transition:transform .2s cubic-bezier(.3,1.5,.5,1),opacity .2s}" +
+        "%S% .bd-num.pop{transform:scale(1.25)}" +
+        "%S% .bd-num.zero{opacity:0;transform:scale(0)}" +
+        "%S% .bd-tx{margin:0;font-size:12.5px;color:#7d7466}" +
+        "%S% .bd-tx b{color:#3c352b}",
+      mount: function (box, cv) {
+        var bell = cv.querySelector(".bd-bell"), num = cv.querySelector(".bd-num"), b = cv.querySelector(".bd-tx b"), n = 3;
+        bell.addEventListener("click", function () {
+          if (!cv.classList.contains("playing") || n <= 0) return;
+          n--; num.textContent = n; b.textContent = n;
+          num.classList.add("pop"); setTimeout(function () { num.classList.remove("pop"); }, 200);
+          if (n === 0) num.classList.add("zero");
+        });
+        cv._bdReset = function () { n = 3; num.textContent = 3; b.textContent = 3; num.classList.remove("zero"); };
+      },
+      play: function (box, cv) { cv.classList.add("playing"); },
+      pause: function (box, cv) { cv.classList.remove("playing"); },
+      replay: function (box, cv) { cv.classList.add("playing"); cv._bdReset(); }
+    },
+
+    stepper: {
+      title: "步骤条 Stepper",
+      hint: "播放后用下一步/上一步推进，连接线随完成度推进",
+      body: '<div class="stp"><ol class="stp-bar"><li class="on"><span class="dot">1</span><label>填写信息</label></li><li><span class="dot">2</span><label>确认订单</label></li><li><span class="dot">3</span><label>支付</label></li><li><span class="dot">4</span><label>完成</label></li></ol><div class="stp-btns"><button class="stp-prev" type="button">上一步</button><button class="stp-next" type="button">下一步</button></div></div>',
+      css:
+        "%S%{display:grid;place-items:center}" +
+        "%S% .stp{width:286px}" +
+        "%S% .stp-bar{list-style:none;margin:0 0 20px;padding:0;display:flex;position:relative;counter-reset:s}" +
+        "%S% .stp-bar::before{content:'';position:absolute;top:13px;left:14px;right:14px;height:3px;background:#e3dac9;border-radius:2px}" +
+        "%S% .stp-bar::after{content:'';position:absolute;top:13px;left:14px;height:3px;width:calc((100% - 28px)/3*var(--p,0));background:#3f6f5b;border-radius:2px;transition:width .35s cubic-bezier(.2,.8,.25,1)}" +
+        "%S% .stp-bar li{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;z-index:1}" +
+        "%S% .dot{width:28px;height:28px;border-radius:50%;background:#fff;border:2.5px solid #d8cfbf;color:#a99f90;display:grid;place-items:center;font-size:12.5px;font-weight:700;transition:all .25s}" +
+        "%S% .stp-bar li.on .dot{border-color:#3f6f5b;background:#3f6f5b;color:#fff}" +
+        "%S% .stp-bar li.done .dot{border-color:#3f6f5b;color:#3f6f5b}" +
+        "%S% .stp-bar label{font-size:10.5px;color:#a99f90}" +
+        "%S% .stp-bar li.on label{color:#2f5d4a;font-weight:700}" +
+        "%S% .stp-btns{display:flex;justify-content:space-between}" +
+        "%S% .stp-btns button{padding:8px 18px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid #d8cfbf}" +
+        "%S% .stp-prev{background:transparent;color:#6b6358}" +
+        "%S% .stp-next{background:#3f6f5b;border-color:#3f6f5b;color:#fff}" +
+        "%S% .stp-prev:disabled{opacity:.45;cursor:not-allowed}",
+      mount: function (box, cv) {
+        var bar = cv.querySelector(".stp-bar"), lis = [].slice.call(cv.querySelectorAll(".stp-bar li"));
+        var prev = cv.querySelector(".stp-prev"), next = cv.querySelector(".stp-next"), i = 0;
+        function render() {
+          bar.style.setProperty("--p", i);
+          lis.forEach(function (li, j) { li.classList.toggle("on", j === i); li.classList.toggle("done", j < i); });
+          prev.disabled = i === 0; next.textContent = i === lis.length - 1 ? "已完成" : "下一步";
+        }
+        next.addEventListener("click", function () { if (cv.classList.contains("playing") && i < lis.length - 1) { i++; render(); } });
+        prev.addEventListener("click", function () { if (cv.classList.contains("playing") && i > 0) { i--; render(); } });
+        cv._stpReset = function () { i = 0; render(); };
+        render();
+      },
+      play: function (box, cv) { cv.classList.add("playing"); },
+      pause: function (box, cv) { cv.classList.remove("playing"); },
+      replay: function (box, cv) { cv.classList.add("playing"); cv._stpReset(); }
     }
   };
 
@@ -889,6 +1195,24 @@
   add("Parallax", "parallax");
   add("Hide on Scroll", "hidescroll");
   add("Back to Top", "backtotop");
+  add("Toggle Switch", "toggleswitch");
+  add("Checkbox", "checkbox");
+  add("Radio Group", "radiogroup");
+  add("Indeterminate Checkbox", "indeterminate");
+  add("Tabs", "tabs");
+  add("Tab", "tabs");
+  add("Accordion", "accordion");
+  add("Disabled", "disabled");
+  add("Modal", "modal");
+  add("Drawer", "drawer");
+  add("Spinner", "spinner");
+  add("Undo Toast", "snackbar");
+  add("Toast Layer", "toast");
+  add("Tooltip Layer", "tooltip");
+  add("Chart Tooltip", "tooltip");
+  add("Notification Badge", "notificationbadge");
+  add("Horizontal Stepper", "stepper");
+  add("Step Progress", "stepper");
 
   Object.keys(DEMOS).forEach(function (k) { if (!DEMOS[k].art) DEMOS[k].art = ART_DEFAULT; });
 
