@@ -217,3 +217,12 @@ CLOUDFLARE_TOKEN=你的Cloudflare令牌
 
 - 源数据与抓取产物在仓库外的 `../vibe-site/`（`data.json`、`docs/`、`sheets/`、`build_data.py` 等）。
 - `scripts/build_data.py` 负责把源数据转成站点使用的 `assets/data.js`。一般维护**不需要重跑**；仅当飞书原文更新、需要重新同步时才使用，重跑后必须重新核对第 3 节内容基线，并重新执行广告/水印清理。
+
+### 9.1 v1.6.0 内容补正的实际做法（重要）
+
+- `build_data.py` 的产物是 `vibe-site/data.json`；站点用的 `assets/data.js` 是在其外面包一层
+  `window.KB_DATA = <json>`（见 `vibe-site/patch_content.py` 末尾同款写法）。**改正文后两步都要做**：改 `data.json` → 重新生成 `data.js` 拷到 `kb-deploy/assets/`。
+- v1.6.0 的 4 篇空壳实战文补写、空白分栏清理由一次性脚本 `vibe-site/patch_content.py` 完成（改前备份为 `data.json.bak_v15`）。后续若再补正文，优先直接编辑 `data.json` 对应节点 `content`，再重生成 `data.js`。
+- **标题去重在渲染层，不在数据里**：`app.js` 的 `stripDuplicateH1(md, title)` 会在正文首个 H1 与文章标题归一化相同时剥离它，解决 25 篇标题重复。不要为了去标题去改 `data.json`。
+- 补写实战文时链接一律用 `{{LINK|文案|URL}}` 占位、流程图用 `{{MERMAID|…}}`，与全站渲染约定一致；新正文不要再写与标题相同的一级标题（页面已统一注入 H1）。
+- 每次改完数据核对：文章 44（词典 16 + 实战 28）、表 127、Mermaid 8、正文无原始 `img/video/iframe`。

@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   /* 发版时同步修改：① 本版本号  ② index.html 中 css/js 引用的 ?v= 参数 */
-  const APP_VERSION = "1.5.0";
+  const APP_VERSION = "1.6.0";
   const KB = window.KB_DATA;
   if (!KB) { document.getElementById("content").innerHTML = "<p>数据加载失败。</p>"; return; }
 
@@ -504,12 +504,24 @@
       box.scrollIntoView({ behavior: "smooth", block: "center" });
     }, 170);
   }
+  // 若正文首个 H1 与文章标题重复（原飞书文档自带标题），渲染时去掉，避免标题显示两次
+  function stripDuplicateH1(md, title) {
+    const norm = s => String(s == null ? "" : s).toLowerCase().replace(/[\s\p{P}\p{S}]/gu, "");
+    const m = String(md || "").match(/^\s*#\s+([^\n]+)/);
+    if (m) {
+      const a = norm(m[1]), b = norm(title);
+      if (a && b && (a === b || a.includes(b) || b.includes(a))) {
+        return md.replace(/^\s*#\s+[^\n]+\n?/, "").replace(/^\s+/, "");
+      }
+    }
+    return md;
+  }
   function renderArticle(id) {
     const node = nodeById.get(id);
     if (!node || node.type !== "article") { location.hash = "#/"; return; }
     $("#breadcrumb").innerHTML = crumbs(node);
     let h = '<div class="article-head"><h1>' + esc(node.title) + "</h1></div>";
-    h += '<div class="article-body">' + renderMarkdown(node.content || "") + "</div>";
+    h += '<div class="article-body">' + renderMarkdown(stripDuplicateH1(node.content, node.title)) + "</div>";
     $("#content").innerHTML = h;
     const body = $(".article-body", $("#content"));
     buildTOC(body);

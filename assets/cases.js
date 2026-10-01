@@ -280,6 +280,164 @@
         "background:#2b2620;color:#fff;font-size:12px;padding:5px 9px;border-radius:7px;white-space:nowrap;opacity:0;" +
         "pointer-events:none;transition:opacity .15s,transform .15s}" +
         "%S%.playing .tip:hover::after{opacity:1;transform:translateX(-50%) translateY(0)}"
+    },
+
+    fadeout: {
+      title: "淡出 Fade Out",
+      hint: "元素透明度由 1 降到 0，退出完成后再移除",
+      body: '<div class="blk">淡出内容块 · Fade Out</div>',
+      css:
+        "%S%{display:grid;place-items:center}" +
+        "%S% .blk{padding:24px 34px;border-radius:14px;background:#fff;border:1px solid #e7dfd2;" +
+        "box-shadow:0 12px 30px -18px rgba(60,45,20,.45);font-weight:600;color:#5d554b;opacity:1}" +
+        "%S%.playing .blk{animation:k-fadeout 1s ease forwards}" +
+        "@keyframes k-fadeout{from{opacity:1}to{opacity:0}}"
+    },
+
+    slidedown: {
+      title: "下滑进入 Slide Down",
+      hint: "自上方向下滑入并淡入，常用于顶部提示条",
+      body: '<div class="bar"><span class="bdot"></span>新消息已送达，点击查看</div>',
+      css:
+        "%S%{display:grid;place-items:start center;padding-top:8px}" +
+        "%S% .bar{display:inline-flex;align-items:center;gap:9px;padding:12px 20px;border-radius:12px;" +
+        "background:#fffdf9;border:1px solid #e7dfd2;box-shadow:0 12px 26px -16px rgba(60,45,20,.4);" +
+        "font-size:14px;color:#5d554b;opacity:1;transform:none}" +
+        "%S% .bdot{width:8px;height:8px;border-radius:50%;background:#3f6f5b}" +
+        "%S%.playing .bar{animation:k-sdown .55s cubic-bezier(.2,.8,.25,1) both}" +
+        "@keyframes k-sdown{from{opacity:0;transform:translateY(-40px)}to{opacity:1;transform:none}}"
+    },
+
+    slideleft: {
+      title: "左侧滑入 Slide Left",
+      hint: "自左侧滑入并淡入，常用于抽屉、详情面板",
+      body: '<div class="panel"><span class="pl w80"></span><span class="pl w95"></span><span class="pl w60"></span><span class="pl w85"></span></div>',
+      css:
+        "%S%{display:grid;place-items:center}" +
+        "%S% .panel{width:210px;background:#fffdf9;border:1px solid #e7dfd2;border-radius:14px;padding:16px 18px;" +
+        "box-shadow:0 12px 28px -16px rgba(60,45,20,.4);opacity:1;transform:none}" +
+        "%S% .pl{display:block;height:11px;border-radius:6px;background:#ece3d4;margin:12px 0}" +
+        "%S% .w60{width:60%}%S% .w80{width:80%}%S% .w85{width:85%}%S% .w95{width:95%}" +
+        "%S%.playing .panel{animation:k-sleft .55s cubic-bezier(.2,.8,.25,1) both}" +
+        "@keyframes k-sleft{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}"
+    },
+
+    slideright: {
+      title: "右侧滑入 Slide Right",
+      hint: "自右侧滑入并淡入，常用于右侧抽屉、操作反馈",
+      body: '<div class="card2"><span class="av"></span><span class="meta"><span class="pl w70"></span><span class="pl w45"></span></span></div>',
+      css:
+        "%S%{display:grid;place-items:center}" +
+        "%S% .card2{display:flex;align-items:center;gap:13px;width:250px;background:#fffdf9;border:1px solid #e7dfd2;" +
+        "border-radius:14px;padding:14px 16px;box-shadow:0 12px 28px -16px rgba(60,45,20,.4);opacity:1;transform:none}" +
+        "%S% .av{width:42px;height:42px;border-radius:50%;flex:0 0 42px;background:#e2d8c6}" +
+        "%S% .meta{flex:1}" +
+        "%S% .pl{display:block;height:11px;border-radius:6px;background:#ece3d4;margin:9px 0}" +
+        "%S% .w45{width:45%}%S% .w70{width:70%}" +
+        "%S%.playing .card2{animation:k-sright .55s cubic-bezier(.2,.8,.25,1) both}" +
+        "@keyframes k-sright{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:none}}"
+    },
+
+    scalein: {
+      title: "缩放进入 Scale In",
+      hint: "从小到大缩放入场，配合淡入聚焦注意力",
+      body: '<div class="sq"><span class="chk">✓</span></div>',
+      css:
+        "%S%{display:grid;place-items:center}" +
+        "%S% .sq{width:96px;height:96px;border-radius:24px;display:grid;place-items:center;" +
+        "background:#3f6f5b;color:#fff;font-size:34px;box-shadow:0 20px 40px -18px rgba(63,111,91,.7);transform:none;opacity:1}" +
+        "%S%.playing .sq{animation:k-scalein .55s cubic-bezier(.2,.8,.25,1) both}" +
+        "@keyframes k-scalein{from{opacity:0;transform:scale(.72)}to{opacity:1;transform:scale(1)}}"
+    },
+
+    scaleout: {
+      title: "缩放退出 Scale Out",
+      hint: "从当前状态缩小并淡出，用于元素离场",
+      body: '<div class="sq2"><span class="x">×</span></div>',
+      css:
+        "%S%{display:grid;place-items:center}" +
+        "%S% .sq2{width:96px;height:96px;border-radius:24px;display:grid;place-items:center;" +
+        "background:#c0573a;color:#fff;font-size:34px;box-shadow:0 20px 40px -18px rgba(192,87,58,.6);opacity:1;transform:none}" +
+        "%S%.playing .sq2{animation:k-scaleout .6s ease forwards}" +
+        "@keyframes k-scaleout{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.72)}}"
+    },
+
+    maskreveal: {
+      title: "遮罩揭示 Mask Reveal",
+      hint: "遮罩横向滑开，逐渐露出下方内容",
+      body: '<div class="mv"><span class="mvtxt">MASK REVEAL</span><i class="mask"></i></div>',
+      css:
+        "%S%{display:grid;place-items:center}" +
+        "%S% .mv{position:relative;width:250px;height:120px;border-radius:16px;overflow:hidden;" +
+        "display:grid;place-items:center;background:linear-gradient(135deg,#3f6f5b,#5d8a74)}" +
+        "%S% .mvtxt{color:#fff;font-weight:800;letter-spacing:3px;font-size:18px}" +
+        "%S% .mask{position:absolute;inset:0;background:#2b2620;transform:translateX(-100%)}" +
+        "%S%.playing .mask{animation:k-mask .9s cubic-bezier(.65,0,.35,1) forwards}" +
+        "@keyframes k-mask{from{transform:translateX(0)}to{transform:translateX(-100%)}}"
+    },
+
+    scrollprogress: {
+      title: "阅读进度 Scroll Progress",
+      hint: "滚动下方区域，顶部进度条随阅读位置增长",
+      body: '<div class="sp"><div class="spbar"><i></i></div><div class="spscr"></div></div>',
+      css:
+        "%S%{display:grid;place-items:center}" +
+        "%S% .sp{width:280px}" +
+        "%S% .spbar{height:5px;border-radius:3px;background:#e7dfd2;overflow:hidden;margin-bottom:10px}" +
+        "%S% .spbar i{display:block;height:100%;width:0;border-radius:3px;background:#3f6f5b}" +
+        "%S% .spscr{height:196px;overflow-y:auto;border:1px solid #e7dfd2;border-radius:12px;background:#fffdf9;padding:12px 14px}" +
+        "%S% .spscr p{margin:0 0 12px;font-size:13px;line-height:1.7;color:#6b6358}",
+      mount: function (box, cv) {
+        var scr = cv.querySelector(".spscr"), bar = cv.querySelector(".spbar i");
+        var lines = ["向下滚动阅读正文，观察顶部进度条的变化。",
+          "进度条把不可见的阅读位置变成了可见的百分比，长文章尤其常用。",
+          "它通常固定在页面最顶部，随 scroll 实时更新，宽度等于已滚动比例。",
+          "实现上只需要监听滚动事件，用 scrollTop 除以可滚动距离即可。",
+          "注意在滚动监听里做节流，避免频繁触发带来的性能开销。",
+          "到达底部时进度条填满，回到顶部时归零。",
+          "这类微反馈不打断阅读，却能给用户明确的位置感与完成预期。",
+          "你也可以把同样的思路用在分步表单或轮播指示上。",
+          "继续滚动，直到进度条被完全填满。",
+          "—— 演示内容结束 ——"];
+        scr.innerHTML = lines.map(function (t) { return "<p>" + t + "</p>"; }).join("");
+        function paint() {
+          var max = scr.scrollHeight - scr.clientHeight;
+          bar.style.width = (max > 0 ? (scr.scrollTop / max) * 100 : 0) + "%";
+        }
+        scr.addEventListener("scroll", paint);
+        cv._sp = { scr: scr, bar: bar, raf: null, paint: paint };
+        paint();
+      },
+      play: function (box, cv) {
+        var st = cv._sp;
+        cv.classList.remove("paused");
+        cv.classList.add("playing");
+        if (st.raf) cancelAnimationFrame(st.raf);
+        function tick() {
+          if (!cv.classList.contains("playing") || cv.classList.contains("paused")) { st.raf = null; return; }
+          var max = st.scr.scrollHeight - st.scr.clientHeight;
+          if (st.scr.scrollTop < max - .5) { st.scr.scrollTop = Math.min(max, st.scr.scrollTop + 1.1); st.paint(); st.raf = requestAnimationFrame(tick); }
+          else { st.raf = null; }
+        }
+        st.raf = requestAnimationFrame(tick);
+      },
+      pause: function (box, cv) {
+        cv.classList.add("paused");
+        if (cv._sp.raf) { cancelAnimationFrame(cv._sp.raf); cv._sp.raf = null; }
+      },
+      replay: function (box, cv) {
+        var st = cv._sp;
+        cv.classList.remove("paused");
+        if (st.raf) cancelAnimationFrame(st.raf);
+        st.scr.scrollTop = 0; st.paint();
+        cv.classList.add("playing");
+        (function tick() {
+          if (!cv.classList.contains("playing") || cv.classList.contains("paused")) { st.raf = null; return; }
+          var max = st.scr.scrollHeight - st.scr.clientHeight;
+          if (st.scr.scrollTop < max - .5) { st.scr.scrollTop = Math.min(max, st.scr.scrollTop + 1.1); st.paint(); st.raf = requestAnimationFrame(tick); }
+          else { st.raf = null; }
+        })();
+      }
     }
   };
 
@@ -300,6 +458,14 @@
   add("Toast", "toast");
   add("Snackbar", "snackbar");
   add("Tooltip", "tooltip");
+  add("淡出 Fade Out", "fadeout");
+  add("下滑进入 Slide Down", "slidedown");
+  add("左侧滑入 Slide Left", "slideleft");
+  add("右侧滑入 Slide Right", "slideright");
+  add("缩放进入 Scale In", "scalein");
+  add("缩放退出 Scale Out", "scaleout");
+  add("Mask Reveal", "maskreveal");
+  add("Scroll Progress", "scrollprogress");
 
   Object.keys(DEMOS).forEach(function (k) { if (!DEMOS[k].art) DEMOS[k].art = ART_DEFAULT; });
 
