@@ -71,9 +71,9 @@
 - 只追加 `cases.js`（新增 DEMOS + add 术语映射），不改原表、不改数据；保证归一化命中。
 - 注：按最新决策，不再提供“产品案例文字 / 代码片段”，统一以可播放动效呈现。
 
-### 阶段 6 — 打磨　⬜
-- 空状态、无示例术语的兜底；搜索可命中“案例/演示”；
-- 可读性、移动端、`prefers-reduced-motion`、无障碍与性能再巡检。
+### 阶段 6 — 打磨　🔄
+- **内置 AI 助手（v1.9.0 已完成）**：右下角悬浮聊天面板；`functions/api/ai.js`（Pages Function）+ Workers AI（`@cf/zai-org/glm-4.7-flash`）；`scripts/build_kb_index.js` 生成精简知识索引注入 system prompt 做轻量 RAG，前端携带当前阅读文章 id；`wrangler.toml` 声明 `[ai]` binding。
+- 后续打磨项：拖拽排序 / 轮播 / 防抖 / 吸顶等更多动效 Demo；空状态、无示例术语的兜底；搜索可命中“案例/演示”；`prefers-reduced-motion`、无障碍与性能再巡检；AI 助手流式输出与限流优化。
 
 ## 5. 验收口径（每个阶段通用）
 

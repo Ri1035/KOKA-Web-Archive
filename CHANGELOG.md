@@ -2,6 +2,19 @@
 
 本项目遵循语义化版本。
 
+## v1.9.0 — 新增内置 AI 助手（Cloudflare Pages Functions + Workers AI）
+
+### 功能
+- 右下角悬浮按钮（吉祥物图标）展开聊天面板；支持多轮对话、Enter 发送 / Shift+Enter 换行、建议问题一键提问、Markdown（代码块/列表/加粗/行内码）渲染、加载态与错误提示。
+- 后端 `functions/api/ai.js`（Pages Function）调用 Workers AI，模型 `@cf/zai-org/glm-4.7-flash`（中文能力强、性价比高）。
+- 轻量 RAG：`scripts/build_kb_index.js` 从知识库生成精简索引（49 篇文章标题 + 表格术语，约 18KB），注入 system prompt；前端把「当前正在阅读的文章」随请求带上，回答更有上下文。
+- 安全限制：单条问题 ≤ 2000 字、上下文仅保留最近 10 条、历史条目 ≤ 4000 字；额度不足（429）与配置错误分别提示。
+
+### 工程
+- 新增 `wrangler.toml`（`[ai] binding = "AI"`，wrangler 4 语法）；`.gitignore` 追加 `.wrangler/`。
+- 前端独立 `assets/assistant.js` + 样式追加，不侵入现有阅读器逻辑；无需 iframe、无外部资源。
+- 上线即用，未产生任何静态资源体积/加载成本以外的额外请求（仅用户提问时调用）。
+
 ## v1.8.0 — 新增 12 个可交互组件 Demo（表单控件 / 弹层 / 反馈 / 步骤）
 
 ### 新增（累计 49 个 Demo）

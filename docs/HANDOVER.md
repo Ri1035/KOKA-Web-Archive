@@ -226,3 +226,14 @@ CLOUDFLARE_TOKEN=你的Cloudflare令牌
 - **标题去重在渲染层，不在数据里**：`app.js` 的 `stripDuplicateH1(md, title)` 会在正文首个 H1 与文章标题归一化相同时剥离它，解决 25 篇标题重复。不要为了去标题去改 `data.json`。
 - 补写实战文时链接一律用 `{{LINK|文案|URL}}` 占位、流程图用 `{{MERMAID|…}}`，与全站渲染约定一致；新正文不要再写与标题相同的一级标题（页面已统一注入 H1）。
 - 每次改完数据核对：文章 44（词典 16 + 实战 28）、表 127、Mermaid 8、正文无原始 `img/video/iframe`。
+
+---
+
+## 10. v1.9.0 AI 助手（Pages Function + Workers AI）
+
+- 前端 `assets/assistant.js`（index.html 引用，独立 IIFE，不侵入 app.js）；样式在 `style.css` 末尾「v1.9 AI 助手」段。
+- 后端 `functions/api/ai.js`：`POST /api/ai`，body `{prompt, history?, articleId?}` → `{reply}`；system prompt 由 `functions/kb-index.js`（自动生成）拼装；模型 `@cf/zai-org/glm-4.7-flash`（原 `qwen1.5-14b-chat-awq` 已于 2025-10 弃用）。
+- **生成索引**：`node scripts/build_kb_index.js`（从 `assets/data.js` 提取文章标题 + 表格术语，产物 `functions/kb-index.js`）。改过正文/数据后重跑。
+- **部署注意**：`wrangler.toml` 用 wrangler 4 语法 `[ai] binding = "AI"`（不是 `[[ai]]`）；`wrangler pages deploy dist` 会自动打包 `functions/`。线上验证 `/api/ai`：`curl -X POST https://vibe-coding-kb.pages.dev/api/ai -H 'content-type: application/json' -d '{"prompt":"hi"}'`。
+- **本地 dev**：`npx wrangler pages dev dist --port 8788`；若出现 `Network connection lost`，通常是本地代理环境变量干扰 miniflare，不代表线上问题，以线上验证为准。
+- Workers AI 免费额度：每日 10k neurons，超额返回 429（前端已给友好提示）。

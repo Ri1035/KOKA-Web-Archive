@@ -1,0 +1,7 @@
+name = "vibe-coding-kb"
+compatibility_date = "2024-09-23"
+pages_build_output_dir = "dist"
+
+# Workers AI binding（Pages Functions 内通过 env.AI 使用）
+[ai]
+binding = "AI"
