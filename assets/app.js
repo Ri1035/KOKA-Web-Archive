@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   /* 发版时同步修改：① 本版本号  ② index.html 中 css/js 引用的 ?v= 参数 */
-  const APP_VERSION = "1.9.1";
+  const APP_VERSION = "1.9.2";
   const KB = window.KB_DATA;
   if (!KB) { document.getElementById("content").innerHTML = "<p>数据加载失败。</p>"; return; }
 
@@ -298,11 +298,11 @@
   const PROJECT_NAV = [
     { title: "入门教程 · 全流程", ids: ["BJZ5dSTjQo", "DDIDdfZcjo", "AlwZdts9to", "Z2Q3dh233o"] },
     { title: "Codex 与编程实战", ids: ["FNFgdrXOio", "BDTEdytP6o", "YpkSdOtZZo", "DvcPdkJDEo"] },
-    { title: "完整产品项目", ids: ["KbcKdib1ao", "IUzJdHvrvo", "OigbdrzIlo", "XMjNdYULLo"] },
+    { title: "完整产品项目", ids: ["KbcKdib1ao", "IUzJdHvrvo", "OigbdrzIlo", "XMjNdYULLo", "UpQwdPnkoo"] },
     { title: "Agent 项目实战", ids: ["R2lcdy0beo", "TXDEdi60Qo", "AScWdslK4o", "Kg4odASrBo", "SkhDdqAAvo"] }
   ];
-  // 单独成组展示的特殊节点（订餐系统专题父篇、页面美化原生分组）
-  const PROJECT_SOLO = ["UpQwdPnkoo", "V0mmdFj8ko"];
+  // 单独成组展示的特殊节点（页面美化原生分组；订餐系统已并入“完整产品项目”）
+  const PROJECT_SOLO = ["V0mmdFj8ko"];
 
   function buildSidebar() {
     const nav = $("#side-nav");
@@ -324,7 +324,7 @@
           html += '<div class="side-group nav-vgroup collapsed" data-group="vg-' + esc(g.title) + '">' +
             '<button class="group-head" type="button"><span class="twist">▼</span><span class="gname">' + esc(g.title) +
             '<span class="gcount">' + items.length + "</span></span></button>" +
-            '<div class="group-kids">' + items.map(function (n) { return sideNode(n); }).join("") + "</div></div>";
+            '<div class="group-kids">' + items.map(function (n) { return sideNode(n, { collapse: !!(n.children && n.children.length) }); }).join("") + "</div></div>";
         });
         PROJECT_SOLO.forEach(function (prefix) {
           const n = kids.find(function (x) { return startsWith(x, prefix); });
@@ -339,7 +339,10 @@
             '<div class="group-kids">' + rest.map(function (n) { return sideNode(n); }).join("") + "</div></div>";
         }
       } else {
-        kids.forEach(function (n) { html += sideNode(n, { collapse: false }); });
+        kids.forEach(function (n) {
+          // 词典板块：多子篇父项（如“前端交互效果术语手册”）默认折叠，保持侧栏清爽
+          html += sideNode(n, { collapse: !!(n.type !== "group" && n.children && n.children.length) });
+        });
       }
       html += "</div>";
     });
