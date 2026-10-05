@@ -1,4 +1,4 @@
-/* Vibe Coding 知识库 AI 助手 — 悬浮聊天面板（调 /api/ai，Pages Function + Workers AI） */
+/* Vibe Coding 知识库 AI 助手 — 吉祥物悬浮窗（可拖拽 / 可折叠 / 可隐藏，调 /api/ai，Pages Function + Workers AI） */
 (function () {
   "use strict";
   if (!window.KB_DATA) return;
@@ -44,37 +44,6 @@
     return out;
   }
 
-  /* ---------- DOM ---------- */
-  var root = document.createElement("div");
-  root.className = "aiass";
-  root.innerHTML =
-    '<button class="aiass-fab" type="button" aria-label="打开 AI 助手" title="知识库 AI 助手">' +
-      '<img src="assets/img/logo.svg" alt="" width="26" height="26" />' +
-    "</button>" +
-    '<div class="aiass-panel" hidden>' +
-      '<div class="aiass-head">' +
-        '<span class="aiass-title">知识库 AI 助手</span>' +
-        '<button class="aiass-close" type="button" aria-label="关闭助手">×</button>' +
-      "</div>" +
-      '<div class="aiass-body"><div class="aiass-msgs" role="log" aria-live="polite"></div></div>' +
-      '<div class="aiass-foot">' +
-        '<textarea class="aiass-input" rows="1" placeholder="问问术语、实现思路或该看哪篇…（Enter 发送 / Shift+Enter 换行）"></textarea>' +
-        '<button class="aiass-send" type="button">发送</button>' +
-      "</div>" +
-    "</div>";
-  document.body.appendChild(root);
-
-  var fab = root.querySelector(".aiass-fab");
-  var panel = root.querySelector(".aiass-panel");
-  var closeBtn = root.querySelector(".aiass-close");
-  var msgs = root.querySelector(".aiass-msgs");
-  var input = root.querySelector(".aiass-input");
-  var sendBtn = root.querySelector(".aiass-send");
-
-  var history = [];
-  var busy = false;
-  var introDone = false;
-
   var SUGGEST = [
     "什么是 Vibe Coding？",
     "Hover 有哪些常见交互写法？",
@@ -82,11 +51,188 @@
     "项目实战从哪篇开始？"
   ];
 
+  /* ---------- 状态 ---------- */
+  var history = [];
+  var busy = false;
+  var introDone = false;
+  var waitEl = null;
+  var POS_KEY = "kb-ai-pos";
+  var HIDDEN_KEY = "kb-ai-hidden";
+
+  var FAB_W = 56, FAB_H = 56, EDGE = 22;
+
+  /* ---------- DOM ---------- */
+  var root = document.createElement("div");
+  root.className = "aiass";
+  root.innerHTML =
+    '<button class="aiass-fab" type="button" aria-label="打开 AI 助手" title="知识库 AI 助手（可拖动）">' +
+      '<img src="assets/img/logo.svg" alt="" width="26" height="26" />' +
+    "</button>";
+  document.body.appendChild(root);
+
+  var panel = document.createElement("div");
+  panel.className = "aiass-panel";
+  panel.hidden = true;
+  panel.innerHTML =
+    '<div class="aiass-head">' +
+      '<span class="aiass-title">知识库 AI 助手</span>' +
+      '<span class="aiass-head-btns">' +
+        '<button class="aiass-min" type="button" aria-label="折叠助手" title="折叠（最小化）">−</button>' +
+        '<button class="aiass-hide" type="button" aria-label="隐藏助手" title="隐藏（点侧边栏吉祥物解锁）">×</button>' +
+      "</span>" +
+    "</div>" +
+    '<div class="aiass-body"><div class="aiass-msgs" role="log" aria-live="polite"></div></div>' +
+    '<div class="aiass-foot">' +
+      '<textarea class="aiass-input" rows="1" placeholder="问问术语、实现思路或该看哪篇…（Enter 发送 / Shift+Enter 换行）"></textarea>' +
+      '<button class="aiass-send" type="button">发送</button>' +
+    "</div>";
+  document.body.appendChild(panel);
+
+  var fab = root.querySelector(".aiass-fab");
+  var minBtn = panel.querySelector(".aiass-min");
+  var hideBtn = panel.querySelector(".aiass-hide");
+  var msgs = panel.querySelector(".aiass-msgs");
+  var input = panel.querySelector(".aiass-input");
+  var sendBtn = panel.querySelector(".aiass-send");
+
+  /* ---------- 位置（拖拽 + 持久化） ---------- */
+  function defaultPos() {
+    var vw = window.innerWidth, vh = window.innerHeight;
+    return { x: Math.max(EDGE, vw - FAB_W - EDGE), y: Math.max(EDGE, vh - FAB_H - EDGE) };
+  }
+  function clampPos(p) {
+    var vw = window.innerWidth, vh = window.innerHeight;
+    return {
+      x: Math.max(EDGE, Math.min(vw - FAB_W - EDGE, p.x)),
+      y: Math.max(EDGE, Math.min(vh - FAB_H - EDGE, p.y))
+    };
+  }
+  function loadPos() {
+    try {
+      var v = JSON.parse(localStorage.getItem(POS_KEY) || "");
+      if (v && typeof v.x === "number" && typeof v.y === "number") return clampPos(v);
+    } catch (e) {}
+    return defaultPos();
+  }
+  function savePos(p) {
+    try { localStorage.setItem(POS_KEY, JSON.stringify({ x: p.x, y: p.y })); } catch (e) {}
+  }
+  function applyPos(p) {
+    root.style.left = p.x + "px";
+    root.style.top = p.y + "px";
+  }
+
+  var pos = loadPos();
+  applyPos(pos);
+
+  /* 拖拽（区分点击与拖动：> 6px 视为拖动） */
+  var drag = null;
+  fab.addEventListener("pointerdown", function (e) {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    drag = { sx: e.clientX, sy: e.clientY, ox: pos.x, oy: pos.y, moved: false, id: e.pointerId };
+    fab.setPointerCapture(e.pointerId);
+    document.body.classList.add("aiass-dragging");
+  });
+  fab.addEventListener("pointermove", function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+    if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+    drag.moved = true;
+    pos = clampPos({ x: drag.ox + dx, y: drag.oy + dy });
+    applyPos(pos);
+  });
+  function dragEnd(e) {
+    if (!drag || (e.pointerId !== drag.id && e.type === "pointerup")) {
+      if (drag) { savePos(pos); document.body.classList.remove("aiass-dragging"); }
+      drag = null;
+      return;
+    }
+    var wasMoved = drag.moved;
+    savePos(pos);
+    document.body.classList.remove("aiass-dragging");
+    drag = null;
+    if (!wasMoved) togglePanel();
+  }
+  fab.addEventListener("pointerup", dragEnd);
+  fab.addEventListener("pointercancel", dragEnd);
+
+  /* ---------- 面板开合 / 折叠 / 隐藏 ---------- */
+  function placePanel() {
+    var pw = panel.offsetWidth, ph = panel.offsetHeight;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var fr = root.getBoundingClientRect();
+    var left = fr.right + 8 + pw <= vw ? fr.right + 8 : fr.left - pw - 8;
+    if (left < EDGE) left = Math.min(EDGE, vw - pw - EDGE);
+    var top = fr.top + ph + 8 <= vh ? fr.top : Math.max(EDGE, fr.top - ph - 8);
+    panel.style.left = Math.max(EDGE, left) + "px";
+    panel.style.top = Math.max(EDGE, top) + "px";
+    panel.style.right = "auto";
+    panel.style.bottom = "auto";
+  }
+  function openPanel() {
+    if (!panel.hidden) return;
+    panel.hidden = false;
+    placePanel();
+    document.body.classList.add("aiass-open");
+    showIntro();
+    setTimeout(function () { input.focus(); }, 60);
+  }
+  function collapsePanel() {
+    if (panel.hidden) return;
+    panel.hidden = true;
+    document.body.classList.remove("aiass-open");
+  }
+  function togglePanel() {
+    if (panel.hidden) openPanel(); else collapsePanel();
+  }
+
+  /* ---------- 隐藏 / 解锁（点侧边栏首页吉祥物） ---------- */
+  function isHidden() {
+    return root.classList.contains("aiass-hidden");
+  }
+  function doHide() {
+    collapsePanel();
+    root.classList.add("aiass-hidden");
+    lockBrand(true);
+    try { localStorage.setItem(HIDDEN_KEY, "1"); } catch (e) {}
+  }
+  function doUnhide() {
+    root.classList.remove("aiass-hidden");
+    lockBrand(false);
+    try { localStorage.removeItem(HIDDEN_KEY); } catch (e) {}
+  }
+  function lockBrand(locked) {
+    var brand = document.querySelector("#brand");
+    if (!brand) return;
+    if (locked) {
+      brand.classList.add("aiass-locked");
+      brand.setAttribute("aria-label", "AI 助手已隐藏，点击解锁");
+    } else {
+      brand.classList.remove("aiass-locked");
+      brand.removeAttribute("aria-label");
+    }
+  }
+  /* 锁定状态下点击首页吉祥物 = 解锁（拦截默认跳转） */
+  document.addEventListener("click", function (e) {
+    if (!isHidden()) return;
+    var t = e.target;
+    while (t && t !== document) {
+      if (t.classList && t.classList.contains("brand-mark")) {
+        e.preventDefault();
+        e.stopPropagation();
+        doUnhide();
+        openPanel();
+        return;
+      }
+      t = t.parentNode;
+    }
+  }, true);
+
+  /* ---------- 消息 ---------- */
   function articleIdFromHash() {
     var m = (location.hash || "").match(/#\/a\/([^?#]+)/);
     return m ? decodeURIComponent(m[1]) : "";
   }
-
   function addMsg(role, html) {
     var el = document.createElement("div");
     el.className = "aiass-msg " + role;
@@ -95,7 +241,6 @@
     msgs.scrollTop = msgs.scrollHeight;
     return el;
   }
-
   function showIntro() {
     if (introDone) return;
     introDone = true;
@@ -115,11 +260,9 @@
     wrap.appendChild(chips);
     msgs.appendChild(wrap);
   }
-
   function setBusy(v) {
     busy = v;
     sendBtn.disabled = v;
-    sendBtn.classList.toggle("loading", v);
     input.disabled = v;
     if (v) {
       var el = document.createElement("div");
@@ -133,8 +276,6 @@
       waitEl = null;
     }
   }
-  var waitEl = null;
-
   function send(text) {
     var q = (typeof text === "string" ? text : input.value).trim();
     if (!q || busy) return;
@@ -143,13 +284,7 @@
     addMsg("user", mdInline(q));
     history.push({ role: "user", content: q });
     setBusy(true);
-
-    var payload = {
-      prompt: q,
-      history: history.slice(-10),
-      articleId: articleIdFromHash()
-    };
-
+    var payload = { prompt: q, history: history.slice(-10), articleId: articleIdFromHash() };
     fetch("/api/ai", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -170,29 +305,30 @@
       })
       .then(function () { setBusy(false); });
   }
-
   function autoGrow() {
     input.style.height = "auto";
     input.style.height = Math.min(input.scrollHeight, 120) + "px";
   }
 
-  fab.addEventListener("click", function () {
-    var open = !panel.hidden;
-    panel.hidden = !open;
-    fab.classList.toggle("open", !open);
-    document.body.classList.toggle("aiass-open", !open);
-    if (!open) { showIntro(); setTimeout(function () { input.focus(); }, 60); }
-  });
-  closeBtn.addEventListener("click", function () {
-    panel.hidden = true;
-    fab.classList.remove("open");
-    document.body.classList.remove("aiass-open");
-  });
+  /* ---------- 事件 ---------- */
+  minBtn.addEventListener("click", collapsePanel);
+  hideBtn.addEventListener("click", doHide);
   sendBtn.addEventListener("click", function () { send(); });
   input.addEventListener("keydown", function (e) {
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
   });
   input.addEventListener("input", autoGrow);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") collapsePanel();
+  });
+  window.addEventListener("resize", function () {
+    pos = clampPos(pos);
+    applyPos(pos);
+    if (!panel.hidden) placePanel();
+  });
 
+  /* ---------- 启动 ---------- */
+  applyPos(loadPos());
+  if (localStorage.getItem(HIDDEN_KEY) === "1") { doHide(); } else { doUnhide(); }
   showIntro();
 })();

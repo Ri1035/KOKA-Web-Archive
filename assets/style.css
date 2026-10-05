@@ -341,14 +341,18 @@ body.toc-collapsed .ghost-btn.toc-toggle{color:var(--accent);border-color:var(--
 }
 
 /* ========== v1.9 AI 助手 ========== */
-.aiass{position:fixed;right:22px;bottom:22px;z-index:1200;font-size:14px}
-.aiass-fab{width:56px;height:56px;border-radius:50%;border:1px solid #e0d7c7;background:#fffdf9;box-shadow:0 14px 34px -12px rgba(60,45,20,.45);cursor:pointer;display:grid;place-items:center;transition:transform .2s}
+.aiass{position:fixed;left:auto;top:auto;right:auto;bottom:auto;z-index:1200;font-size:14px;touch-action:none}
+.aiass-fab{width:56px;height:56px;border-radius:50%;border:1px solid #e0d7c7;background:#fffdf9;box-shadow:0 14px 34px -12px rgba(60,45,20,.45);cursor:grab;display:grid;place-items:center;transition:transform .2s,box-shadow .2s;user-select:none;-webkit-user-select:none}
 .aiass-fab:hover{transform:translateY(-2px) scale(1.04)}
-.aiass-fab.open{display:none}
-.aiass-panel{position:absolute;right:0;bottom:0;width:min(380px,calc(100vw - 32px));height:min(560px,calc(100vh - 120px));display:flex;flex-direction:column;background:var(--panel,#fffdf9);border:1px solid var(--line,#e7dfd2);border-radius:18px;box-shadow:0 26px 60px -20px rgba(30,26,20,.5);overflow:hidden}
-.aiass-head{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;background:var(--accent,#3f6f5b);color:#fff;font-weight:700;font-size:14px}
-.aiass-close{border:0;background:transparent;color:#fff;font-size:22px;line-height:1;cursor:pointer;padding:0 2px;opacity:.85}
-.aiass-close:hover{opacity:1}
+.aiass-fab:active{cursor:grabbing}
+.aiass-dragging .aiass-fab{transition:none;cursor:grabbing}
+.aiass-hidden{display:none}
+.aiass-panel{position:fixed;width:min(380px,calc(100vw - 32px));height:min(560px,calc(100vh - 120px));display:flex;flex-direction:column;background:var(--panel,#fffdf9);border:1px solid var(--line,#e7dfd2);border-radius:18px;box-shadow:0 26px 60px -20px rgba(30,26,20,.5);overflow:hidden;z-index:1201}
+.aiass-head{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 16px;background:var(--accent,#3f6f5b);color:#fff;font-weight:700;font-size:14px}
+.aiass-head-btns{display:flex;align-items:center;gap:2px}
+.aiass-min,.aiass-hide{border:0;background:transparent;color:#fff;line-height:1;cursor:pointer;padding:2px 8px;opacity:.85;font-size:20px;border-radius:7px;transition:background .15s,opacity .15s}
+.aiass-min{font-size:18px;font-weight:700}
+.aiass-min:hover,.aiass-hide:hover{opacity:1;background:rgba(255,255,255,.16)}
 .aiass-body{flex:1;min-height:0;overflow-y:auto;padding:14px 14px 6px;background:var(--bg,#faf7f1)}
 .aiass-msgs{display:flex;flex-direction:column;gap:10px}
 .aiass-msg{max-width:86%;padding:10px 13px;border-radius:14px;line-height:1.65;font-size:13.5px;word-break:break-word}
@@ -377,9 +381,17 @@ body.toc-collapsed .ghost-btn.toc-toggle{color:var(--accent);border-color:var(--
 .aiass-send{flex:0 0 auto;border:0;border-radius:11px;background:var(--accent,#3f6f5b);color:#fff;font-weight:600;padding:0 18px;font-size:13.5px;cursor:pointer;min-height:38px}
 .aiass-send:disabled{opacity:.55;cursor:not-allowed}
 @media (max-width:560px){
-  .aiass{right:12px;bottom:12px}
   .aiass-panel{width:calc(100vw - 24px);height:calc(100dvh - 96px)}
 }
 @media (prefers-reduced-motion:reduce){
   .aiass-dots i{animation:none;opacity:.5}
+}
+
+/* 隐藏后的解锁入口：侧边栏首页吉祥物 */
+#brand{position:relative}
+#brand.aiass-locked .brand-mark{outline:2px dashed var(--accent,#3f6f5b);outline-offset:3px;border-radius:10px;cursor:pointer}
+#brand.aiass-locked::after{content:"AI 助手已隐藏 · 点击解锁";position:absolute;top:calc(100% + 6px);left:0;white-space:nowrap;background:var(--accent,#3f6f5b);color:#fff;font-size:11.5px;line-height:1;padding:6px 9px;border-radius:8px;box-shadow:0 8px 20px -8px rgba(30,26,20,.5);z-index:1300;pointer-events:none;animation:aiass-pulse 2s ease-in-out infinite}
+@keyframes aiass-pulse{0%,100%{transform:none}50%{transform:translateY(-2px)}}
+@media (max-width:560px){
+  #brand.aiass-locked::after{content:"点击吉祥物解锁 AI 助手";left:0}
 }
