@@ -127,6 +127,8 @@
 
   /* 拖拽（区分点击与拖动：> 6px 视为拖动） */
   var drag = null;
+  var viaPointer = false;   // 本次点击已由 pointerup 处理（防 click 双触发）
+  var wasDrag = false;      // 拖拽结束标记（拖拽后抑制 click）
   fab.addEventListener("pointerdown", function (e) {
     if (e.button !== 0 && e.pointerType === "mouse") return;
     drag = { sx: e.clientX, sy: e.clientY, ox: pos.x, oy: pos.y, moved: false, id: e.pointerId };
@@ -142,19 +144,27 @@
     applyPos(pos);
   });
   function dragEnd(e) {
-    if (!drag || (e.pointerId !== drag.id && e.type === "pointerup")) {
-      if (drag) { savePos(pos); document.body.classList.remove("aiass-dragging"); }
-      drag = null;
-      return;
-    }
+    if (!drag) return;
+    if (e.type === "pointerup" && e.pointerId !== drag.id) return;
     var wasMoved = drag.moved;
+    wasDrag = wasMoved;
     savePos(pos);
     document.body.classList.remove("aiass-dragging");
     drag = null;
-    if (!wasMoved) togglePanel();
+    if (!wasMoved) {
+      togglePanel();
+      viaPointer = true;
+      setTimeout(function () { viaPointer = false; }, 100);
+    }
   }
   fab.addEventListener("pointerup", dragEnd);
   fab.addEventListener("pointercancel", dragEnd);
+  /* click 兜底：触控板 / 触摸 / 部分浏览器只派发 click 时也能开合 */
+  fab.addEventListener("click", function (e) {
+    if (viaPointer) return;      // 已由 pointerup 处理
+    if (wasDrag) { wasDrag = false; return; } // 拖拽后的 click 忽略
+    togglePanel();
+  });
 
   /* ---------- 面板开合 / 折叠 / 隐藏 ---------- */
   function placePanel() {

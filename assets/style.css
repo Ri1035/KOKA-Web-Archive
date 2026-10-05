@@ -96,7 +96,7 @@ kbd{font-family:var(--mono);font-size:11px;background:#f1eadf;border:1px solid v
 .stat b{font-size:22px;color:var(--accent)}
 .stat span{display:block;font-size:12.5px;color:var(--ink-faint)}
 .section-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;margin-top:26px}
-.section-card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:var(--shadow);color:var(--ink);transition:transform .15s,box-shadow .15s,border-color .15s}
+.section-card{display:block;position:relative;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:var(--shadow);color:var(--ink);transition:transform .15s,box-shadow .15s,border-color .15s}
 .section-card:hover{transform:translateY(-3px);border-color:var(--accent);color:var(--ink)}
 .section-card .idx{font-size:12px;font-weight:700;letter-spacing:1px;color:var(--accent)}
 .section-card h2{font-family:var(--serif);font-size:25px;margin:8px 0 8px}
@@ -394,4 +394,65 @@ body.toc-collapsed .ghost-btn.toc-toggle{color:var(--accent);border-color:var(--
 @keyframes aiass-pulse{0%,100%{transform:none}50%{transform:translateY(-2px)}}
 @media (max-width:560px){
   #brand.aiass-locked::after{content:"点击吉祥物解锁 AI 助手";left:0}
+}
+
+/* ================= v1.9.4 体验优化 ================= */
+/* 骨架屏（首屏数据加载） */
+.boot-loading{min-height:60vh;display:flex;align-items:center;justify-content:center}
+.boot-loading[aria-hidden="true"]{display:flex}
+.boot-inner{width:min(520px,86%);display:flex;flex-direction:column;align-items:center;gap:16px;padding:40px 0}
+.boot-logo{width:64px;height:64px;opacity:.85;animation:boot-breathe 1.6s ease-in-out infinite}
+.boot-bar{height:14px;border-radius:8px;background:linear-gradient(90deg,var(--line,#ece5d8) 25%,#f6f1e6 50%,var(--line,#ece5d8) 75%);background-size:200% 100%;animation:boot-shimmer 1.3s linear infinite}
+.boot-bar.w40{width:40%}.boot-bar.w80{width:80%}.boot-bar.w60{width:60%}
+.boot-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;width:100%;margin-top:18px}
+.boot-card{height:120px;border-radius:18px;background:linear-gradient(90deg,var(--line,#ece5d8) 25%,#f6f1e6 50%,var(--line,#ece5d8) 75%);background-size:200% 100%;animation:boot-shimmer 1.3s linear infinite}
+@keyframes boot-shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@keyframes boot-breathe{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.06);opacity:1}}
+
+/* 回到顶部 */
+.back-top{position:fixed;right:26px;bottom:94px;z-index:900;width:42px;height:42px;border-radius:50%;border:1px solid var(--line,#e7dfd2);background:var(--panel,#fffdf9);color:var(--ink,#3c352b);box-shadow:0 10px 26px -10px rgba(30,26,20,.35);cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;transform:translateY(10px);transition:opacity .18s,transform .18s}
+.back-top.show{opacity:1;transform:none}
+.back-top:hover{color:var(--accent,#3f6f5b);border-color:var(--accent,#3f6f5b)}
+
+/* 首页精选导读轮播 */
+.home-carousel{margin-top:30px;position:relative;background:var(--panel,#fffdf9);border:1px solid var(--line,#e7dfd2);border-radius:18px;padding:22px 26px 18px;box-shadow:var(--shadow)}
+.hc-head{display:flex;align-items:baseline;gap:12px;margin-bottom:14px}
+.hc-head h2{font-family:var(--serif);font-size:22px;margin:0}
+.hc-head p{color:var(--ink-soft,#7a6f5f);font-size:13px;margin:0}
+.hc-viewport{overflow:hidden;border-radius:14px}
+.hc-track{display:flex;transition:transform .45s cubic-bezier(.4,0,.2,1)}
+.hc-card{flex:0 0 100%;min-width:0;box-sizing:border-box;padding:2px}
+.hc-card a{display:flex;align-items:center;gap:16px;background:linear-gradient(120deg,#f7f1e4,#fdfaf3);border:1px solid var(--line,#e7dfd2);border-radius:14px;padding:20px 24px;color:var(--ink,#3c352b);min-height:96px;box-sizing:border-box}
+.hc-card a:hover{border-color:var(--accent,#3f6f5b)}
+.hc-no{flex:0 0 58px;height:58px;border-radius:14px;background:var(--accent,#3f6f5b);color:#fff;font-family:var(--serif);font-size:22px;display:flex;align-items:center;justify-content:center}
+.hc-txt{min-width:0;flex:1}
+.hc-txt .hc-sec{font-size:12px;color:var(--accent,#3f6f5b);font-weight:700;letter-spacing:.5px}
+.hc-txt .hc-title{font-size:17px;font-weight:700;margin:4px 0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hc-txt .hc-desc{font-size:13px;color:var(--ink-soft,#7a6f5f);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hc-nav{display:flex;align-items:center;gap:12px;justify-content:flex-end;margin-top:12px}
+.hc-dots{display:flex;gap:7px;flex:1}
+.hc-dot{width:9px;height:9px;border-radius:50%;border:0;padding:0;background:var(--line-strong,#d8cfbf);cursor:pointer;transition:background .2s,transform .2s}
+.hc-dot.on{background:var(--accent,#3f6f5b);transform:scale(1.2)}
+.hc-btn{width:32px;height:32px;border-radius:50%;border:1px solid var(--line,#e7dfd2);background:#fff;color:var(--ink,#3c352b);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.hc-btn:hover{color:var(--accent,#3f6f5b);border-color:var(--accent,#3f6f5b)}
+.hc-btn:disabled{opacity:.4;cursor:default}
+
+/* 首页板块卡片拖拽排序 */
+.section-cards.dragging-on .section-card{cursor:grabbing}
+.section-card .sc-drag{position:absolute;top:14px;right:16px;color:var(--ink-faint,#a99d8a);font-size:14px;letter-spacing:2px;cursor:grab;opacity:0;transition:opacity .15s;user-select:none}
+.section-card:hover .sc-drag{opacity:.75}
+.section-card.drag-src{opacity:.45}
+.section-card.drag-over{border-color:var(--accent,#3f6f5b);box-shadow:0 0 0 3px rgba(63,111,91,.18)}
+@media (max-width:860px){.section-card .sc-drag{display:none}}
+
+/* 搜索空状态增强 */
+.search-empty{padding:34px 26px;text-align:center;color:var(--ink-faint,#a99d8a);font-size:14px}
+.search-empty .se-icon{display:block;font-size:30px;margin-bottom:8px;opacity:.6}
+.search-empty .se-sub{font-size:12.5px;margin:8px 0 0;opacity:.85}
+
+/* Reduced Motion：全局关动画 */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
+  .boot-bar,.boot-card,.boot-logo{animation:none !important}
+  .hc-track{transition:none !important}
 }

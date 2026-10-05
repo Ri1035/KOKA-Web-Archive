@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   /* 发版时同步修改：① 本版本号  ② index.html 中 css/js 引用的 ?v= 参数 */
-  const APP_VERSION = "1.9.3";
+  const APP_VERSION = "1.9.4";
   const KB = window.KB_DATA;
   if (!KB) { document.getElementById("content").innerHTML = "<p>数据加载失败。</p>"; return; }
 
@@ -13,6 +13,7 @@
   const escAttr = esc;
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const REDUCED_MOTION = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- flatten / index ---------- */
   const sections = KB.sections || [];
@@ -411,7 +412,7 @@
       a.addEventListener("click", function (e) {
         e.preventDefault();
         const tgt = document.getElementById(a.dataset.target);
-        if (tgt) tgt.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (tgt) tgt.scrollIntoView({ behavior: REDUCED_MOTION ? "auto" : "smooth", block: "start" });
       });
     });
     if (tocObserver) tocObserver.disconnect();
@@ -446,6 +447,24 @@
     (node.children || []).forEach(function (c) { n += countArticles(c); });
     return n;
   }
+  /* ---------- 首页：板块顺序（拖拽排序持久化） ---------- */
+  const HOME_ORDER_KEY = "kb-home-order";
+  function homeOrder() {
+    try { const v = JSON.parse(localStorage.getItem(HOME_ORDER_KEY) || "[]"); if (Array.isArray(v)) return v; } catch (e) {}
+    return null;
+  }
+  function saveHomeOrder(ids) {
+    try { localStorage.setItem(HOME_ORDER_KEY, JSON.stringify(ids)); } catch (e) {}
+  }
+  function orderedSections() {
+    const order = homeOrder();
+    if (!order || !order.length) return sections;
+    const byId = new Map(sections.map(function (s) { return [s.id, s]; }));
+    const ordered = order.map(function (id) { return byId.get(id); }).filter(Boolean);
+    sections.forEach(function (s) { if (ordered.indexOf(s) < 0) ordered.push(s); });
+    return ordered;
+  }
+
   function renderHome() {
     $("#breadcrumb").innerHTML = '<span class="cur">首页</span>';
     $("#toc-wrap").style.display = "none";
@@ -457,14 +476,18 @@
       '<div class="stat"><b>' + KB.meta.articleCount + '</b><span>篇文章</span></div>' +
       '<div class="stat"><b>' + (KB.meta.tableCount || 0) + '</b><span>个数据表</span></div>' +
       '<div class="stat"><b>' + (KB.meta.diagramCount || 0) + '</b><span>张流程图</span></div>' +
-      "</div></div></div><div class='section-cards'>";
-    sections.forEach(function (sec, i) {
+      "</div></div></div>";
+    h += carouselHTML();
+    h += "<div class='section-cards' id='sectionCards'>";
+    orderedSections().forEach(function (sec, i) {
       const firstArticle = flatArticles.find(function (a) { return sectionOf.get(a.id) === sec; });
       const nArticles = sec.tree ? countArticles(sec.tree) : 0;
       const nGroups = (sec.id === "projects")
         ? PROJECT_NAV.length + PROJECT_SOLO.length
         : (sec.tree && sec.tree.children || []).length;
-      h += '<a class="section-card" href="#/a/' + (firstArticle ? firstArticle.id : "") + '">' +
+      h += '<a class="section-card" data-sec="' + escAttr(sec.id) + '" href="#/a/' + (firstArticle ? firstArticle.id : "") + '"' +
+        (REDUCED_MOTION ? "" : ' draggable="true"') + ">" +
+        '<span class="sc-drag" aria-hidden="true">⠿</span>' +
         '<div class="idx">板块 0' + (i + 1) + "</div><h2>" + esc(sec.name) + "</h2>" +
         "<p>" + esc(sec.subtitle || "") + "</p>" +
         '<div class="meta"><span>' + nArticles + " 篇</span><span>" + nGroups + " 个分类</span></div></a>";
@@ -482,8 +505,106 @@
     }
     h += "</div>";
     $("#content").innerHTML = h;
+    initCarousel();
+    initCardSort();
     document.title = KB.meta.title;
     closeDrawer();
+  }
+
+  /* ---------- 首页精选导读轮播 ---------- */
+  function carouselHTML() {
+    const picks = [];
+    const seen = new Set();
+    sections.forEach(function (sec) {
+      let first = null, second = null, c = 0;
+      flatArticles.forEach(function (a) {
+        if (sectionOf.get(a.id) !== sec) return;
+        if (c === 0) first = a; else if (c === 1) second = a;
+        c++;
+      });
+      if (first && !seen.has(first.id)) { picks.push(first); seen.add(first.id); }
+      if (second && !seen.has(second.id)) { picks.push(second); seen.add(second.id); }
+    });
+    if (picks.length < 2) return "";
+    let h = '<div class="home-carousel" id="homeCarousel">' +
+      '<div class="hc-head"><h2>精选导读</h2><p>核心文章快速通道，自动轮播</p></div>' +
+      '<div class="hc-viewport"><div class="hc-track">';
+    picks.slice(0, 6).forEach(function (a, i) {
+      const sec = sectionOf.get(a.id);
+      h += '<div class="hc-card"><a href="#/a/' + escAttr(a.id) + '">' +
+        '<span class="hc-no">' + (i + 1) + "</span>" +
+        '<div class="hc-txt"><div class="hc-sec">' + esc(sec ? sec.name : "") + "</div>" +
+        '<div class="hc-title">' + esc(a.title) + "</div>" +
+        '<p class="hc-desc">' + esc(articleTeaser(a)) + "</p></div></a></div>";
+    });
+    h += "</div></div>" +
+      '<div class="hc-nav"><div class="hc-dots">' +
+      picks.slice(0, 6).map(function (_, i) { return '<button class="hc-dot' + (i === 0 ? " on" : "") + '" data-i="' + i + '" type="button" aria-label="第 ' + (i + 1) + ' 张"></button>'; }).join("") +
+      '</div><button class="hc-btn" id="hcPrev" type="button" aria-label="上一张">‹</button>' +
+      '<button class="hc-btn" id="hcNext" type="button" aria-label="下一张">›</button></div></div>';
+    return h;
+  }
+  function articleTeaser(a) {
+    const p = plainText(a.content);
+    return p.length > 72 ? p.slice(0, 72) + "…" : p;
+  }
+  function initCarousel() {
+    const wrap = $("#homeCarousel"); if (!wrap) return;
+    const track = $(".hc-track", wrap), dots = $$(".hc-dot", wrap);
+    const cards = $$(".hc-card", wrap); if (cards.length < 2) return;
+    const total = cards.length;
+    let idx = 0, timer = null;
+    const go = function (n) {
+      idx = (n + total) % total;
+      track.style.transform = "translateX(-" + (idx * 100) + "%)";
+      dots.forEach(function (d, i) { d.classList.toggle("on", i === idx); });
+    };
+    const stop = function () { if (timer) { clearInterval(timer); timer = null; } };
+    const start = function () {
+      stop();
+      if (REDUCED_MOTION) return; // 无障碍：不自动轮播
+      timer = setInterval(function () { go(idx + 1); }, 4500);
+    };
+    $("#hcPrev", wrap).addEventListener("click", function () { go(idx - 1); start(); });
+    $("#hcNext", wrap).addEventListener("click", function () { go(idx + 1); start(); });
+    dots.forEach(function (d) { d.addEventListener("click", function () { go(Number(d.dataset.i)); start(); }); });
+    wrap.addEventListener("pointerenter", stop);
+    wrap.addEventListener("pointerleave", start);
+    go(0); // 明确初始帧
+    start();
+  }
+
+  /* ---------- 首页板块卡片拖拽排序（桌面端） ---------- */
+  function initCardSort() {
+    const grid = $("#sectionCards"); if (!grid) return;
+    if (REDUCED_MOTION || window.matchMedia("(max-width:860px)").matches) return;
+    let srcEl = null;
+    grid.addEventListener("dragstart", function (e) {
+      const card = e.target.closest(".section-card"); if (!card) return;
+      srcEl = card;
+      card.classList.add("drag-src");
+      grid.classList.add("dragging-on");
+      e.dataTransfer.effectAllowed = "move";
+      try { e.dataTransfer.setData("text/plain", card.dataset.sec); } catch (err) {}
+    });
+    grid.addEventListener("dragover", function (e) {
+      e.preventDefault();
+      const card = e.target.closest(".section-card"); if (!card || card === srcEl) return;
+      const rect = card.getBoundingClientRect();
+      const after = (e.clientX - rect.left) > rect.width / 2;
+      $$(".section-card", grid).forEach(function (c) { c.classList.remove("drag-over"); });
+      card.classList.add("drag-over");
+      if (after) { if (card.nextElementSibling !== srcEl) grid.insertBefore(srcEl, card.nextElementSibling); }
+      else { if (card.previousElementSibling !== srcEl) grid.insertBefore(srcEl, card); }
+    });
+    const done = function () {
+      srcEl = null;
+      grid.classList.remove("dragging-on");
+      $$(".section-card", grid).forEach(function (c) { c.classList.remove("drag-src", "drag-over"); });
+      saveHomeOrder($$(".section-card", grid).map(function (c) { return c.dataset.sec; }));
+    };
+    grid.addEventListener("dragend", done);
+    grid.addEventListener("drop", function (e) { e.preventDefault(); done(); });
   }
 
   /* ---------- article ---------- */
@@ -504,7 +625,7 @@
     setTimeout(function () {
       const rep = box.querySelector(".dc-replay");
       if (rep) rep.click();
-      box.scrollIntoView({ behavior: "smooth", block: "center" });
+      box.scrollIntoView({ behavior: REDUCED_MOTION ? "auto" : "smooth", block: "center" });
     }, 170);
   }
   // 若正文首个 H1 与文章标题重复（原飞书文档自带标题），渲染时去掉，避免标题显示两次
@@ -643,10 +764,13 @@
     }
     selIdx = 0;
     if (!q) {
-      searchResults.innerHTML = '<div class="search-empty">输入关键词，跨全部文章搜索标题与正文（Ctrl/⌘ + K）</div>';
+      searchResults.innerHTML = '<div class="search-empty"><span class="se-icon">⌕</span><p>输入关键词，跨全部文章搜索标题与正文</p><p class="se-sub">试试「Hover」「轮播」「Codex」「骨架屏」</p></div>';
       return;
     }
-    if (!curResults.length) { searchResults.innerHTML = '<div class="search-empty">没有找到相关内容</div>'; return; }
+    if (!curResults.length) {
+      searchResults.innerHTML = '<div class="search-empty"><span class="se-icon">∅</span><p>没有找到与「' + esc(q) + '」相关的内容</p><p class="se-sub">换个关键词，或查看左侧目录浏览全站</p></div>';
+      return;
+    }
     searchResults.innerHTML = curResults.map(function (r, i) {
       return '<button class="search-item' + (i === selIdx ? " sel" : "") + '" data-i="' + i + '" type="button">' +
         '<div class="si-crumb">' + esc(r.it.crumb) + "</div>" +
@@ -654,7 +778,13 @@
         '<div class="si-snip">' + highlight(r.it.plain, q) + "</div></button>";
     }).join("");
   }
-  searchInput.addEventListener("input", function () { runSearch(searchInput.value); });
+  /* 防抖：220ms 内停止输入才触发搜索 */
+  let searchTimer = null;
+  searchInput.addEventListener("input", function () {
+    const v = searchInput.value;
+    if (searchTimer) clearTimeout(searchTimer);
+    searchTimer = setTimeout(function () { runSearch(v); }, 220);
+  });
   searchInput.addEventListener("keydown", function (e) {
     if (e.key === "ArrowDown") { e.preventDefault(); selIdx = Math.min(selIdx + 1, curResults.length - 1); paintSel(); }
     else if (e.key === "ArrowUp") { e.preventDefault(); selIdx = Math.max(selIdx - 1, 0); paintSel(); }
@@ -718,12 +848,19 @@
   });
   $("#brand").addEventListener("click", function () { location.hash = "#/"; });
 
-  /* ---------- progress ---------- */
+  /* ---------- progress / 回到顶部 ---------- */
   const bar = $("#progress-bar");
+  const backTop = $("#backTop");
+  function smoothScrollTo(y) {
+    window.scrollTo({ top: y, behavior: REDUCED_MOTION ? "auto" : "smooth" });
+  }
   window.addEventListener("scroll", function () {
     const max = document.documentElement.scrollHeight - window.innerHeight;
     bar.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + "%";
+    if (backTop) backTop.hidden = window.scrollY < 420;
+    if (backTop) backTop.classList.toggle("show", window.scrollY >= 420);
   }, { passive: true });
+  if (backTop) backTop.addEventListener("click", function () { smoothScrollTo(0); });
 
   /* ---------- boot ---------- */
   const verEl = $("#appVersion");
