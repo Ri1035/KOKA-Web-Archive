@@ -1,17 +1,17 @@
 /* AI 助手 API — Cloudflare Pages Function + Workers AI
- * POST /api/ai  { prompt, history?, articleId? } -> { reply }
+ * POST /api/ai  { prompt, history?, articleId? } -> SSE 流式回复（含 error 时 JSON）
  */
 import { KB_INDEX } from "../kb-index.js";
 
-const MODEL = "@cf/zai-org/glm-4.7-flash";
+const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const MAX_PROMPT = 2000;
 const MAX_HISTORY = 10;
-const MAX_ANSWER = 1500; // GLM 含推理 token，预算放宽
+const MAX_ANSWER = 500; // 非推理模型，500 token 足够简洁回答
 
 function json(data, status) {
   return new Response(JSON.stringify(data), {
     status: status || 200,
-    headers: { "content-type": "application/json; charset=utf-8" }
+    headers: { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*" }
   });
 }
 
@@ -22,39 +22,22 @@ function pickArticle(id) {
   return null;
 }
 
+/* 轻量上下文：只注入当前文章与相关术语，不注入整站目录，避免模型复读目录 */
 function buildSystem(articleId) {
   const lines = [];
-  lines.push("你是「" + (KB_INDEX.title || "Vibe Coding 知识库") + "」的内置 AI 助手。");
-  lines.push("站点共 " + KB_INDEX.articleCount + " 篇文章，分为两大部分：Vibe Coding 词典（网页动效·前端交互·视觉设计术语话术）与 Vibe Coding 项目实战（从 0 到 1 教程与完整项目）。");
-  lines.push("回答要求：");
-  lines.push("1. 用简体中文，简洁、准确、口语化，先给结论再给要点。");
-  lines.push("2. 术语类问题直接给出该术语在交互/动效语境下的含义、关键实现思路或话术模板，必要时给一小段可直接复制给 AI 的中文提示词示例。");
-  lines.push("3. 涉及本站内容时，优先引用下列文章/术语；你无法确定的内容请明确说明，不要编造。");
-  lines.push("4. 代码/样式示例保持简短（5–15 行），用 Markdown 代码块。");
+  lines.push("你是「" + (KB_INDEX.title || "Vibe Coding 知识库") + "」的内置 AI 助手，专精 Vibe Coding、前端动效、交互设计与 AI 编程。");
+  lines.push("回答规则：");
+  lines.push("1. 用简体中文直接回答，先说结论，再给要点；不绕弯、不客套、不重复问题。");
+  lines.push("2. 默认控制在 100–300 字；用户要求详细或给出示例时再展开。");
+  lines.push("3. 术语问题：给出含义 + 一句可直接复制给 AI 的提示词话术即可，代码示例保持 5–15 行。");
+  lines.push("4. 知识库没有的内容，明确说「知识库暂未收录」，再给通用建议；绝不编造。");
+  lines.push("5. 不要罗列与本问题无关的知识库目录或章节名。");
 
   const art = pickArticle(articleId);
   if (art) {
     lines.push("");
-    lines.push("【用户正在阅读】《" + art.title + "》，本文涉及的术语：");
-    lines.push((art.terms && art.terms.length ? art.terms : ["（无表格术语）"]).join("、"));
-  }
-
-  lines.push("");
-  lines.push("【站点文章目录】");
-  (KB_INDEX.sections || []).forEach(s => {
-    lines.push("· " + (s.name || ""));
-    const walk = (g, d) => {
-      if (!g || !g.children) return;
-      g.children.forEach(c => {
-        if (c.kind === "article") lines.push("  " + "  ".repeat(d) + "- " + c.title);
-        else { lines.push("  " + "  ".repeat(d) + "▸ " + c.title); walk(c, d + 1); }
-      });
-    };
-    (s.groups || []).forEach(g => { lines.push("  ▸ " + g.title); walk(g, 1); });
-  });
-
-  if (lines.join("\n").length > 12000) {
-    return lines.slice(0, 30).join("\n") + "\n…（目录过长已截断）";
+    lines.push("【用户正在阅读】《" + art.title + "》");
+    if (art.terms && art.terms.length) lines.push("【本文术语】" + art.terms.slice(0, 14).join("、"));
   }
   return lines.join("\n");
 }
@@ -87,13 +70,16 @@ export async function onRequestPost(context) {
   ];
 
   try {
-    const out = await env.AI.run(MODEL, { messages, max_tokens: MAX_ANSWER });
-    // 兼容 chat.completion（choices[0].message.content）与旧 response 字段
-    let reply = "";
-    if (out && out.choices && out.choices[0] && out.choices[0].message) reply = out.choices[0].message.content;
-    if (!reply && out && out.response) reply = out.response;
-    if (!reply || !String(reply).trim()) reply = "抱歉，我没有得到有效回答，请换个问法再试。";
-    return json({ reply: String(reply) });
+    const out = await env.AI.run(MODEL, { messages, max_tokens: MAX_ANSWER, stream: true });
+    // out 为 SSE ReadableStream；透传给前端（可能不是真 SSE，也透传，前端按 data: 行解析）
+    return new Response(out, {
+      status: 200,
+      headers: {
+        "content-type": "text/event-stream; charset=utf-8",
+        "cache-control": "no-cache",
+        "access-control-allow-origin": "*"
+      }
+    });
   } catch (e) {
     const msg = (e && e.message) || "未知错误";
     if (/429|limit|quota|insufficient/i.test(msg)) return json({ error: "AI 服务额度不足或繁忙，请稍后再试" }, 429);

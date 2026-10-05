@@ -161,11 +161,25 @@
     var pw = panel.offsetWidth, ph = panel.offsetHeight;
     var vw = window.innerWidth, vh = window.innerHeight;
     var fr = root.getBoundingClientRect();
-    var left = fr.right + 8 + pw <= vw ? fr.right + 8 : fr.left - pw - 8;
-    if (left < EDGE) left = Math.min(EDGE, vw - pw - EDGE);
-    var top = fr.top + ph + 8 <= vh ? fr.top : Math.max(EDGE, fr.top - ph - 8);
-    panel.style.left = Math.max(EDGE, left) + "px";
-    panel.style.top = Math.max(EDGE, top) + "px";
+    // 候选：球右侧 → 左侧 → 上方 → 下方；第一个不与球重叠且完整落在视口内的位置
+    var cands = [
+      { left: fr.right + 8, top: fr.top },
+      { left: fr.left - pw - 8, top: fr.top },
+      { left: fr.left, top: fr.top - ph - 8 },
+      { left: fr.left, top: fr.bottom + 8 }
+    ];
+    var picked = null;
+    for (var i = 0; i < cands.length; i++) {
+      var c = cands[i];
+      c.left = Math.max(EDGE, Math.min(vw - pw - EDGE, c.left));
+      c.top = Math.max(EDGE, Math.min(vh - ph - EDGE, c.top));
+      var noOverlap = c.left + pw <= fr.left - 8 || c.left >= fr.right + 8 ||
+                      c.top + ph <= fr.top - 8 || c.top >= fr.bottom + 8;
+      if (noOverlap) { picked = c; break; }
+    }
+    if (!picked) picked = cands[0];
+    panel.style.left = picked.left + "px";
+    panel.style.top = picked.top + "px";
     panel.style.right = "auto";
     panel.style.bottom = "auto";
   }
@@ -185,6 +199,12 @@
   function togglePanel() {
     if (panel.hidden) openPanel(); else collapsePanel();
   }
+  /* 点击面板与悬浮球之外的区域 = 收回面板 */
+  document.addEventListener("pointerdown", function (e) {
+    if (panel.hidden) return;
+    if (root.contains(e.target) || panel.contains(e.target)) return;
+    collapsePanel();
+  }, true);
 
   /* ---------- 隐藏 / 解锁（点侧边栏首页吉祥物） ---------- */
   function isHidden() {
@@ -276,6 +296,21 @@
       waitEl = null;
     }
   }
+  /* 解析 SSE 行：data: {...} 或 data: [DONE]，返回 content 增量 */
+  function parseSseLine(line, acc) {
+    var t = line.trim();
+    if (!t || t.indexOf("data:") !== 0) return "";
+    var payload = t.slice(5).trim();
+    if (payload === "[DONE]") return "";
+    try {
+      var j = JSON.parse(payload);
+      var delta = j.choices && j.choices[0] && j.choices[0].delta;
+      if (delta && typeof delta.content === "string") return delta.content;
+      if (typeof j.response === "string") return j.response;
+    } catch (e) {}
+    return "";
+  }
+
   function send(text) {
     var q = (typeof text === "string" ? text : input.value).trim();
     if (!q || busy) return;
@@ -285,13 +320,19 @@
     history.push({ role: "user", content: q });
     setBusy(true);
     var payload = { prompt: q, history: history.slice(-10), articleId: articleIdFromHash() };
+
     fetch("/api/ai", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(payload)
     })
-      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (r) {
+        var ct = (r.headers.get("content-type") || "").toLowerCase();
+        if (r.ok && ct.indexOf("text/event-stream") >= 0 && r.body) return streamReply(r);
+        return r.json().then(function (d) { return { ok: r.ok, d: d }; });
+      })
       .then(function (res) {
+        if (res && res.streamed) return; // 流式已完成
         if (res.ok && res.d && res.d.reply) {
           history.push({ role: "assistant", content: res.d.reply });
           history = history.slice(-20);
@@ -304,6 +345,46 @@
         addMsg("assistant", '<p class="aiass-err">网络异常，请检查连接后重试。</p>');
       })
       .then(function () { setBusy(false); });
+  }
+
+  /* 流式回复：逐块解析 SSE 并增量渲染，体验接近打字机 */
+  function streamReply(resp) {
+    var reader = resp.body.getReader();
+    var dec = new TextDecoder();
+    var acc = "";
+    var full = "";
+    if (waitEl) { waitEl.remove(); waitEl = null; } // 移除“正在思考”占位
+    var msgEl = addMsg("assistant", "");
+    var render = function () {
+      msgEl.innerHTML = full ? md(full) : '<span class="aiass-dots"><i></i><i></i><i></i></span>';
+      msgs.scrollTop = msgs.scrollHeight;
+    };
+    var pump = function () {
+      return reader.read().then(function (r) {
+        if (r.done) return Promise.resolve();
+        acc += dec.decode(r.value, { stream: true });
+        var idx;
+        while ((idx = acc.indexOf("\n")) >= 0) {
+          var line = acc.slice(0, idx);
+          acc = acc.slice(idx + 1);
+          full += parseSseLine(line);
+        }
+        render();
+        return pump();
+      });
+    };
+    return pump().then(function () {
+      var finalText = full.trim();
+      if (finalText) {
+        history.push({ role: "assistant", content: finalText });
+        history = history.slice(-20);
+        msgEl.innerHTML = md(finalText);
+        msgs.scrollTop = msgs.scrollHeight;
+      } else {
+        msgEl.innerHTML = '<p class="aiass-err">回答为空，请换个问法。</p>';
+      }
+      return { streamed: true };
+    });
   }
   function autoGrow() {
     input.style.height = "auto";
