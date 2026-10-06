@@ -1,0 +1,203 @@
+# 田园小景 · 交五式实时 3D 田园场景（Three.js + 三渲二 NPR）
+
+一个**纯前端、无后端**的交五式实时 3D 田园场景：木屋、蜿蜒小河、缓坡草地、软云、远山与**昼夜时间调节系统**。
+拖动右下角滑块即可从凌晨连续过渡到夜晚，天空 / 光照 / 雾气 / 云朵 / 窗户暖光 / 水面色调整套联动，全程平滑无跳变。
+
+- 三渲二卡通渲染（二分光影）+ 手绘橡皮质感 + 细浅棕色外轮廓描边（带手绘抖动）
+- 低饱和马卡龙配色，全部材质哑光，无金属反光与镜面高光
+- 全程序化生成：**没有一张贴图资源**，所有纹理（纸纹颗粒、草色斑块、云朵体积色）都在着色器/顶点色里算出来
+- 低面数 + InstancedMesh + 烘焙顶点 AO，PC 端稳定 60fps
+
+---
+
+## 一、快速开始
+
+```bash
+# 环境要求：Node.js ≥ 18（推荐 20 LTS）
+npm install          # 安装依赖（three + vite）
+npm run dev          # 本地开发：http://localhost:5173
+```
+
+## 二、构建与本地预览
+
+```bash
+npm run build        # 产出 dist/（相对路径，可直接静态托管）
+npm run preview      # 本地预览构建产物：http://localhost:4173
+```
+
+构建产物：
+
+```
+dist/
+├─ index.html              # 入口（资源引用为相对路径 ./assets/...，不会 404）
+├─ favicon.svg
+└─ assets/
+   ├─ index-*.js           # 业务代码（约 69 KB，gzip 23 KB）
+   ├─ three-*.js           # three 单独分包（约 505 KB，gzip 129 KB）
+   └─ style-*.css          # 面板样式
+```
+
+> three 被拆成独立 chunk：日后只改场景代码时，浏览器可直接复用已缓存的 three，无需重下。
+
+## 三、部署到 Cloudflare Pages
+
+### 方式 A：GitHub Actions 自动部署（推荐，已内置）
+
+仓库已包含 `.github/workflows/deploy.yml`：**推送到 main 分支 → 自动 `npm ci` + `npm run build` → 用 wrangler 把 `dist/` 发布到 Cloudflare Pages。**
+
+只需在 GitHub 仓库里配置两个 Secret（Settings → Secrets and variables → Actions → New repository secret）：
+
+| Secret 名称 | 值 |
+| --- | --- |
+| `CLOUDFLARE_API_TOKEN` | Cloudflare API Token（权限至少包含 `Cloudflare Pages: Edit`） |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare 账号 ID（在 Dashboard 右侧栏或 URL 中可见） |
+
+配置完成后，任意 `git push` 到 `main` 即自动发布。
+
+### 方式 B：本地手动发布
+
+```bash
+npm run build
+npx wrangler pages deploy dist --project-name=<你的项目名>
+```
+
+首次运行 wrangler 会要求登录（`npx wrangler login`），或通过环境变量 `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` 免交互。
+
+### 方式 C：任何静态托管
+
+`dist/` 是纯静态产物（相对路径），可直接拖到 Netlify / Vercel / GitHub Pages / 对象存储 / Nginx 任意子目录下。
+
+---
+
+## 四、项目结构
+
+```
+pastoral-scene/
+├─ index.html                    # 页面骨架 + 加载层
+├─ vite.config.js                # base:'./'、three 分包
+├─ .github/workflows/deploy.yml  # CI：构建并发布到 Cloudflare Pages
+├─ public/favicon.svg
+└─ src/
+   ├─ main.js                    # 入口：装配各模块、驱动主循环、调试钩子
+   ├─ core/
+   │   ├─ renderer.js            # 渲染器、阴影、抗锯齿、画质档位与自适应降级
+   │   ├─ camera.js              # 相机 + OrbitControls + 地面碰撞限制
+   │   └─ loop.js                # 主循环、delta 截断、页面隐藏暂停、销毁钩子
+   ├─ render/
+   │   ├─ toonMaterial.js        # 三渲二材质工厂（二分光影 + 纸纹颗粒 + 交界铅笔线）
+   │   ├─ outline.js             # 手绘外轮廓描边（反向外壳 + 抖动 + 距离雾融合）
+   │   └─ postfx.js              # 轻量后处理（MSAA + 合成调色，无重型 pass）
+   ├─ sky/
+   │   ├─ skyDome.js             # 渐变天空穹顶 + 程序化星点 + 日月光晕
+   │   └─ dayNight.js            # 昼夜系统：关键帧表 + 平滑插值 + 阻尼过渡
+   ├─ world/
+   │   ├─ terrain.js             # 缓坡地形 / 海拔函数 / 河道下切 / 顶点色烘焙 AO
+   │   ├─ river.js               # 蜿蜒小河（流动波纹 + 天空色调反射）
+   │   ├─ cabin.js               # 田园小木屋（原木墙 / 坡屋顶 / 2 扇发光窗 / 门廊）
+   │   ├─ vegetation.js          # 草丛（风摆）/ 野花 / 卵石（全部 InstancedMesh）
+   │   ├─ clouds.js              # 卡通软云（缓慢漂移 + 昼夜亮度）
+   │   └─ hills.js               # 远景低矮山丘
+   └─ ui/
+       ├─ timePanel.js           # 右下角时间调节面板（原生 DOM）
+       └─ timePanel.css          # 卡通半透明面板样式（含夜间皮肤）
+```
+
+---
+
+## 五、昼夜时间调节系统
+
+滑块范围 `0 ~ 24`（步进 0.05），对应五个阶段：
+
+| 时段 | 表现 |
+| --- | --- |
+| 凌晨 00:00–04:59 | 深蓝夜空 + 星点，低亮度冷月光，环境光压暗，太阳光关闭，木屋窗户点亮暖光 |
+| 清晨 05:00–07:59 | 粉青渐变天空，低角度暖金柔光，雾气加厚形成薄雾 |
+| 日间 08:00–17:59 | 浅蓝天色，明亮柔和太阳光，干净卡通软阴影 |
+| 黄昏 18:00–20:59 | 橙粉紫渐变天空，低角度橙红逆光，暗部带紫调 |
+| 夜晚 21:00–23:59 | 深蓝夜空 + 星星，月光微弱，木屋窗户保持暖光 |
+
+**平滑性由两层保证**：关键帧之间用 `smoothstep` 插值（曲线本身连续），目标时间与当前时间再做指数阻尼（即使从 3:00 直接拖到 22:00 也是平滑过渡而非跳变）。
+
+联动更新的完整清单：
+
+- 天空穹顶三段渐变色（天顶 / 中段 / 地平线）、星星透明度、日月光晕与圆盘
+- 半球环境光颜色与强度
+- 方向光（太阳/月亮共用一盏）的**方向**、强度、色温；太阳落到地平线以下时自动切换为对侧冷色月光，
+  交叉瞬间光强趋近 0，因此看不到方向突变
+- 距离雾颜色与浓度（清晨最浓）
+- 云朵整体亮度
+- 木屋窗户玻璃亮度 + 室内暖黄点光源强度
+- 小河水面色调（并整体乘一个亮度增益，保证夜里水面不会被照得比天空还亮）
+- 草丛平涂亮度（草是平涂材质，需外部给亮度才能跟随昼夜）
+- 后处理整体色调
+
+想改配色/时段，直接编辑 `src/sky/dayNight.js` 顶部的 `K` 关键帧表即可（每个关键帧包含天空三色、环境光、光色光强、雾色雾浓、云亮度、星亮度、窗光、后期色调）。
+
+---
+
+## 六、交互与动画
+
+- **相机**：鼠标左键拖拽旋转、滚轮缩放、右键平移；`maxPolarAngle` 限制不可转到地平线以下，
+  且每帧按地形高度把相机抬到地面之上（不会穿地）。初始机位为斜向全景，同时框住木屋与小河。
+- **持续循环动画**：花草微风摆动（顶点着色器，按实例世界坐标取相位）、河水波纹流动（多层正弦）、
+  云朵缓慢漂移（出界绕回）、描边线条缓慢“沸腾”（手绘感）、夜晚星点轻微闪烁。
+
+## 七、渲染与性能
+
+| 手段 | 说明 |
+| --- | --- |
+| 三渲二材质 | `MeshToonMaterial` + 3 段 gradientMap；`onBeforeCompile` 注入纸纹颗粒、明暗交界铅笔线、暗部冷/亮部暖微染色 |
+| 外轮廓描边 | 反向外壳（inverted hull）：天然只画外轮廓，内部转折边不出线；线宽随视距放大保持屏显恒定，并按顶点哈希做手绘抖动 |
+| 抗锯齿 | 渲染器 MSAA + 后处理采样帧缓冲 |
+| 软 AO | 顶点色烘焙（谷底、河岸、坡脚压暗）+ 后处理暗角，**零逐帧成本**，不做 SSAO |
+| 后处理 | 仅 1 个合成调色 pass（对比/饱和/暗角/色调），无 Bloom 等重型 pass |
+| 低模与实例化 | 草丛/野花/卵石共 3 个 InstancedMesh；原木墙、屋瓦、云朵几何体均做合并 |
+| 阴影 | 仅一盏方向光阴影，阴影相机紧贴场景范围（低端卡自动关闭） |
+| 自适应画质 | 帧率不足时依次降低像素比 → 降 MSAA → 关阴影；有余量自动回升 |
+| 循环与内存 | 页面隐藏时暂停渲染；`beforeunload` 统一 dispose 几何体/材质/监听器 |
+
+在集显/入门独显上也能跑到 50fps+；中高端显卡可稳定 60fps。
+
+## 八、调试钩子（控制台可用，不影响 UI）
+
+```js
+window.__setTime(21.5)   // 直接跳到某个时刻（含 UI 同步）
+window.__home()          // 回到初始机位
+window.__stats()         // fps / draw call / 三角面 / 描边数量 / 像素比 / 显卡档位
+window.__scene / __camera / __renderer
+```
+
+## 九、与需求禁止项的对照
+
+| 禁止项 | 本项目做法 |
+| --- | --- |
+| 写实照片纹理 | 全部程序化生成，仓库内不含任何位图贴图（仅一个手绘 favicon.svg） |
+| 高反光材质 | 卡通材质不含高光项，无金属度/镜面参数 |
+| 粗黑硬轮廓线 | 反向外壳描边，浅棕色（`0xbb9a80`），线宽随距离补偿并带手绘抖动 |
+| 高模复杂模型 | 全低面数：原木 7 段圆柱、云朵 icosahedron、卵石 20 面、地形 96×96 网格 |
+| 重型额外渲染插件 | 仅 `three` + `vite` 两个依赖；后处理只用 three 自带 pass |
+| 后端服务 | 纯静态前端，无任何服务端代码 |
+| 2D 图片充当 3D | 全 WebGL 实时几何体 |
+| 复杂粒子特效 | 仅少量星点（着色器内程序化）与草丛风摆，无粒子系统 |
+| 硬编码密钥 | 仓库内无任何密钥；CI 通过 GitHub Secrets 注入 |
+| 硬编码资源 CDN | 源码中不出现任何 CDN 地址，three 作为 npm 依赖由 Vite 打包进 dist |
+
+> **关于「CDN 引入 Three.js」**：需求同时要求"CDN 引入"与"禁止硬编码 CDN 地址"。
+> 本项目按后者优先——`three` 作为 npm 依赖打进产物，好处是：源码无外部地址、离线可用、
+> 相对路径不 404、国内网络不受 CDN 可用性影响、构建产物可长期缓存。
+> 如确需 CDN 形态，可在 `index.html` 用 import map 指向 CDN 并移除 `three` 依赖，其余源码无需改动。
+
+## 十、常见问题
+
+**构建后打开 dist/index.html 是空白？**
+浏览器禁止 `file://` 下的 ES Module（CORS）。请用 `npm run preview` 或任意静态服务器（本项目部署到 Pages 不受影响）。
+
+**想要更高的帧率 / 更好的画质？**
+`src/core/renderer.js` 的 `TIER_PRESET` 控制三档画质（像素比、MSAA 采样、阴影分辨率）。
+
+**如何替换成自己的场景内容？**
+`src/world/` 下每个模块都是一个 `createXxx()` 工厂，返回 `{ group, update }`；在 `src/main.js` 里按需增删即可。
+
+## 十一、许可
+
+代码可自由用于学习与商业项目。字体使用系统字体，无外链资源。
