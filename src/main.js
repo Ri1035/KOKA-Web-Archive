@@ -21,12 +21,13 @@ import { toonUniforms } from './render/toonMaterial.js';
 import { createSky } from './sky/skyDome.js';
 import { createDayNight } from './sky/dayNight.js';
 
-import { createTerrain } from './world/terrain.js';
+import { createTerrain, riverCurve, riverWaterHeight } from './world/terrain.js';
 import { createRiver } from './world/river.js';
 import { createCabin } from './world/cabin.js';
 import { createVegetation } from './world/vegetation.js';
 import { createClouds } from './world/clouds.js';
 import { createHills } from './world/hills.js';
+import { loadReusableModels, createReusableLayer } from './world/reuse.js';
 
 import { createTimePanel } from './ui/timePanel.js';
 
@@ -36,6 +37,8 @@ import { createTimePanel } from './ui/timePanel.js';
 const app = document.getElementById('app') || document.body;
 const rendererCtx = createRenderer(app);
 const { renderer, preset } = rendererCtx;
+
+const runtime = {};   // 运行时对象登记处（素材层、统计等）
 
 const scene = new THREE.Scene();
 // 距离雾：远景柔和虚化（颜色与浓度由昼夜系统逐帧写入）
@@ -108,7 +111,8 @@ scene.add(hills.group);
 /* ------------------------------------------------------------------ *
  * 手绘描边：为所有标记 toonOutline 的网格挂反向外壳
  * ------------------------------------------------------------------ */
-const outlineCount = attachOutlines(scene);
+const outlineCount0 = attachOutlines(scene);
+let outlineCount = outlineCount0;   // 之后会加上复用素材的实例化描边
 
 /* ------------------------------------------------------------------ *
  * 后处理（MSAA 采样 + 轻量合成调色；无 Bloom/SSAO 等重型 pass）
@@ -162,6 +166,7 @@ loop.add((dt, elapsed) => {
   vegetation.update(dt);
   clouds.update(dt);
   hills.update(dt);
+  cabin.update(dt, cam.camera);
   cam.update();
 
   // UI 读数跟随“实际时间”（阻尼后的值），滑块保持用户输入
@@ -178,6 +183,31 @@ loop.add((dt, elapsed) => {
 });
 
 loop.start();
+
+/* ------------------------------------------------------------------ *
+ * 异步载入复用的 CC0 低模素材（Kenney Mini Forest）并散布
+ * 不阻塞首帧：场景先出画，素材就位后自然补上；同时更新描边统计
+ * ------------------------------------------------------------------ */
+(async () => {
+  try {
+    const models = await loadReusableModels('./models/');
+    const layer = createReusableLayer(models, {
+      height: terrain.height,
+      distToRiver: terrain.distToRiver,
+      waterHeight: riverWaterHeight,
+      riverCurve,
+      cabin: { x: CABIN_POS.x, z: CABIN_POS.z, r: 7.8 },
+      bridgeT: 0.62,
+    });
+    scene.add(layer.group);
+    runtime.reuse = layer;
+    runtime.reuseStats = layer.stats;
+    outlineCount = outlineCount0 + Object.keys(layer.stats).filter((k) => !k.startsWith('patch')).length * 2;
+    console.info('[reuse] 复用素材散布统计', layer.stats);
+  } catch (e) {
+    console.warn('复用素材载入失败，使用纯程序化场景：', e);
+  }
+})();
 
 // 首帧结束后隐藏加载层
 requestAnimationFrame(() => {
@@ -216,5 +246,6 @@ window.__stats = () => ({
   pixelRatio: rendererCtx.pixelRatio,
   tier: rendererCtx.tier,
   outlines: outlineCount,
+  reuse: runtime.reuseStats || null,
   time: dayNight.time,
 });

@@ -15,7 +15,8 @@ import * as THREE from 'three';
 let gradientMap = null;
 export function getGradientMap() {
   if (gradientMap) return gradientMap;
-  const steps = new Uint8Array([88, 170, 255]);
+  // 三档卡通分级：暗部抬亮（150/255≈0.59），避免背光面变成"灰蓝黑块"
+  const steps = new Uint8Array([150, 205, 255]);
   gradientMap = new THREE.DataTexture(steps, steps.length, 1, THREE.RedFormat);
   gradientMap.minFilter = THREE.NearestFilter;
   gradientMap.magFilter = THREE.NearestFilter;

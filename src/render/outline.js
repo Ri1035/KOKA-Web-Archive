@@ -53,16 +53,26 @@ export function getOutlineMaterial(opt = {}) {
       }
 
       void main(){
-        vec3 n = normalize(normalMatrix * normal);
-        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        // 实例化支持：InstancedMesh 时把实例矩阵并入位置/法线
+        #ifdef USE_INSTANCING
+          vec4 localPos = instanceMatrix * vec4(position, 1.0);
+          vec3 localNormal = mat3(instanceMatrix) * normal;
+          vec3 seedPos = position + instanceMatrix[3].xyz;
+        #else
+          vec4 localPos = vec4(position, 1.0);
+          vec3 localNormal = normal;
+          vec3 seedPos = position;
+        #endif
+        vec3 n = normalize(normalMatrix * localNormal);
+        vec4 mv = modelViewMatrix * localPos;
 
         // 屏幕宽度近似恒定：世界宽度随视距线性放大
         float viewZ = max(-mv.z, 0.001);
         float w = uWidth * max(viewZ * 0.055, 0.55);
 
         // 手绘抖动：基础抖动（固定）+ 极慢的线宽沸腾
-        float j = h31(floor(position * 23.0)) - 0.5;
-        float b = h31(vec3(floor(uTime * 3.0), floor(position.x * 17.0), floor(position.y * 17.0))) - 0.5;
+        float j = h31(floor(seedPos * 23.0)) - 0.5;
+        float b = h31(vec3(floor(uTime * 3.0), floor(seedPos.x * 17.0), floor(seedPos.y * 17.0))) - 0.5;
         w *= 1.0 + j * uJitter + b * uBoil * 0.35;
 
         mv.xyz += n * w;

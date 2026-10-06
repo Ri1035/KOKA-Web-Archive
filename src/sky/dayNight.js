@@ -154,14 +154,14 @@ export function createDayNight(refs) {
     // 环境光（半球光：天空色 + 草地反照）
     if (hemi) {
       hemi.color.copy(s.amb);
-      hemi.intensity = s.ambI;
-      hemi.groundColor.set(0x7d9a63).lerp(new THREE.Color(0x2a3350), 1 - Math.min(1, s.ambI / 0.8));
+      hemi.intensity = s.ambI * 1.35;   // 抬亮环境光：卡通材质背光面需要足够底光
+      hemi.groundColor.set(0x9cb47c).lerp(new THREE.Color(0x33406a), 1 - Math.min(1, s.ambI / 0.8));
     }
 
     // 太阳 / 月亮
     if (sun) {
       sun.color.copy(s.light);
-      sun.intensity = s.lightI * (0.35 + 0.65 * sunInfo.horizonFade);
+      sun.intensity = s.lightI * (0.35 + 0.65 * sunInfo.horizonFade) * 0.86;
       const d = 60;
       sun.position.set(sunInfo.dir.x * d, Math.max(sunInfo.dir.y * d, 2.0), sunInfo.dir.z * d);
       sun.target.position.set(0, 0, 0);

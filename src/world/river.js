@@ -135,12 +135,12 @@ export function createRiver(opt = {}) {
 
         vec3 waterCol = mix(uDeep, uShallow, 0.35 + 0.35 * r1 * 0.5 + 0.3);
         vec3 skyCol = mix(uSkyHorizon, uSkyTop, 0.55);
-        vec3 col = mix(waterCol, skyCol, clamp(fres * 0.95, 0.0, 0.66));
+        vec3 col = mix(waterCol, skyCol, clamp(fres * 0.75, 0.0, 0.55));
 
         // 流动的光带（不追求镜面高光，只是柔和的亮带，符合哑光卡通）
         float band = smoothstep(0.28, 0.95, r1 * 0.5 + 0.5) * 0.24;
         band += smoothstep(0.50, 1.0, r2 * 0.5 + 0.5) * 0.15;
-        col += vec3(band) * clamp(uSunPower * 0.55, 0.05, 1.0);
+        col += vec3(band) * clamp(uSunPower * 0.4, 0.05, 0.85);
 
         // 岸边浅滩泛白
         float edge = smoothstep(0.34, 0.5, abs(vUv.x - 0.5));

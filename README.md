@@ -5,7 +5,7 @@
 
 - 三渲二卡通渲染（二分光影）+ 手绘橡皮质感 + 细浅棕色外轮廓描边（带手绘抖动）
 - 低饱和马卡龙配色，全部材质哑光，无金属反光与镜面高光
-- 全程序化生成：**没有一张贴图资源**，所有纹理（纸纹颗粒、草色斑块、云朵体积色）都在着色器/顶点色里算出来
+- 贴图来源：**程序化 canvas 生成**（石墙/屋瓦/木板/泥地/布艺）+ 复用 **Kenney Mini Forest（CC0）** 的手绘色板，仓库内无任何照片贴图
 - 低面数 + InstancedMesh + 烘焙顶点 AO，PC 端稳定 60fps
 
 ---
@@ -184,11 +184,34 @@ window.__stats()         // fps / draw call / 三角面 / 描边数量 / 像素�
 window.__scene / __camera / __renderer
 ```
 
-## 九、与需求禁止项的对照
+## 九、复用的 CC0 素材（Kenney Mini Forest）
+
+为了摆脱"程序化几何太简陋"，场景复用了 Kenney 的 **Mini Forest** 素材包（**CC0 公共领域，可商用、免署名**）：
+
+| 项目 | 说明 |
+| --- | --- |
+| 来源 | https://kenney.nl/assets/mini-forest |
+| 许可 | CC0 1.0（许可原文已随包复制到 `public/models/LICENSE-Kenney-CC0.txt`） |
+| 已采用 | 树 ×2（tree / tree-high）、岩石 ×2（rocks-low / rocks-high）、石堆、草叶、木栅栏、**小木桥**、泥土斑块（小路）、草皮斑块 |
+| 体积 | 10 个 GLB + 1 张 512² 手绘色板 = **271 KB** |
+| 面数 | 每个模型 108~372 三角面（真正的低模） |
+
+接入方式（`src/world/reuse.js`）：
+
+1. `GLTFLoader` 载入 GLB → 取出几何，统一为"底面在 y=0、水平居中"的局部坐标
+2. **材质换成项目自己的 NPR 卡通材质**（保留原色板贴图与颜色）→ 与程序化部分完全同款着色，风格统一
+3. 每种模型建一个 `InstancedMesh`（1 个 draw call）+ 一个**实例化描边**（描边着色器已支持 `instanceMatrix`，线宽抖动按实例区分）
+4. 按地形高度落地，并按"离河道 / 木屋 / 小路"的距离做避让散布；木桥沿河流切线旋转摆放
+5. 载入是**异步**的：首帧先出画，素材就位后自然补上，不阻塞交互
+
+想换素材：把新的 GLB 丢进 `public/models/`，在 `reuse.js` 顶部的 `MODELS` 表里加一行（文件名 + 描边宽度），再到 `createReusableLayer` 里加一段散布逻辑即可。
+其他同源可选项：Kenney 的 Nature Kit / Quaternius 的 Stylized Tree Pack（同为 CC0）。
+
+## 十、与需求禁止项的对照
 
 | 禁止项 | 本项目做法 |
 | --- | --- |
-| 写实照片纹理 | 全部程序化生成，仓库内不含任何位图贴图（仅一个手绘 favicon.svg） |
+| 写实照片纹理 | 程序化 canvas 纹理 + Kenney CC0 手绘色板，无任何照片贴图 |
 | 高反光材质 | 卡通材质不含高光项，无金属度/镜面参数 |
 | 粗黑硬轮廓线 | 反向外壳描边，浅棕色（`0xbb9a80`），线宽随距离补偿并带手绘抖动 |
 | 高模复杂模型 | 全低面数：原木 7 段圆柱、云朵 icosahedron、卵石 20 面、地形 96×96 网格 |
@@ -204,7 +227,7 @@ window.__scene / __camera / __renderer
 > 相对路径不 404、国内网络不受 CDN 可用性影响、构建产物可长期缓存。
 > 如确需 CDN 形态，可在 `index.html` 用 import map 指向 CDN 并移除 `three` 依赖，其余源码无需改动。
 
-## 十、常见问题
+## 十一、常见问题
 
 **构建后打开 dist/index.html 是空白？**
 浏览器禁止 `file://` 下的 ES Module（CORS）。请用 `npm run preview` 或任意静态服务器（本项目部署到 Pages 不受影响）。
@@ -215,6 +238,6 @@ window.__scene / __camera / __renderer
 **如何替换成自己的场景内容？**
 `src/world/` 下每个模块都是一个 `createXxx()` 工厂，返回 `{ group, update }`；在 `src/main.js` 里按需增删即可。
 
-## 十一、许可
+## 十二、许可
 
-代码可自由用于学习与商业项目。字体使用系统字体，无外链资源。
+代码可自由用于学习与商业项目；复用素材为 CC0（公共领域）。字体使用系统字体，无外链资源。
