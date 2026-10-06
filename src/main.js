@@ -27,6 +27,8 @@ import { createCabin } from './world/cabin.js';
 import { createVegetation } from './world/vegetation.js';
 import { createClouds } from './world/clouds.js';
 import { createHills } from './world/hills.js';
+import { mergeStatic } from './render/optimize.js';
+import { createGame } from './game/index.js';
 import { loadReusableModels, createReusableLayer } from './world/reuse.js';
 
 import { createTimePanel } from './ui/timePanel.js';
@@ -48,6 +50,7 @@ scene.fog = new THREE.FogExp2(0xdfeaf2, 0.011);
  * 地形（先构建：它提供高度函数，其他物体都“站”在上面）
  * ------------------------------------------------------------------ */
 const terrain = createTerrain({ size: 168, seg: 96 });
+terrain.mesh.userData.noMerge = true;   // 地形单独保留（便于后续做地形交互）
 scene.add(terrain.mesh);
 
 const CABIN_POS = { x: -4.6, z: -7.6, rotY: 0.16 };
@@ -56,6 +59,7 @@ const CABIN_POS = { x: -4.6, z: -7.6, rotY: 0.16 };
  * 天空与光照
  * ------------------------------------------------------------------ */
 const sky = createSky({ radius: 480 });
+sky.mesh.userData.noMerge = true;   // 天空自有着色器，不合并
 scene.add(sky.mesh);
 
 const hemi = new THREE.HemisphereLight(0xcfe4f2, 0x7d9a63, 0.85);
@@ -85,6 +89,7 @@ const cam = createCamera(renderer, { terrainHeight: terrain.height });
  * 世界内容
  * ------------------------------------------------------------------ */
 const river = createRiver({ segments: 200, across: 6, halfWidth: 3.1 });
+river.mesh.userData.noMerge = true;   // 水面自有着色器（逐帧波纹）
 scene.add(river.mesh);
 
 const cabin = createCabin({
@@ -145,15 +150,18 @@ dayNight.setTimeImmediate(9.5);
  * UI：右下角时间面板
  * ------------------------------------------------------------------ */
 const panel = createTimePanel({
-  initial: dayNight.target,
-  onChange: (t) => dayNight.setTime(t),
+  initial: dayNight.time,
+  onChange: (t) => { if (game) game.setClock(t); else dayNight.setTime(t); },
 });
 
 /* ------------------------------------------------------------------ *
  * 主循环
  * ------------------------------------------------------------------ */
 const loop = createLoop();
+renderer.shadowMap.autoUpdate = false;   // 由主循环按需触发（太阳移动时才重算）
 let nightSkin = null;
+let shadowAnchor = null;
+let game = null;
 
 loop.add((dt, elapsed) => {
   // 昼夜（内部做阻尼插值，保证无突变跳变）
@@ -167,6 +175,22 @@ loop.add((dt, elapsed) => {
   clouds.update(dt);
   hills.update(dt);
   cabin.update(dt, cam.camera);
+
+  // ---- 游戏层 ----
+  if (game) {
+    game.update(dt);
+    // 面板跟随游戏时钟（拖动中不抢）
+    if (!panel.dragging) panel.setValue(game.day.clock);
+    else panel.setReadout(game.day.clock);
+  }
+
+  // ---- 阴影按需更新：只有太阳/月亮真的移动了才重算阴影贴图 ----
+  const sunPos = sun.position;
+  if (!shadowAnchor || shadowAnchor.distanceToSquared(sunPos) > 0.006) {
+    shadowAnchor = shadowAnchor ? shadowAnchor.copy(sunPos) : sunPos.clone();
+    renderer.shadowMap.needsUpdate = true;
+  }
+
   cam.update();
 
   // UI 读数跟随“实际时间”（阻尼后的值），滑块保持用户输入
@@ -204,6 +228,19 @@ loop.start();
     runtime.reuseStats = layer.stats;
     outlineCount = outlineCount0 + Object.keys(layer.stats).filter((k) => !k.startsWith('patch')).length * 2;
     console.info('[reuse] 复用素材散布统计', layer.stats);
+
+    // 静态几何合并：把木屋/道具等上百个小网格按材质合并，draw call 近乎减半
+    runtime.merge = mergeStatic(scene);
+    console.info('[optimize] 静态几何合并', runtime.merge);
+
+    // 创建游戏（玩家 / 采集 / 任务 / HUD）
+    game = await createGame({
+      scene, camera: cam.camera, controls: cam.controls, renderer,
+      terrain, waterHeight: riverWaterHeight, distToRiver: terrain.distToRiver,
+      models, dayNight, panel, cabinPos: CABIN_POS,
+    });
+    window.__game = game;
+    console.info('[game] 就绪：', game.state);
   } catch (e) {
     console.warn('复用素材载入失败，使用纯程序化场景：', e);
   }
@@ -238,6 +275,7 @@ window.__renderer = renderer;
 window.__camera = cam.camera;
 window.__setTime = (t) => { dayNight.setTimeImmediate(t); panel.setValue(t); };
 window.__home = () => cam.home();
+window.__game = null;   // 由 boot 阶段写入
 window.__stats = () => ({
   fps: loop.fps,
   drawCalls: renderer.info.render.calls,
@@ -247,5 +285,7 @@ window.__stats = () => ({
   tier: rendererCtx.tier,
   outlines: outlineCount,
   reuse: runtime.reuseStats || null,
+  merge: runtime.merge || null,
+  game: game ? { state: game.state, score: game.quest.score, stage: game.quest.index, items: game.quest.carried, clock: +game.day.clock.toFixed(2) } : null,
   time: dayNight.time,
 });

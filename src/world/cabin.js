@@ -190,6 +190,7 @@ export function createCabin(opt = {}) {
       new THREE.MeshBasicMaterial({ map: texPuff, transparent: true, opacity: 0.3, depthWrite: false, color: 0xf4efe8 }),
     );
     m.userData.phase = i / 7;
+    m.userData.noMerge = true;         // 炊烟逐帧动画，不能并入静态几何
     smokePuffs.push(m);
     smoke.add(m);
   }

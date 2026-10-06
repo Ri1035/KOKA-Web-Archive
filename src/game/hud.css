@@ -1,0 +1,227 @@
+/* hud.css — 游戏 HUD / 开局面板 / 交互提示（延续橡皮手绘 + 半透明卡通风格） */
+
+.game-hud {
+  position: fixed;
+  left: 22px;
+  top: 22px;
+  z-index: 18;
+  min-width: 236px;
+  padding: 13px 16px 12px;
+  border-radius: 20px;
+  border: 2.5px solid rgba(176, 135, 108, 0.5);
+  background: rgba(255, 253, 247, 0.84);
+  backdrop-filter: blur(6px) saturate(1.05);
+  -webkit-backdrop-filter: blur(6px) saturate(1.05);
+  box-shadow: 0 8px 22px rgba(122, 96, 78, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  font-family: "Nunito", "Quicksand", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  color: #6b5546;
+  user-select: none;
+  transition: background 0.5s ease, border-color 0.5s ease, color 0.5s ease;
+}
+
+body.night .game-hud {
+  background: rgba(38, 44, 76, 0.74);
+  border-color: rgba(196, 178, 220, 0.45);
+  color: #e8e4f6;
+  box-shadow: 0 8px 26px rgba(10, 14, 34, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.game-hud__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.game-hud__day { font-size: 13px; font-weight: 700; opacity: 0.72; letter-spacing: 0.06em; }
+.game-hud__score { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.game-hud__title {
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  margin-bottom: 8px;
+}
+
+.game-hud__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.game-hud__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(176, 135, 108, 0.14);
+  border: 1.5px solid rgba(176, 135, 108, 0.32);
+}
+
+body.night .game-hud__chip {
+  background: rgba(196, 178, 220, 0.16);
+  border-color: rgba(196, 178, 220, 0.3);
+}
+
+.game-hud__chip.is-done {
+  background: rgba(126, 190, 130, 0.22);
+  border-color: rgba(96, 164, 104, 0.5);
+}
+
+.game-hud__dot { width: 8px; height: 8px; border-radius: 50%; }
+
+/* ---- 交互提示 ---- */
+.game-prompt {
+  position: fixed;
+  left: 50%;
+  bottom: 92px;
+  transform: translateX(-50%) translateY(8px);
+  z-index: 17;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 2px solid rgba(176, 135, 108, 0.5);
+  background: rgba(255, 253, 247, 0.9);
+  color: #6b5546;
+  font-family: "Nunito", "Quicksand", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.game-prompt.is-on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.game-prompt kbd {
+  display: inline-block;
+  min-width: 20px;
+  margin-right: 6px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #6b5546;
+  color: #fffdf7;
+  font-family: inherit;
+  font-size: 12.5px;
+  text-align: center;
+}
+
+/* ---- 飘字 ---- */
+.game-floats { position: fixed; inset: 0; pointer-events: none; z-index: 19; }
+
+.game-float {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-family: "Nunito", "PingFang SC", sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  color: #fff6df;
+  text-shadow: 0 2px 6px rgba(90, 64, 40, 0.6);
+  animation: floatUp 1.05s ease-out forwards;
+}
+
+@keyframes floatUp {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.7); }
+  25% { opacity: 1; transform: translate(-50%, -68%) scale(1.08); }
+  100% { opacity: 0; transform: translate(-50%, -128%) scale(1); }
+}
+
+/* ---- 提示条 ---- */
+.game-toast {
+  position: fixed;
+  left: 50%;
+  top: 26px;
+  transform: translateX(-50%) translateY(-12px);
+  z-index: 19;
+  padding: 9px 20px;
+  border-radius: 999px;
+  background: rgba(107, 85, 70, 0.9);
+  color: #fff8e8;
+  font-family: "Nunito", "PingFang SC", sans-serif;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.game-toast.is-on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ---- 开局面板 ---- */
+.game-start {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 45%, rgba(24, 30, 52, 0.34), rgba(14, 18, 34, 0.62));
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  font-family: "Nunito", "Quicksand", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+
+.game-start.is-on { opacity: 1; visibility: visible; }
+
+.game-start__card {
+  width: min(430px, 86vw);
+  padding: 26px 28px 22px;
+  border-radius: 26px;
+  border: 3px solid rgba(176, 135, 108, 0.62);
+  background: rgba(255, 253, 247, 0.94);
+  box-shadow: 0 18px 48px rgba(24, 20, 40, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  color: #6b5546;
+  text-align: center;
+}
+
+.game-start__title { font-size: 23px; font-weight: 800; letter-spacing: 0.06em; }
+.game-start__sub { margin-top: 6px; font-size: 13.5px; opacity: 0.7; letter-spacing: 0.04em; }
+
+.game-start__keys {
+  margin: 16px 0 6px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 7px 12px;
+  font-size: 13.5px;
+  text-align: left;
+}
+
+.game-start__keys b {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 7px;
+  background: rgba(176, 135, 108, 0.16);
+  border: 1.5px solid rgba(176, 135, 108, 0.3);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.game-start__go {
+  margin-top: 16px;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  padding: 10px 0;
+  border-radius: 14px;
+  background: #8fc47a;
+  color: #23380f;
+  box-shadow: 0 4px 0 #6f9e5c;
+  animation: breathe 1.6s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+.game-start__card.is-paused .game-start__go { background: #f0c274; box-shadow: 0 4px 0 #c49a4e; }
+
+@media (max-width: 720px) {
+  .game-hud { left: 12px; top: 12px; min-width: 0; padding: 10px 12px; }
+  .game-hud__title { font-size: 13px; }
+  .game-prompt { bottom: 76px; font-size: 13px; }
+}

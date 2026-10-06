@@ -30,6 +30,9 @@ export function createTimePanel(opt = {}) {
   container.appendChild(root);
 
   const slider = root.querySelector('.time-panel__slider');
+  let dragging = false;
+  slider.addEventListener('pointerdown', () => { dragging = true; });
+  window.addEventListener('pointerup', () => { dragging = false; });
   const emojiEl = root.querySelector('.time-panel__emoji');
   const phaseEl = root.querySelector('.time-panel__phase-name');
   const clockEl = root.querySelector('.time-panel__clock');
@@ -52,7 +55,9 @@ export function createTimePanel(opt = {}) {
   return {
     root,
     el: root,
-    /** 只刷新读数（跟随阻尼后的实际时间），不动滑块 */
+    /** 是否正在拖动滑块（游戏时钟同步时需要避让） */
+    get dragging() { return dragging; },
+    /** 只刷新读数（跟随实际时间），不动滑块 */
     setReadout(t) { updateReadout(t); },
     /** 外部（如自动播放）更新时间时同步 UI */
     setValue(t) {

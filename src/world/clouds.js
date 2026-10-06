@@ -72,6 +72,7 @@ export function createClouds(opt = {}) {
     mesh.castShadow = false;
     mesh.receiveShadow = false;
     mesh.userData.toonOutline = true;
+    mesh.userData.noMerge = true;      // 逐帧漂移，不能并入静态几何
     mesh.userData.outlineOpt = { width: 0.05, color: 0xc4b6b0, jitter: 0.5, boil: 0.5 };
     mesh.userData.drift = 0.28 + rng() * 0.35;
     group.add(mesh);

@@ -34,6 +34,7 @@ export const toonUniforms = {
   uEdgeDark: { value: 0.16 },      // 交界处压暗量
   uShadowTint: { value: new THREE.Color(0.86, 0.9, 1.02) }, // 暗部染色
   uHighlightTint: { value: new THREE.Color(1.02, 1.0, 0.96) },
+  uNormalShade: { value: 1.0 },      // 0 = 关闭基于法线的染色（蒙皮网格用）
 };
 
 const GRAIN_GLSL = /* glsl */`
@@ -71,6 +72,7 @@ export function makeToonMaterial(color, opt = {}) {
     shader.uniforms.uEdgeDark = toonUniforms.uEdgeDark;
     shader.uniforms.uShadowTint = toonUniforms.uShadowTint;
     shader.uniforms.uHighlightTint = toonUniforms.uHighlightTint;
+    shader.uniforms.uNormalShade = { value: opt.skinNormalShade === false ? 0 : 1 };
 
     // ---- 顶点：传递世界坐标与世界法线 ----
     shader.vertexShader = shader.vertexShader
@@ -105,6 +107,7 @@ export function makeToonMaterial(color, opt = {}) {
          uniform float uEdgeDark;
          uniform vec3 uShadowTint;
          uniform vec3 uHighlightTint;
+         uniform float uNormalShade;
          ${GRAIN_GLSL}`
       )
       .replace(
@@ -117,11 +120,11 @@ export function makeToonMaterial(color, opt = {}) {
 
            // 2) 依据单向光方向做二分判定，用于染色与交界线
            float ndl = dot(normalize(vHandWNormal), normalize(uSunDir));
-           float lit = smoothstep(0.0, 0.06, ndl);
+           float lit = mix(1.0, smoothstep(0.0, 0.06, ndl), uNormalShade);
            diffuseColor.rgb *= mix(uShadowTint, uHighlightTint, lit);
 
            // 3) 明暗交界处的轻微“铅笔线”
-           float edge = 1.0 - smoothstep(0.0, uEdgeWidth, abs(ndl));
+           float edge = (1.0 - smoothstep(0.0, uEdgeWidth, abs(ndl))) * uNormalShade;
            diffuseColor.rgb *= 1.0 - edge * uEdgeDark;
          }`
       );

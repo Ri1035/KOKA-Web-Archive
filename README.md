@@ -207,7 +207,68 @@ window.__scene / __camera / __renderer
 想换素材：把新的 GLB 丢进 `public/models/`，在 `reuse.js` 顶部的 `MODELS` 表里加一行（文件名 + 描边宽度），再到 `createReusableLayer` 里加一段散布逻辑即可。
 其他同源可选项：Kenney 的 Nature Kit / Quaternius 的 Stylized Tree Pack（同为 CC0）。
 
-## 十、与需求禁止项的对照
+## 十一、小游戏框架（可玩）
+
+场景已经从一个「观赏用微缩景观」升级为**第三人称采集小游戏**：操作角色在田园里采集物品，送回木屋门口的木箱，得分并推进时间。
+
+### 操作
+
+| 按键 | 作用 |
+| --- | --- |
+| `W A S D` / 方向键 | 移动 |
+| `Shift` | 疾跑 |
+| `空格` | 跳跃 |
+| `E` | 采集 / 交付 |
+| 鼠标拖拽 | 环绕视角（第三人称跟随） |
+| 滚轮 | 拉近拉远 |
+| `Esc` | 暂停（切出窗口也会自动暂停） |
+| 右下角滑块 | 直接跳到某个时刻（时间旅行），之后时间继续自动流逝 |
+
+### 玩法闭环
+
+接单（左上角显示目标，如「野花 ×2 蘑菇 ×2」）→ 在木屋周边草地上采集 → 集齐后木箱会亮起光圈 → 走到木箱按 `E` 交付 → 得分 + 时间推进 1 小时 → 刷新下一单。
+一个游戏日 = 5 分钟真实时间（`dayLengthSec` 可调），昼夜随之自动变化；进度存 localStorage，刷新页面继续。
+
+### 模块划分（`src/game/`）
+
+| 文件 | 职责 |
+| --- | --- |
+| `index.js` | 总控与状态机：title（开局面板）→ playing → paused；装配各子系统、驱动 update |
+| `input.js` | 输入抽象：把键盘翻译成「移动向量 / 疾跑 / 跳跃 / 交互」等游戏语义（含边沿触发） |
+| `player.js` | 玩家：移动/跳跃/重力/涉水、贴地、蒙皮动画状态机（idle/walk/sprint/jump/fall/pick-up） |
+| `followCamera.js` | 第三人称跟随相机（复用 OrbitControls 轨道，只平滑跟随目标点，鼠标仍可自由环视） |
+| `collectibles.js` | 采集物：按需求数量生成、就近拾取、回收；脚下光环让夜晚也看得见 |
+| `quest.js` | 任务系统：目标 → 采集进度 → 交付 → 推进（数据驱动，改 `STAGES` 表即可换玩法） |
+| `gameDay.js` | 游戏内时钟，驱动既有昼夜系统（含整点事件与新的一天回调） |
+| `hud.js` + `hud.css` | HUD：进度卡、交互提示、飘字、提示条、开局面板 |
+| `save.js` | localStorage 存档 |
+
+角色用的是 Kenney Mini Forest 自带的那套**骨骼角色**（CC0，574 三角面，自带 idle/walk/sprint/jump/pick-up 等 32 个动画），材质同样被替换为本项目的 NPR 卡通材质。
+
+### 换玩法怎么改
+
+- 改目标物品与奖励：`src/game/quest.js` 顶部的 `STAGES`
+- 改一天多长：`index.js` 里 `dayLengthSec`
+- 加新采集物类型：`collectibles.js` 的 `buildMesh()` 加一个分支 + `ITEM_TYPES`/`LABEL`/`COLOR` 登记
+- 加新系统（天气/动物/种植）：新建 `src/game/xxx.js`，在 `index.js` 的 update 里挂一行
+
+## 十二、性能实测（NVIDIA GT 710，1280×720）
+
+| 指标 | 优化前 | 优化后 |
+| --- | --- | --- |
+| 每帧 draw call | 476 | **195**（-59%） |
+| 静态网格数 | 182 个独立网格 | 合并为 **33 批**（142 个网格并入） |
+| 帧率 | 67 fps | **65~80 fps**（无头软件渲染下） |
+| 阴影贴图 | 每帧重算 | **仅当太阳/月亮移动时重算**（静止时省掉一整趟阴影 pass） |
+| 实例化 | — | 树/岩石/草/花/卵石/采集物共 21 个 InstancedMesh |
+
+优化手段：
+1. **静态几何合并**（`src/render/optimize.js`）：按「材质 + renderOrder」烘焙世界变换后合并；
+   天空穹顶 / 水面 / 逐帧动画的云与炊烟 / 蒙皮角色 / 采集物全部排除。
+2. **阴影按需更新**：`shadowMap.autoUpdate = false`，主循环里比较日月位置，位移超过阈值才 `needsUpdate = true`。
+3. 采集物脚下的光环用加色贴片而非点光源 —— 夜景可读性不花一分光照开销。
+
+## 十三、与需求禁止项的对照
 
 | 禁止项 | 本项目做法 |
 | --- | --- |
@@ -227,7 +288,7 @@ window.__scene / __camera / __renderer
 > 相对路径不 404、国内网络不受 CDN 可用性影响、构建产物可长期缓存。
 > 如确需 CDN 形态，可在 `index.html` 用 import map 指向 CDN 并移除 `three` 依赖，其余源码无需改动。
 
-## 十一、常见问题
+## 十四、常见问题
 
 **构建后打开 dist/index.html 是空白？**
 浏览器禁止 `file://` 下的 ES Module（CORS）。请用 `npm run preview` 或任意静态服务器（本项目部署到 Pages 不受影响）。
@@ -238,6 +299,6 @@ window.__scene / __camera / __renderer
 **如何替换成自己的场景内容？**
 `src/world/` 下每个模块都是一个 `createXxx()` 工厂，返回 `{ group, update }`；在 `src/main.js` 里按需增删即可。
 
-## 十二、许可
+## 十五、许可
 
 代码可自由用于学习与商业项目；复用素材为 CC0（公共领域）。字体使用系统字体，无外链资源。
