@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   /* 发版时同步修改：① 本版本号  ② index.html 中 css/js 引用的 ?v= 参数 */
-  const APP_VERSION = "1.9.4";
+  const APP_VERSION = "1.10.0";
   const KB = window.KB_DATA;
   if (!KB) { document.getElementById("content").innerHTML = "<p>数据加载失败。</p>"; return; }
 
@@ -729,14 +729,32 @@
       .replace(/[#>*`_~|{}]/g, " ")
       .replace(/\s+/g, " ").trim();
   }
+  /* 每篇文章的表格术语文本：正文所有 {{SHEET|<id>}} 对应表格的行并入搜索（127 张表 / 1053 行） */
+  function sheetText(a) {
+    const parts = [];
+    const re = /\{\{SHEET\|([^}]+)\}\}/g;
+    let m;
+    while ((m = re.exec(a.content || ""))) {
+      const t = KB.tables && KB.tables[m[1].trim()];
+      if (t && t.rows) t.rows.forEach(function (row) {
+        if (row && row.length) parts.push(row.join(" "));
+      });
+    }
+    return parts.join(" ");
+  }
   const searchIndex = flatArticles.map(function (a) {
     const sec = sectionOf.get(a.id);
     const path = pathOf.get(a.id) || [];
     return {
       id: a.id, title: a.title,
       crumb: (sec ? sec.name + " · " : "") + path.map(function (p) { return p.title; }).join(" / "),
-      plain: plainText(a.content)
+      plain: plainText(a.content),
+      tables: sheetText(a)
     };
+  });
+  /* Demo 名也进入搜索（KB_DEMO_LIST，49 个动效演示），命中直达深链自动播放 */
+  const demoIndex = (window.KB_DEMO_LIST || []).map(function (d) {
+    return { id: d.id, title: d.title, art: d.art, hint: (window.KB_DEMOS[d.id] && window.KB_DEMOS[d.id].hint) || "" };
   });
   const searchOverlay = $("#searchOverlay"), searchInput = $("#searchInput"), searchResults = $("#searchResults");
   let selIdx = 0, curResults = [];
@@ -757,14 +775,22 @@
       searchIndex.forEach(function (it) {
         const ti = it.title.toLowerCase().indexOf(ql);
         const pi = it.plain.toLowerCase().indexOf(ql);
-        if (ti >= 0 || pi >= 0) curResults.push({ it: it, pos: ti >= 0 ? ti : pi, titleHit: ti >= 0 });
+        const di = it.tables.toLowerCase().indexOf(ql);
+        if (ti >= 0 || pi >= 0 || di >= 0) {
+          const kind = ti >= 0 ? "title" : (pi >= 0 ? "body" : "table");
+          curResults.push({ it: it, kind: kind, pos: ti >= 0 ? ti : (pi >= 0 ? pi : di), titleHit: ti >= 0 });
+        }
+      });
+      demoIndex.forEach(function (d) {
+        const di = d.title.toLowerCase().indexOf(ql);
+        if (di >= 0) curResults.push({ it: d, kind: "demo", pos: di, titleHit: true });
       });
       curResults.sort(function (a, b) { return (b.titleHit - a.titleHit) || (a.pos - b.pos); });
       curResults = curResults.slice(0, 30);
     }
     selIdx = 0;
     if (!q) {
-      searchResults.innerHTML = '<div class="search-empty"><span class="se-icon">⌕</span><p>输入关键词，跨全部文章搜索标题与正文</p><p class="se-sub">试试「Hover」「轮播」「Codex」「骨架屏」</p></div>';
+      searchResults.innerHTML = '<div class="search-empty"><span class="se-icon">⌕</span><p>输入关键词，跨全部文章搜索标题、正文、表格术语与动效演示</p><p class="se-sub">试试「Hover」「轮播」「Codex」「骨架屏」</p></div>';
       return;
     }
     if (!curResults.length) {
@@ -772,11 +798,19 @@
       return;
     }
     searchResults.innerHTML = curResults.map(function (r, i) {
+      const isDemo = r.kind === "demo";
+      const badge = r.kind === "table" ? "表格" : (isDemo ? "动效演示" : "");
+      const crumb = isDemo ? "可交互动效演示" : r.it.crumb;
+      const snip = isDemo ? (r.it.hint || "可交互动效演示，点击直达文章并自动播放") : (r.kind === "table" ? r.it.tables : r.it.plain);
       return '<button class="search-item' + (i === selIdx ? " sel" : "") + '" data-i="' + i + '" type="button">' +
-        '<div class="si-crumb">' + esc(r.it.crumb) + "</div>" +
+        '<div class="si-crumb">' + esc(crumb) + (badge ? ' <span class="si-badge">' + badge + "</span>" : "") + "</div>" +
         '<div class="si-title">' + highlight(r.it.title, q) + "</div>" +
-        '<div class="si-snip">' + highlight(r.it.plain, q) + "</div></button>";
+        '<div class="si-snip">' + highlight(snip, q) + "</div></button>";
     }).join("");
+  }
+  function gotoResult(r) {
+    if (r.kind === "demo") location.hash = demoHref(r.it.id);
+    else location.hash = "#/a/" + r.it.id;
   }
   /* 防抖：220ms 内停止输入才触发搜索 */
   let searchTimer = null;
@@ -788,12 +822,12 @@
   searchInput.addEventListener("keydown", function (e) {
     if (e.key === "ArrowDown") { e.preventDefault(); selIdx = Math.min(selIdx + 1, curResults.length - 1); paintSel(); }
     else if (e.key === "ArrowUp") { e.preventDefault(); selIdx = Math.max(selIdx - 1, 0); paintSel(); }
-    else if (e.key === "Enter") { const r = curResults[selIdx]; if (r) { location.hash = "#/a/" + r.it.id; closeSearch(); } }
+    else if (e.key === "Enter") { const r = curResults[selIdx]; if (r) { gotoResult(r); closeSearch(); } }
     else if (e.key === "Escape") closeSearch();
   });
   searchResults.addEventListener("click", function (e) {
     const b = e.target.closest(".search-item");
-    if (b) { const r = curResults[Number(b.dataset.i)]; if (r) { location.hash = "#/a/" + r.it.id; closeSearch(); } }
+    if (b) { const r = curResults[Number(b.dataset.i)]; if (r) { gotoResult(r); closeSearch(); } }
   });
   function paintSel() {
     $$(".search-item", searchResults).forEach(function (b, i) { b.classList.toggle("sel", i === selIdx); });

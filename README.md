@@ -22,7 +22,7 @@
 | 站点导航 | 三级目录树、面包屑、文章大纲（TOC）与上一篇 / 下一篇导航 |
 | 全局搜索 | 跨全部文章的全文搜索（Ctrl / ⌘ + K） |
 | 交互演示 | 术语行下方可展开可交互动效 Demo，支持播放 / 暂停 / 重播（累计 49 个） |
-| AI 助手 | 悬浮聊天面板，Pages Function + Workers AI（GLM-4.7-flash），内置知识索引做轻量 RAG 并感知当前阅读文章 |
+| AI 助手 | 悬浮聊天面板，Pages Function + Workers AI（Llama-3.3-70B-instruct-fp8-fast，SSE 流式），内置知识索引做轻量 RAG 并感知当前阅读文章 |
 | 细节体验 | Mermaid 流程图矢量渲染、代码块一键复制、阅读进度条、移动端响应式 |
 
 ## 📖 快速开始
@@ -54,6 +54,7 @@ npx wrangler pages dev dist --port 8788
 
 | 日期 | 修改内容 |
 | --- | --- |
+| 2026-10-06 | README 修正 AI 模型描述为 Llama-3.3-70B-instruct-fp8-fast（v1.9.3 起，SSE 流式） |
 | 2026-10-05 | README 精简为项目介绍，补充 topics 标签 |
 | 2026-10-05 | README 美化丰富：补充在线体验与参考来源，完善使用说明 |
 | 2026-10-05 | README 补充 v1.9.0 内置 AI 助手（Workers AI）说明 |
