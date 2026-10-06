@@ -348,6 +348,7 @@ body.toc-collapsed .ghost-btn.toc-toggle{color:var(--accent);border-color:var(--
 .aiass-fab:active{cursor:grabbing}
 .aiass-dragging .aiass-fab{transition:none;cursor:grabbing}
 .aiass-hidden{display:none}
+.aiass-panel[hidden]{display:none} /* 必须置于 .aiass-panel{display:flex} 之后：作者样式会覆盖 UA 的 [hidden]，否则收起后面板仍渲染 */
 .aiass-panel{position:fixed;width:min(380px,calc(100vw - 32px));height:min(560px,calc(100vh - 120px));display:flex;flex-direction:column;background:var(--panel,#fffdf9);border:1px solid var(--line,#e7dfd2);border-radius:18px;box-shadow:0 26px 60px -20px rgba(30,26,20,.5);overflow:hidden;z-index:1201}
 .aiass-head{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 16px;background:var(--accent,#3f6f5b);color:#fff;font-weight:700;font-size:14px}
 .aiass-head-btns{display:flex;align-items:center;gap:2px}
@@ -411,6 +412,7 @@ body.toc-collapsed .ghost-btn.toc-toggle{color:var(--accent);border-color:var(--
 @keyframes boot-breathe{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.06);opacity:1}}
 
 /* 回到顶部 */
+.back-top[hidden]{display:none} /* 同 .aiass-panel：防 display:flex 覆盖 hidden 后隐形元素仍拦截点击 */
 .back-top{position:fixed;right:26px;bottom:94px;z-index:900;width:42px;height:42px;border-radius:50%;border:1px solid var(--line,#e7dfd2);background:var(--panel,#fffdf9);color:var(--ink,#3c352b);box-shadow:0 10px 26px -10px rgba(30,26,20,.35);cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;transform:translateY(10px);transition:opacity .18s,transform .18s}
 .back-top.show{opacity:1;transform:none}
 .back-top:hover{color:var(--accent,#3f6f5b);border-color:var(--accent,#3f6f5b)}

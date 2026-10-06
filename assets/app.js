@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   /* 发版时同步修改：① 本版本号  ② index.html 中 css/js 引用的 ?v= 参数 */
-  const APP_VERSION = "1.10.1";
+  const APP_VERSION = "1.10.2";
   const KB = window.KB_DATA;
   if (!KB) { document.getElementById("content").innerHTML = "<p>数据加载失败。</p>"; return; }
 

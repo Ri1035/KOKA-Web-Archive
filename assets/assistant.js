@@ -128,15 +128,13 @@
   /* 拖拽（区分点击与拖动：> 6px 视为拖动） */
   var drag = null;
   var wasDrag = false;        // 拖拽结束标记（拖拽后抑制 click）
-  var lastFabToggle = 0;      // 悬浮球开合防抖：同一次交互的 pointerup 与迟到 click 只生效一次
+  var fabHandled = false;     // 手势标志：pointerup 已开合时，同一手势的迟到 click 不再重复开合
   function fabToggle() {
-    var now = Date.now();
-    if (now - lastFabToggle < 400) return; // 抑制 pointerup + 迟到 click 的双触发（WebView/触控板常见）
-    lastFabToggle = now;
     togglePanel();
   }
   fab.addEventListener("pointerdown", function (e) {
     if (e.button !== 0 && e.pointerType === "mouse") return;
+    fabHandled = false; // 新手势开始，重置同手势标志
     drag = { sx: e.clientX, sy: e.clientY, ox: pos.x, oy: pos.y, moved: false, id: e.pointerId };
     fab.setPointerCapture(e.pointerId);
     document.body.classList.add("aiass-dragging");
@@ -157,13 +155,14 @@
     savePos(pos);
     document.body.classList.remove("aiass-dragging");
     drag = null;
-    if (!wasMoved) fabToggle(); // 未拖动 = 点击，开合（防抖抑制同一次的迟到 click）
+    if (!wasMoved) { fabHandled = true; fabToggle(); } // 未拖动 = 点击，开合；同一手势的迟到 click 由标志抑制
   }
   fab.addEventListener("pointerup", dragEnd);
   fab.addEventListener("pointercancel", dragEnd);
-  /* click 兜底：触控板 / 触摸 / 部分浏览器只派发 click 时也能开合（防抖抑制双触发，勿删） */
+  /* click 兜底：触控板 / 触摸 / 部分浏览器只派发 click 时也能开合（手势标志抑制双触发，勿删） */
   fab.addEventListener("click", function (e) {
     if (wasDrag) { wasDrag = false; return; } // 拖拽后的 click 忽略
+    if (fabHandled) { fabHandled = false; return; } // 同一次 pointerup+click 只开合一次
     fabToggle();
   });
 
