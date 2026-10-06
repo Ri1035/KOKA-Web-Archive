@@ -41,31 +41,48 @@ dist/
 
 ## 三、部署到 Cloudflare Pages
 
-### 方式 A：GitHub Actions 自动部署（推荐，已内置）
+> 当前线上地址：**https://pastoral-scene.pages.dev**（已部署，`dist/` 直传）
 
-仓库已包含 `.github/workflows/deploy.yml`：**推送到 main 分支 → 自动 `npm ci` + `npm run build` → 用 wrangler 把 `dist/` 发布到 Cloudflare Pages。**
+### 方式 A：Cloudflare Pages 的 Git 集成（推荐，不需要 GitHub Actions）
 
-只需在 GitHub 仓库里配置两个 Secret（Settings → Secrets and variables → Actions → New repository secret）：
+在 Cloudflare Dashboard 里连接仓库，之后**每次 push 到 main 都会自动构建并发布**：
+
+1. 打开 [dash.cloudflare.com](https://dash.cloudflare.com) → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**
+2. 选择本仓库（首次需要授权 Cloudflare 访问你的 GitHub 账号）
+3. 构建配置填写：
+   - **Framework preset**：`Vite`
+   - **Build command**：`npm run build`
+   - **Build output directory**：`dist`
+4. 保存后，Cloudflare 会自动拉取代码 → 构建 → 部署，并给出 `*.pages.dev` 地址
+
+这条路径与 Actions 无关，不需要在仓库里配置任何密钥，是最省心的一种。
+
+### 方式 B：GitHub Actions 自动部署（仓库内已内置 workflow）
+
+仓库包含 `.github/workflows/deploy.yml`：推送到 main → `npm ci` → `npm run build` → wrangler 发布 `dist/`。
+需要在 GitHub 仓库配置两个 Secret（Settings → Secrets and variables → Actions → New repository secret）：
 
 | Secret 名称 | 值 |
 | --- | --- |
 | `CLOUDFLARE_API_TOKEN` | Cloudflare API Token（权限至少包含 `Cloudflare Pages: Edit`） |
-| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare 账号 ID（在 Dashboard 右侧栏或 URL 中可见） |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare 账号 ID |
 
-配置完成后，任意 `git push` 到 `main` 即自动发布。
+⚠️ **前提**：GitHub 账号需启用 Actions（Settings → Actions → General → 允许使用）。
+部分账号会被 GitHub 限制 Actions，此时触发会返回 `422 Actions has been disabled for this user` ——
+这种情况下请使用方式 A 或方式 C，或先在该页面开启 Actions。
 
-### 方式 B：本地手动发布
+### 方式 C：本地一条命令发布
 
 ```bash
-npm run build
-npx wrangler pages deploy dist --project-name=<你的项目名>
+npm run deploy:local     # = vite build + wrangler pages deploy dist
 ```
 
-首次运行 wrangler 会要求登录（`npx wrangler login`），或通过环境变量 `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` 免交互。
+首次运行需要登录（`npx wrangler login`），或设置环境变量 `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` 免交互。
 
-### 方式 C：任何静态托管
+### 方式 D：任何静态托管
 
-`dist/` 是纯静态产物（相对路径），可直接拖到 Netlify / Vercel / GitHub Pages / 对象存储 / Nginx 任意子目录下。
+`dist/` 是纯静态产物且全部使用相对路径，可直接部署到 Netlify / Vercel / GitHub Pages / 对象存储 / Nginx 的任意子目录。
+
 
 ---
 
