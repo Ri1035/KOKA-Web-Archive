@@ -175,7 +175,7 @@ export function createVegetation(opt = {}) {
 
   /* ---------------- 卵石 ---------------- */
   const pebbleGeo = new THREE.IcosahedronGeometry(0.18, 0);
-  const pebbleMat = makeToonMaterial(0xc4bcb0, { flatShading: true });
+  const pebbleMat = makeToonMaterial(0xc4bcb0);   // MeshToonMaterial 不支持 flatShading，低模本身已是硬边
   const pebbleCount = opt.pebbleCount ?? 110;
   const pebbles = new THREE.InstancedMesh(pebbleGeo, pebbleMat, pebbleCount);
   pebbles.castShadow = true;
