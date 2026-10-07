@@ -1,0 +1,254 @@
+/* ============================================================================
+ * ui-tokens.css — 全局设计令牌
+ *
+ * 引入统一的设计语言：间距 / 圆角 / 阴影 / 配色 / 字号 / 动效。
+ * 之前 hud.css 与 timePanel.css 各自写死圆角与阴影（14 / 20 / 22 / 26px 混用），
+ * 导致"同层级面板看起来不是一个系统"。这里抽成令牌，两个样式表共用。
+ *
+ * 使用方式：main.js 里 import './ui/ui-tokens.css';
+ * ========================================================================== */
+
+:root {
+  /* ---------- 间距刻度（4px 基准） ---------- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  /* ---------- 圆角：按"元素体量"分4 档 ---------- */
+  --r-xs: 8px;     /* 徽章 / 小标签 */
+  --r-sm: 12px;    /* 内嵌小卡片 / 按钮 */
+  --r-md: 18px;    /* 常规面板 */
+  --r-lg: 26px;    /* 模态卡片 */
+  --r-pill: 999px; /* 胶囊 */
+
+  /* ---------- 阴影：4 级层次（越靠前越贴近用户） ---------- */
+  --sh-1: 0 1px 2px rgba(94, 72, 52, 0.10);                                 /* 贴纸感，静态标签 */
+  --sh-2: 0 4px 12px rgba(94, 72, 52, 0.13), inset 0 1px 0 rgba(255,255,255,0.85);  /* 常规面板 */
+  --sh-3: 0 10px 28px rgba(94, 72, 52, 0.18), inset 0 1px 0 rgba(255,255,255,0.9);   /* 悬浮层 */
+  --sh-4: 0 22px 56px rgba(58, 44, 68, 0.30), inset 0 1px 0 rgba(255,255,255,0.95); /* 模态 */
+  --sh-focus: 0 0 0 3px rgba(143, 196, 122, 0.42);                          /* 键盘焦点环 */
+
+  /* ---------- 描边 ---------- */
+  --bd-1: 2px solid rgba(176, 135, 108, 0.50);
+  --bd-2: 2.5px solid rgba(176, 135, 108, 0.55);
+
+  /* ---------- 白天配色 ---------- */
+  --ui-bg: rgba(255, 253, 247, 0.86);
+  --ui-bg-solid: #fffdf7;
+  --ui-border: rgba(176, 135, 108, 0.50);
+  --ui-text: #6b5546;
+  --ui-text-dim: rgba(107, 85, 70, 0.62);
+  --ui-text-mute: rgba(107, 85, 70, 0.40);
+  --ui-accent: #8fc47a;
+  --ui-accent-deep: #6f9e5c;
+  --ui-accent-ink: #23380f;
+  --ui-warn: #d8583f;
+  --ui-warn-bg: #f0c274;
+  --ui-warn-deep: #c49a4e;
+  --ui-star-on: #f0b258;      /* 已获得的星 */
+  --ui-star-off: rgba(122, 96, 78, 0.26);  /* 未获得的星 */
+
+  /* ---------- 字体 ---------- */
+  --ui-font: "Nunito", "Quicksand", "PingFang SC", "Microsoft YaHei UI",
+             "Microsoft YaHei", system-ui, sans-serif;
+  --ui-font-num: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+
+  /* ---------- 动效 ---------- */
+  --ease-out: cubic-bezier(0.22, 0.8, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.6, 0, 0.3, 1);
+  --t-fast: 0.14s;
+  --t-base: 0.22s;
+  --t-slow: 0.42s;
+}
+
+/* ---------- 夜间皮肤 ----------
+ * 注意：令牌必须挂在 `html` 上（或 :root）才能被继承到所有元素。
+ * 如果只写 body.night，变量虽然能覆盖 body 的子树，但 documentElement 上读到的
+ * 仍是白天的值（getComputedStyle(documentElement) 会拿到旧值）——
+ * 这正是"夜间皮肤看起来没生效"的常见原因。
+ * 这里同时挂在 html.night 与 body.night 上，两种写法都覆盖到。
+ */
+html.night,
+body.night {
+  --ui-bg: rgba(38, 44, 76, 0.76);
+  --ui-bg-solid: #262c4c;
+  --ui-border: rgba(196, 178, 220, 0.42);
+  --ui-text: #e8e4f6;
+  --ui-text-dim: rgba(232, 228, 246, 0.66);
+  --ui-text-mute: rgba(232, 228, 246, 0.42);
+  --ui-accent: #a8d494;
+  --ui-accent-deep: #7fae6a;
+  --ui-accent-ink: #1c2a14;
+  --ui-warn: #ff9a86;
+  --ui-warn-bg: #c98f5a;
+  --ui-warn-deep: #a06f42;
+  --ui-star-on: #ffc978;
+  --ui-star-off: rgba(232, 228, 246, 0.20);
+  --sh-2: 0 4px 12px rgba(8, 12, 30, 0.42), inset 0 1px 0 rgba(255,255,255,0.12);
+  --sh-3: 0 10px 28px rgba(8, 12, 30, 0.46), inset 0 1px 0 rgba(255,255,255,0.14);
+  --sh-4: 0 22px 56px rgba(4, 6, 20, 0.58), inset 0 1px 0 rgba(255,255,255,0.16);
+  --sh-focus: 0 0 0 3px rgba(168, 212, 148, 0.40);
+}
+
+/* ============================================================================
+ * 共用原子类
+ * ========================================================================== */
+
+/* ---- 按钮基类：统一的按下/悬停/禁用/焦点反馈 ---- */
+.ui-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: 40px;                       /* 触摸友好 */
+  padding: var(--sp-2) var(--sp-5);
+  border: 2px solid transparent;
+  border-radius: var(--r-sm);
+  background: var(--ui-accent);
+  color: var(--ui-accent-ink);
+  font-family: var(--ui-font);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: var(--sh-1);
+  transition:
+    transform var(--t-fast) var(--ease-out),
+    box-shadow var(--t-fast) var(--ease-out),
+    filter var(--t-fast) var(--ease-out),
+    background-color var(--t-base) var(--ease-out);
+}
+
+/* 立体感：底部一条实色"厚度"，按下时下移 */
+.ui-btn::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -3px;
+  height: 3px;
+  border-radius: 0 0 var(--r-xs) var(--r-xs);
+  background: var(--ui-accent-deep);
+  transition: transform var(--t-fast) var(--ease-out), opacity var(--t-fast) var(--ease-out);
+}
+
+.ui-btn:hover:not(:disabled):not(.is-disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(94, 72, 52, 0.18);
+}
+
+.ui-btn:active:not(:disabled):not(.is-disabled) {
+  transform: translateY(2px);
+  box-shadow: var(--sh-1);
+}
+.ui-btn:active:not(:disabled):not(.is-disabled)::after { transform: scaleY(0.4); opacity: 0.6; }
+
+.ui-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--sh-1), var(--sh-focus);
+}
+
+.ui-btn:disabled,
+.ui-btn.is-disabled {
+  cursor: not-allowed;
+  filter: grayscale(0.7);
+  opacity: 0.5;
+  transform: none;
+  box-shadow: none;
+}
+.ui-btn:disabled::after,
+.ui-btn.is-disabled::after { opacity: 0.3; }
+
+/* 幽灵按钮（次要操作） */
+.ui-btn--ghost {
+  background: rgba(176, 135, 108, 0.14);
+  color: var(--ui-text);
+  border-color: rgba(176, 135, 108, 0.34);
+}
+.ui-btn--ghost::after { background: rgba(122, 96, 78, 0.28); }
+.ui-btn--ghost:hover:not(:disabled) { background: rgba(176, 135, 108, 0.22); }
+
+/* 警示按钮（暂停 / 放弃） */
+.ui-btn--warn { background: var(--ui-warn-bg); color: #4a2418; }
+.ui-btn--warn::after { background: var(--ui-warn-deep); }
+
+/* ---- 面板基类 ---- */
+.ui-panel {
+  border: var(--bd-2);
+  border-radius: var(--r-md);
+  background: var(--ui-bg);
+  color: var(--ui-text);
+  font-family: var(--ui-font);
+  backdrop-filter: blur(8px) saturate(1.06);
+  -webkit-backdrop-filter: blur(8px) saturate(1.06);
+  box-shadow: var(--sh-2);
+  transition: background-color var(--t-slow) var(--ease-in-out),
+              border-color var(--t-slow) var(--ease-in-out),
+              color var(--t-slow) var(--ease-in-out);
+}
+
+/* ---- 空状态 / 骨架占位 ---- */
+.ui-empty {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1.5px dashed var(--ui-border);
+  border-radius: var(--r-sm);
+  color: var(--ui-text-mute);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.ui-empty::before {
+  content: "";
+  flex: none;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--ui-text-mute);
+  opacity: 0.55;
+}
+
+/* 呼吸微光：用于"还没内容但在等"的状态 */
+.ui-skeleton {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-xs);
+  background: rgba(176, 135, 108, 0.14);
+}
+.ui-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.55) 46%,
+    transparent 72%
+  );
+  transform: translateX(-100%);
+  animation: shimmer 1.5s var(--ease-in-out) infinite;
+}
+@keyframes shimmer { to { transform: translateX(100%); } }
+
+/* ---- 全局：尊重系统的"减少动效"设置 ---- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .ui-skeleton::after { display: none; }
+}
+
+/* ---- 键盘可达性：只在键盘导航时显示焦点环 ---- */
+:focus:not(:focus-visible) { outline: none; }
+:focus-visible { outline: 2px solid var(--ui-accent-deep); outline-offset: 2px; }

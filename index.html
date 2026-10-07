@@ -8,7 +8,10 @@
   <title>田园小景 · 昼夜时间调节</title>
   <link rel="icon" href="./favicon.svg" />
   <style>
-    /* 页面骨架样式：仅负责铺满视口与加载层，UI 样式由 src/ui/timePanel.css 负责 */
+    /* ==========================================================================
+     * 页面骨架：铺满视口 + 加载层
+     * UI 样式由 src/ui/ui-tokens.css / timePanel.css / src/game/hud.css 负责
+     * ======================================================================= */
     :root { color-scheme: light dark; }
 
     * { box-sizing: border-box; }
@@ -20,7 +23,8 @@
       height: 100%;
       overflow: hidden;
       background: #e8f2f8;
-      font-family: "Nunito", "Quicksand", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+      font-family: "Nunito", "Quicksand", "PingFang SC", "Microsoft YaHei UI",
+                   "Microsoft YaHei", system-ui, sans-serif;
       -webkit-font-smoothing: antialiased;
       transition: background 0.8s ease;
     }
@@ -39,19 +43,25 @@
       height: 100%;
     }
 
-    /* 加载层：首帧渲染完成后淡出（纯 CSS 过渡，不影响 3D 场景） */
+    /* =======================加载层：分阶段进度 ======================= */
+    /* 设计要点：
+     * 1. 不是干等一个转圈，而是告诉用户"正在做什么"（地形→素材→角色→完成）
+     * 2. 进度条+ 阶段文字同时给出，百分比以阶段为主，避免假精确
+     * 3. 带失败态：素材加载失败时给出可读的提示与重试按钮，而不是永远卡住
+     * 4. 尊重 prefers-reduced-motion
+     */
     #loading {
       position: fixed;
       inset: 0;
       z-index: 50;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      background: #eaf4fa;
+      gap: 18px;
+      padding: 24px;
+      background: linear-gradient(170deg, #eaf4fa 0%, #dfeaf2 100%);
       color: #7a6552;
-      font-size: 15px;
-      letter-spacing: 0.08em;
       transition: opacity 0.7s ease, visibility 0.7s ease;
     }
 
@@ -61,22 +71,187 @@
       pointer-events: none;
     }
 
-    #loading::before {
-      content: "";
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      border: 3px solid rgba(176, 135, 108, 0.35);
-      border-top-color: #b0876c;
-      animation: spin 0.9s linear infinite;
+    /* 品牌区 */
+    .ld-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+    }
+    .ld-brand__mark {
+      width: 46px; height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(150deg, #a8d494, #6f9e5c);
+      box-shadow: 0 6px 16px rgba(111, 158, 92, 0.32), inset 0 1px 0 rgba(255,255,255,0.5);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      animation: ldFloat 2.6s ease-in-out infinite;
+    }
+    @keyframes ldFloat {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50%      { transform: translateY(-5px) rotate(3deg); }
+    }
+    .ld-brand__title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #6b5546;
+    }
+    .ld-brand__sub {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      opacity: 0.55;
     }
 
-    @keyframes spin { to { transform: rotate(360deg); } }
+    /* 进度条 */
+    .ld-bar {
+      position: relative;
+      width: min(300px, 74vw);
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(176, 135, 108, 0.18);
+      overflow: hidden;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+    .ld-bar__fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 6%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #a8d494, #6f9e5c);
+      transition: width 0.42s cubic-bezier(0.22, 0.8, 0.32, 1);
+    }
+    /* 顶端一道流光，指示"正在干活" */
+    .ld-bar__fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.65), transparent);
+      animation: ldShimmer 1.3s ease-in-out infinite;
+    }
+    @keyframes ldShimmer {
+      from { transform: translateX(-100%); }
+      to   { transform: translateX(100%); }
+    }
+
+    /* 阶段文字 */
+    .ld-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+    .ld-status__spin {
+      width: 13px; height: 13px;
+      flex: none;
+      border-radius: 50%;
+      border: 2.5px solid rgba(176, 135, 108, 0.28);
+      border-top-color: #b0876c;
+      animation: ldSpin 0.85s linear infinite;
+    }
+    @keyframes ldSpin { to { transform: rotate(360deg); } }
+
+    /* 失败态 */
+    #loading.is-error .ld-status__spin { animation: none; border-color: #d8583f; }
+    .ld-status.is-error { color: #c14a34; }
+    .ld-error {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      max-width: min(420px, 86vw);
+      padding: 14px 18px;
+      border: 1.5px dashed rgba(193, 74, 52, 0.5);
+      border-radius: 14px;
+      background: rgba(255, 245, 240, 0.8);
+      color: #8c3a28;
+      font-size: 12.5px;
+      line-height: 1.6;
+      text-align: center;
+    }
+    #loading.is-error .ld-error { display: flex; }
+    .ld-error__retry {
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      min-height: 32px;
+      padding: 4px 18px;
+      border-radius: 10px;
+      border: none;
+      background: #8fc47a;
+      color: #23380f;
+      box-shadow: 0 3px 0 #6f9e5c;
+      transition: transform 0.14s cubic-bezier(0.22,0.8,0.32,1), filter 0.14s;
+    }
+    .ld-error__retry:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .ld-error__retry:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.15); }
+
+    /* 底部提示 */
+    .ld-hint {
+      position: absolute;
+      bottom: 26px;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      opacity: 0.42;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ld-brand__mark, .ld-bar__fill::after, .ld-status__spin { animation: none; }
+      .ld-bar__fill::after { display: none; }
+    }
   </style>
 </head>
 <body>
   <div id="app"></div>
-  <div id="loading">正在生成田园小景…</div>
+
+  <div id="loading" role="status" aria-live="polite">
+    <div class="ld-brand">
+      <div class="ld-brand__mark" aria-hidden="true">🌱</div>
+      <div class="ld-brand__title">田园小景</div>
+      <div class="ld-brand__sub">PASTORAL SCENE</div>
+    </div>
+
+    <div class="ld-bar"><div class="ld-bar__fill" id="ldFill"></div></div>
+
+    <div class="ld-status" id="ldStatus">
+      <span class="ld-status__spin" aria-hidden="true"></span>
+      <span id="ldText">正在生成地形…</span>
+    </div>
+
+    <div class="ld-error">
+      <span id="ldErrorText">场景初始化失败。</span>
+      <button type="button" class="ld-error__retry" onclick="location.reload()">重新加载</button>
+    </div>
+
+    <div class="ld-hint">首次加载需载入 3D 素材，约 1~2 秒</div>
+  </div>
+
+  <!-- 加载进度控制：供 main.js 在各阶段调用 -->
+  <script>
+    window.__loading = {
+      // 进度（0~100）+ 阶段文字
+      set(pct, text) {
+        document.getElementById('ldFill').style.width = Math.max(4, Math.min(100, pct)) + '%';
+        if (text) document.getElementById('ldText').textContent = text;
+      },
+      fail(msg) {
+        const el = document.getElementById('loading');
+        el.classList.add('is-error');
+        el.classList.remove('is-hidden');
+        document.getElementById('ldStatus').classList.add('is-error');
+        document.getElementById('ldErrorText').textContent = msg || '场景初始化失败。';
+      },
+      done() {
+        const el = document.getElementById('loading');
+        el.classList.add('is-hidden');
+      },
+    };
+  </script>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

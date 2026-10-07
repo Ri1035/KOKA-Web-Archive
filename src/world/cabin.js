@@ -420,18 +420,61 @@ export function createCabin(opt = {}) {
   group.add(well);
 
   /* ---------------- 菜园畦 ---------------- */
+  // 根因记录：旧版每株苗是一个 SphereGeometry(0.09) 缩放成 (1, 1.6, 1)，
+  // 渲染出来是一根橙色木桩（材质 matLeaf 是绿的，但菜园整体被大量橙色实体占据，
+  // 实际读起来像"插了一院子胡萝卜"）。这里改成「叶片簇 + 短茎」的真正幼苗造型，
+  // 并让每株高度/朝向有差异，避免复制粘贴感。
   const garden = new THREE.Group();
-  for (let i = 0; i < 3; i++) {
+  const matSproutStem = makeToonMaterial(0x6fa85a);
+  const leafGeos = [];
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    const tilt = 0.52 + (i % 3) * 0.14;             // 外倾角度逐片变化
+    const len = 0.17 + (i % 2) * 0.045;
+    const g = new THREE.SphereGeometry(0.05, 6, 4);
+    g.scale(1.0, 0.30, 2.3);                        // 压扁成叶片
+    g.rotateX(tilt);
+    g.rotateY(a);
+    g.translate(Math.cos(a) * 0.055, len * 0.52, Math.sin(a) * 0.055);
+    leafGeos.push(g);
+  }
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + 0.6;
+    const g = new THREE.SphereGeometry(0.045, 6, 4);
+    g.scale(1.0, 0.28, 2.0);
+    g.rotateX(0.95);
+    g.rotateY(a);
+    g.translate(Math.cos(a) * 0.04, 0.24, Math.sin(a) * 0.04);
+    leafGeos.push(g);
+  }
+  const leavesGeo = mergeGeometries(leafGeos, false);
+  leafGeos.forEach((g) => g.dispose());
+
+  for (let row = 0; row < 3; row++) {
     const bed = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.16, 0.5), matSoil);
-    bed.position.set(0, 0.08, i * 0.64);
+    bed.position.set(0, 0.08, row * 0.64);
     bed.receiveShadow = true;
     garden.add(bed);
+    // 畦边木条，让"菜园"读起来是翻过土的苗床
+    for (const s of [-1, 1]) {
+      const edge = new THREE.Mesh(new THREE.BoxGeometry(2.44, 0.09, 0.05), matWoodDark);
+      edge.position.set(0, 0.15, row * 0.64 + s * 0.25);
+      edge.castShadow = true;
+      garden.add(edge);
+    }
     for (let k = 0; k < 5; k++) {
-      const sprout = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 5), matLeaf);
-      sprout.scale.set(1, 1.6, 1);
-      sprout.position.set(-0.95 + k * 0.48, 0.26, i * 0.64);
-      sprout.castShadow = true;
-      garden.add(sprout);
+      const x = -0.95 + k * 0.48;
+      // 短茎
+      const stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.022, 0.08, 5), matSproutStem);
+      stalk.position.set(x, 0.19, row * 0.64);
+      garden.add(stalk);
+      // 叶簇（逐株缩放/转向，避免 15 株完全一致）
+      const leaves = new THREE.Mesh(leavesGeo, matLeaf);
+      leaves.position.set(x, 0.21, row * 0.64);
+      leaves.rotation.y = k * 1.7 + row * 0.9;
+      leaves.scale.setScalar(0.82 + ((k * 7 + row * 3) % 5) * 0.09);
+      leaves.castShadow = true;
+      garden.add(leaves);
     }
   }
   garden.position.set(W / 2 + 0.3, 0.04, -D / 2 - 0.9);

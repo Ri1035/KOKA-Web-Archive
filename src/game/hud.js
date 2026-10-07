@@ -25,9 +25,9 @@ export function createHUD(opt = {}) {
   card.innerHTML = `
     <div class="game-hud__top">
       <span class="game-hud__level">第 1 关</span>
-      <span class="game-hud__score">0</span>
+      <span class="game-hud__score" aria-live="polite">0</span>
     </div>
-    <div class="game-hud__name">—</div>
+    <div class="game-hud__name is-placeholder">等待接单</div>
     <div class="game-hud__meta">
       <span class="game-hud__timer">⏳ 0:00</span>
       <span class="game-hud__combo" hidden>连击 ×1</span>
@@ -69,10 +69,13 @@ export function createHUD(opt = {}) {
   /* ---------------- 结算面板 ---------------- */
   const settle = document.createElement('div');
   settle.className = 'game-settle';
+  settle.setAttribute('role', 'dialog');
+  settle.setAttribute('aria-modal', 'true');
+  settle.setAttribute('aria-label', '本关结算');
   settle.innerHTML = `
     <div class="game-settle__card">
-      <div class="game-settle__stars">☆☆☆</div>
-      <div class="game-settle__title">—</div>
+      <div class="game-settle__stars" aria-label="星级评分"><i>★</i><i>★</i><i>★</i></div>
+      <div class="game-settle__title" role="status">—</div>
       <div class="game-settle__rows"></div>
       <div class="game-settle__total">0</div>
       <div class="game-settle__btns">
@@ -95,6 +98,10 @@ export function createHUD(opt = {}) {
   /* ---------------- 开局 / 暂停面板 ---------------- */
   const start = document.createElement('div');
   start.className = 'game-start';
+  // role=dialog + aria-modal：让读屏软件正确识别为模态
+  start.setAttribute('role', 'dialog');
+  start.setAttribute('aria-modal', 'true');
+  start.setAttribute('aria-label', '开始或暂停');
   start.innerHTML = `
     <div class="game-start__card">
       <div class="game-start__title">田园小景 · 采集之旅</div>
@@ -104,11 +111,12 @@ export function createHUD(opt = {}) {
         <b>Shift</b><span>疾跑</span>
         <b>空格</b><span>跳跃</span>
         <b>E</b><span>采集 / 交付</span>
+        <b>1 ~ 4</b><span>使用道具</span>
         <b>鼠标拖拽</b><span>环绕视角</span>
         <b>滚轮</b><span>拉近拉远</span>
         <b>Esc</b><span>暂停</span>
       </div>
-      <div class="game-start__go">点击画面或按任意键开始</div>
+      <button type="button" class="game-start__go">点击画面或按任意键开始</button>
       <div class="game-start__ver">${versionLabel()}</div>
     </div>
   `;
@@ -122,10 +130,14 @@ export function createHUD(opt = {}) {
   let lastCombo = 1;
   let lastTimerText = '';
   let lastScore = -1;
+  // 分数用「补间」而不是瞬间跳变：跳数字读起来很生硬，滚动更容易感知"涨了多少"
+  let scoreShown = 0;
+  let bumpTimer = 0;
 
   function renderLevel(levelIndex, level) {
     levelEl.textContent = `第 ${levelIndex + 1} 关`;
     nameEl.textContent = level.name;
+    nameEl.classList.remove('is-placeholder');
     chipsEl.innerHTML = '';
     chipEls = {};
     for (const [type, need] of Object.entries(level.need)) {
@@ -137,6 +149,15 @@ export function createHUD(opt = {}) {
       chipEls[type] = chip;
     }
     slotsEl.innerHTML = '';
+    // 根因记录：update() 用 lastTimerText / lastCombo / lastScore 做"值没变就不写 DOM"的节流。
+    // renderLevel 换了关卡后这些缓存还是旧值，导致 HUD 停留在上一关的倒计时，
+    // 甚至一直显示初始占位符。这里主动清空缓存，强制下一帧全量刷新。
+    lastTimerText = null;
+    lastCombo = null;
+    lastScore = null;
+    scoreShown = 0;   // 让新一关从0 重新滚动
+    bumpTimer = 0;
+    scoreEl.classList.remove('is-bump');
   }
 
   /** 每帧调用；内部做了「值没变就不写 DOM」的节流，避免每帧重排 */
@@ -170,10 +191,27 @@ export function createHUD(opt = {}) {
       lastCombo = state.combo;
     }
     comboEl.style.setProperty('--p', `${Math.round((state.comboProgress || 0) * 100)}%`);
-    // 分数
+    // 分数：补间滚动 + 一次性弹跳
     if (state.score !== lastScore) {
-      scoreEl.textContent = String(state.score);
       lastScore = state.score;
+      // 加分时给一个 0.42s 的弹跳
+      if (state.score > scoreShown) {
+        scoreEl.classList.remove('is-bump');
+        void scoreEl.offsetWidth;          // 强制重排，让动画能重复触发
+        scoreEl.classList.add('is-bump');
+        bumpTimer = 0.42;
+      }
+    }
+    if (scoreShown !== state.score) {
+      // 每帧最多追赶 1/6 的差值，大分数时滚动时长约 6 帧，肉眼看是平滑增长
+      const diff = state.score - scoreShown;
+      const stepV = Math.max(1, Math.abs(diff) / 6);
+      scoreShown += Math.sign(diff) * Math.min(stepV, Math.abs(diff));
+      scoreEl.textContent = String(Math.round(scoreShown));
+    }
+    if (bumpTimer > 0) {
+      bumpTimer -= opt.dt || 0.016;
+      if (bumpTimer <= 0) scoreEl.classList.remove('is-bump');
     }
     // 道具槽（只在变化时重绘）
     const sig = Object.entries(state.powerups || {}).filter(([, v]) => v > 0).map(([k, v]) => `${k}${Math.ceil(v)}`).join('|');
@@ -219,7 +257,11 @@ export function createHUD(opt = {}) {
   }
 
   function showSettle(r) {
-    sStars.textContent = '★★★'.slice(0, r.stars) + '☆☆☆'.slice(0, 3 - r.stars);
+    // 三颗星各自渲染，已得与未得分色（配合 CSS 的 starIn逐颗动画）
+    sStars.innerHTML = [0, 1, 2]
+      .map((i) => `<i class="${i < r.stars ? 'is-on' : ''}">★</i>`)
+      .join('');
+    sStars.setAttribute('aria-label', `共 ${r.stars} 星，满分 3 星`);
     sTitle.textContent = r.failed ? '时间到了…' : (r.perfect ? '完美通关！' : '交付完成');
     const rows = [
       ['采集基础分', r.base],
@@ -233,23 +275,39 @@ export function createHUD(opt = {}) {
       .join('');
     sTotal.textContent = `${r.total} 分`;
     settle.classList.add('is-on');
-    opt.onExportLog && settle.querySelector('.game-settle__ver') ;
+    // 焦点交给「下一关」，键盘用户可以直接回车继续
+    const nextBtn = settle.querySelector('.game-settle__btn[data-act="next"]');
+    if (nextBtn) nextBtn.focus({ preventScroll: true });
   }
 
-  function hideSettle() { settle.classList.remove('is-on'); }
+  function hideSettle() {
+    settle.classList.remove('is-on');
+    // 关闭后把焦点还给页面，避免焦点悬停在已隐藏的按钮上
+    if (settle.contains(document.activeElement)) startGo.focus?.({ preventScroll: true });
+  }
 
   function showStart(paused = false) {
     startCard.classList.toggle('is-paused', paused);
     startTitle.textContent = paused ? '已暂停' : '田园小景 · 采集之旅';
     startGo.textContent = paused ? '点击画面或按任意键继续' : '点击画面或按任意键开始';
     start.classList.add('is-on');
+    // 焦点交给主按钮：键盘用户按回车即可开始
+    startGo.focus?.({ preventScroll: true });
   }
 
   function hideStart() { start.classList.remove('is-on'); }
 
-  const onStartClick = () => opt.onStart?.();
+  const onStartClick = (e) => {
+    e.preventDefault();
+    opt.onStart?.();
+  };
   start.addEventListener('pointerdown', onStartClick);
-  // 点击结算面板外部不关闭（必须点按钮），避免误操作
+  // 主按钮是真实 <button>：回车/空格会触发 click → 转发成同一个动作，
+  // 并阻止它再冒泡到 overlay 的 pointerdown 造成"一次按键触发两次"
+  startGo.addEventListener('click', (e) => {
+    e.stopPropagation();
+    opt.onStart?.();
+  });
 
   return {
     el: card,

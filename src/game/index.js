@@ -371,6 +371,7 @@ export async function createGame(ctx) {
       comboProgress: sc.progress,
       score: scoring.total,
       powerups: powerups.activeTimers,
+      dt,                // 分数补间需要真实 dt
     });
 
     input.endFrame();

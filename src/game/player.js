@@ -31,6 +31,9 @@ export async function createPlayer(opt) {
   root.name = 'player';
 
   // 材质统一（蒙皮网格的用法与普通材质一致；这里关闭「法线染色」以规避蒙皮前后的法线差异）
+  //
+  // 根因记录：character.glb 的 baseColorFactor 同样是 undefined，GLTFLoader 会给出
+  // 默认黑色 material.color；拿它当 color 会让角色变成纯黑剪影。一律回退到白色。
   const materials = new Map();
   root.traverse((o) => {
     if (!o.isMesh && !o.isSkinnedMesh) return;
@@ -39,9 +42,11 @@ export async function createPlayer(opt) {
     if (!materials.has(key)) {
       const tex = src.map || null;
       if (tex) { tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; }
+      let baseColor = src.color ? src.color.clone() : new THREE.Color(0xffffff);
+      if (baseColor.r + baseColor.g + baseColor.b < 0.02) baseColor = new THREE.Color(0xffffff);
       materials.set(key, makeToonMaterial(0xffffff, {
         map: tex,
-        color: src.color ? src.color.clone() : new THREE.Color(0xffffff),
+        color: baseColor,
         skinNormalShade: false,
       }));
     }
@@ -51,12 +56,20 @@ export async function createPlayer(opt) {
     o.frustumCulled = false;       // 蒙皮网格包围盒不随骨骼更新，避免被误剔除
   });
 
-  // 归一化：让脚底落在 y=0
+  // 归一化：让脚底落在 y=0，并把身高缩放到写实比例
+  //
+  // 根因记录：character.glb 原始只有 0.82 单位高，而木屋高 5.5 单位 ——
+  // 直接放进场景等于角色只有真实比例的 1/3.7，看上去"只有躯干没有腿"。
+  // 这里统一到 TARGET_HEIGHT（成年人 1.72 单位，与木屋 5.5 单位高的体量相称）。
   const bbox = new THREE.Box3().setFromObject(root);
-  const baseY = -bbox.min.y;
+  const rawHeight = Math.max(1e-4, bbox.max.y - bbox.min.y);
+  const TARGET_HEIGHT = 1.72;
+  const scaleFix = TARGET_HEIGHT / rawHeight;
+  const baseY = -bbox.min.y * scaleFix;   // 缩放后把脚底重新对齐到 y=0
   const visual = new THREE.Group();
   visual.add(root);
   root.position.y = baseY;
+  root.scale.setScalar(scaleFix);
   scene.add(visual);
 
   // 动画
@@ -199,14 +212,16 @@ export async function createPlayer(opt) {
       else play(clip.idle, 0.22);
     }
 
-    // 趟水时压一点身高，表现“涉水”
-    visual.position.y = state.pos.y - (state.inWater ? 0.12 : 0);
+    // 趟水时压一点身高，表现"涉水"（偏移随角色身高缩放，保证不同体型一致）
+    visual.position.y = state.pos.y - (state.inWater ? TARGET_HEIGHT * 0.07 : 0);
   }
 
   return {
     visual,
     state,
     update,
+    /** 角色身高（单位），其他系统按它做比例换算 */
+    get height() { return TARGET_HEIGHT; },
     /** 移动速度倍率（快跑靴等道具） */
     setBoost(v) { state.boost = v || 1; },
     get boost() { return state.boost; },

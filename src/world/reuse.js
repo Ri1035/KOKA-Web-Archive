@@ -17,18 +17,39 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { makeToonMaterial } from '../render/toonMaterial.js';
 import { getOutlineMaterial } from '../render/outline.js';
 
-/** 需要载入的模型定义：outline 为描边宽度，olColor 为描边颜色 */
+/** 需要载入的模型定义 */
 const MODELS = {
   tree: { file: 'tree.glb', outline: 0.022 },
   treeHigh: { file: 'tree-high.glb', outline: 0.022 },
-  rocksLow: { file: 'rocks-low.glb', outline: 0.02 },
-  rocksHigh: { file: 'rocks-high.glb', outline: 0.02 },
-  stones: { file: 'stones.glb', outline: 0.016 },
   plant: { file: 'plant.glb', outline: 0.014 },
-  fence: { file: 'fence.glb', outline: 0.018 },
   bridge: { file: 'bridge.glb', outline: 0.02 },
   patchDirt: { file: 'patch-dirt.glb', outline: 0 },
   patchGrass: { file: 'patch-grass.glb', outline: 0 },
+};
+// 已弃用的 GLB（各有具体根因，详见对应新模块的注释）：
+//   rocks-low / rocks-high / stones → src/world/rocks.js（UV 指向紫蓝/橙红色块 → 紫碑与红三角）
+//   fence                              → src/world/fence.js（造型是木桶不是栅栏）
+
+/**
+ * 各模型「成品高度」（单位，与木屋 5.5 单位高的体量相称）。
+ *
+ * 根因记录：此前「高/矮」两种树与「高/矮」两种岩石共用同一套缩放公式，
+ * 导致 rocks-high（真实高 1.0）与 rocks-low（0.523）渲染出来一样高，
+ * 命名与画面不符。这里改为按「目标成品高度 ÷ 模型原始高度」反推缩放，
+ * 让名字、比例、观感三者一致。
+ *
+ * 原始高度取自 public/models/*.glb 的 POSITION accessor：
+ *   tree 1.684 / treeHigh 2.284 / plant 0.192 / bridge 0.473
+ *
+ * rocks* / stones / fence 已从复用列表移除 → 见 rocks.js / fence.js（程序化生成）
+ */
+const TARGET_SIZE = {
+  tree: [1.55, 2.55],       // 普通树 1.55~2.55 高
+  treeHigh: [2.3, 3.6],     // 高树明显更高（矮树的 1.4~1.6 倍）
+  plant: [0.30, 0.52],      // 草丛点缀
+  bridge: null,             // 桥单独算
+  patchDirt: null,
+  patchGrass: null,
 };
 
 /** 预载全部 GLB（异步并行） */
@@ -55,13 +76,22 @@ export async function loadReusableModels(baseUrl = './models/') {
         texture.colorSpace = THREE.SRGBColorSpace;
         texture.anisotropy = 8;
       }
+      // 根因记录：Kenney 这批 GLB 的 pbrMetallicRoughness.baseColorFactor **是 undefined**，
+      // GLTFLoader 会把 material.color 填成默认的黑 (0,0,0)。直接拿它去做
+      // `makeToonMaterial(color)` 会让「贴图 × 黑色 = 全黑」，岩石/石堆一度全渲染成黑方块。
+      // 这里判断：贴图存在且原色为黑 → 一律回退到白色（由贴图决定颜色）。
+      let baseColor = mat.color ? mat.color.clone() : new THREE.Color(0xffffff);
+      if (baseColor.r + baseColor.g + baseColor.b < 0.02) {
+        baseColor = new THREE.Color(0xffffff);
+      }
       return [key, {
         key,
         geometry: geo,
         texture,
-        color: mat.color ? mat.color.clone() : new THREE.Color(0xffffff),
+        color: baseColor,
         cfg,
         size: new THREE.Vector3().subVectors(bb.max, bb.min),
+        rawHeight: Math.max(1e-4, bb.max.y - bb.min.y),
       }];
     }),
   );
@@ -116,19 +146,31 @@ export function createReusableLayer(models, ctx) {
       group.add(outlineInst);
     }
     let n = 0;
+    let uniform = false;          // true = 严格等比（连续构件用，见下）
     return {
-      add(px, py, pz, ry, s, tilt = 0) {
+      /**
+       * 放一个实例
+       * @param {number} s 缩放
+       * @param {number} tilt 倾斜扰动（0 = 保持直立）
+       * @param {number} jitter 尺寸随机幅度（默认 ±6%；连续构件必须传 0）
+       */
+      add(px, py, pz, ry, s, tilt = 0, jitter = 0.06) {
         if (n >= count) return false;
         pos.set(px, py, pz);
         euler.set(tilt * (rng() - 0.5), ry, tilt * (rng() - 0.5));
         q.setFromEuler(euler);
-        scl.set(s * (0.94 + rng() * 0.12), s, s * (0.94 + rng() * 0.12));
+        // 根因记录：旧版无论什么模型都给 ±6% 的 XZ 随机缩放。对树/石头/花这是"自然感"，
+        // 但对栅栏这种连续构件，段与段宽度不一致会直接产生缺口。这里允许调用方关掉。
+        const k = 1 + (uniform ? 0 : (rng() * 2 - 1) * jitter);
+        scl.set(s * k, s, s * k);
         m4.compose(pos, q, scl);
         inst.setMatrixAt(n, m4);
         if (outlineInst) outlineInst.setMatrixAt(n, m4);
         n++;
         return true;
       },
+      /** 之后的所有实例都严格等比（连续构件：栅栏 / 桥 / 小路） */
+      lockScale(v = true) { uniform = !!v; },
       finish() {
         inst.count = n;
         inst.instanceMatrix.needsUpdate = true;
@@ -158,27 +200,21 @@ export function createReusableLayer(models, ctx) {
 
   const stats = {};
 
+  /** 按「成品高度区间」求缩放系数：scale = 目标高 / 模型原始高 */
+  function scaleForTarget(key, model, targetHeight) {
+    return targetHeight / model.rawHeight;
+  }
+
   /* ---------------- 树木 ---------------- */
-  for (const key of ['tree', 'treeHigh']) {
-    const layer = makeInstanced(key, 20, (m) => makeToonMaterial(0xffffff, { map: m.texture, color: m.color }));
+  // 高树与普通树用不同的高度区间（见 TARGET_SIZE），保证名字与画面一致
+  for (const [key, [hLo, hHi]] of [['tree', TARGET_SIZE.tree], ['treeHigh', TARGET_SIZE.treeHigh]]) {
+    const m = models[key];
+    const layer = makeInstanced(key, 20, (mm) => makeToonMaterial(0xffffff, { map: mm.texture, color: mm.color }));
     for (let i = 0; i < 20; i++) {
       const s = pickSpot(6.5, 26, 30);
       if (!s) continue;
-      layer.add(s.x, s.y - 0.12, s.z, rng() * Math.PI * 2, 1.35 + rng() * 0.85);
-    }
-    layer.finish();
-    stats[key] = layer.placed;
-  }
-
-  /* ---------------- 岩石 / 石堆（河岸带状分布） ---------------- */
-  const ROCK_SCALE = { rocksLow: [0.30, 0.46], rocksHigh: [0.30, 0.46], stones: [0.40, 0.68] };
-  for (const [key, lo, hi] of [['rocksLow', 2.6, 8.0], ['rocksHigh', 2.6, 8.0], ['stones', 3.0, 9.0]]) {
-    const layer = makeInstanced(key, 15, (m) => makeToonMaterial(0xffffff, { map: m.texture, color: m.color }));
-    const [s0, s1] = ROCK_SCALE[key];
-    for (let i = 0; i < 15; i++) {
-      const s = pickSpot(lo, 30, 26, hi);
-      if (!s) continue;
-      layer.add(s.x, s.y - 0.04, s.z, rng() * Math.PI * 2, s0 + rng() * (s1 - s0), 0.14);
+      const targetH = hLo + rng() * (hHi - hLo);
+      layer.add(s.x, s.y - 0.05, s.z, rng() * Math.PI * 2, scaleForTarget(key, m, targetH));
     }
     layer.finish();
     stats[key] = layer.placed;
@@ -186,54 +222,59 @@ export function createReusableLayer(models, ctx) {
 
   /* ---------------- 草叶点缀 ---------------- */
   {
-    const layer = makeInstanced('plant', 40, (m) => makeToonMaterial(0xffffff, { map: m.texture, color: m.color, side: THREE.DoubleSide }));
+    // 根因记录：旧代码目标高度 0.34~0.62，plant.glb 原始仅 0.192 高 → 换算出 1.8~3.2 倍，
+    // 放大的"草叶簇"读起来像一丛小灌木而不是草丛点缀。收窄到 0.30~0.52（1.5~2.7 倍）。
+    const m = models.plant;
+    const [hLo, hHi] = TARGET_SIZE.plant;
+    const layer = makeInstanced('plant', 40, (mm) => makeToonMaterial(0xffffff, { map: mm.texture, color: mm.color, side: THREE.DoubleSide }));
     for (let i = 0; i < 40; i++) {
       const s = pickSpot(2.4, 26, 26);
       if (!s) continue;
-      layer.add(s.x, s.y - 0.02, s.z, rng() * Math.PI * 2, 0.5 + rng() * 0.45);
+      const targetH = hLo + rng() * (hHi - hLo);
+      layer.add(s.x, s.y - 0.02, s.z, rng() * Math.PI * 2, scaleForTarget('plant', m, targetH));
     }
     layer.finish();
     stats.plant = layer.placed;
   }
 
-  /* ---------------- 木栅栏：木屋前院 L 形围栏 ---------------- */
-  {
-    const postCount = 26;
-    const layer = makeInstanced('fence', postCount, (m) => makeToonMaterial(0xffffff, { map: m.texture, color: m.color }));
-    // 以木屋为参考，围出前院（两条边）
-    const bx = CABIN.x, bz = CABIN.z;
-    const seg = 1.35;
-    const rows = [
-      { x0: bx - 6.2, z0: bz + 6.4, x1: bx + 6.2, z1: bz + 6.4 },   // 前边
-      { x0: bx + 6.2, z0: bz + 6.4, x1: bx + 6.2, z1: bz - 1.2 },   // 右边
-    ];
-    for (const r of rows) {
-      const dx = r.x1 - r.x0, dz = r.z1 - r.z0;
-      const len = Math.hypot(dx, dz);
-      const n = Math.max(2, Math.round(len / seg));
-      const ry = Math.atan2(dx, dz);
-      for (let i = 0; i <= n; i++) {
-        const t = i / n;
-        const x = r.x0 + dx * t, z = r.z0 + dz * t;
-        layer.add(x, ctx.height(x, z) - 0.05, z, ry, 1.0);
-      }
-    }
-    layer.finish();
-    stats.fence = layer.placed;
-  }
+  /* ---------------- 木栅栏：改由 fence.js 程序化生成 ----------------
+ * 根因记录：Kenney 的 fence.glb 造型是「两个鼓形木桩 + 一根弯曲横杆」，UV 指向
+ * colormap 的橙棕色块，远看是"院子里散落一堆橙红木桶"，与"栅栏"完全不符。
+ * 已弃用，改为尖桩横栏式程序化栅栏（见 src/world/fence.js）。
+ */
 
-  /* ---------------- 小木桥：架在小河上，朝向与河流切线一致 ---------------- */
+  /* ---------------- 小木桥：架在小河上，桥身横跨河流 ---------------- */
   {
     const t = ctx.bridgeT ?? 0.63;
     const p = ctx.riverCurve.getPointAt(t);
     const tan = ctx.riverCurve.getTangentAt(t);
-    const ry = Math.atan2(tan.x, tan.z);          // 桥的走向与河流一致
-    const layer = makeInstanced('bridge', 1, (m) => makeToonMaterial(0xffffff, { map: m.texture, color: m.color }));
+
+    // 朝向：bridge.glb 的长轴是 X（1.041 > 0.801 Z），要让它横跨河道。
+    // add() 里rotation.y = ry 把物体局部 +Z 转到 (sin ry, 0, cos ry)，
+    // 因此要让局部 X 轴垂直于切线 → ry = 切线角 - PI/2。
+    //
+    // 根因记录：原代码写的是 ry + PI/2（= 切线角 + 90°），方向恰好相反，
+    // 桥身与河流**平行**架在水面上而不是跨过去，看上去像一根浮在水里的长条。
+    const ry = Math.atan2(tan.x, tan.z) - Math.PI / 2;
+
+    const m = models.bridge;
+    const layer = makeInstanced('bridge', 1, (mm) => makeToonMaterial(0xffffff, { map: mm.texture, color: mm.color }));
+
+    // 高度：不能写死偏移。取桥两侧河岸的地形高度，让桥面刚好搭在岸上。
+    // 半跨 = 桥长的一半，乘 sin 得到桥端点，再取两端地形的较大值作为落点。
+    const bridgeScale = 1.9;
+    const halfSpan = m.size.x * bridgeScale * 0.5;
+    const nx = -tan.z, nz = tan.x;                       // 垂直河向的单位向量
+    const bankA = ctx.height(p.x + nx * halfSpan, p.z + nz * halfSpan);
+    const bankB = ctx.height(p.x - nx * halfSpan, p.z - nz * halfSpan);
     const waterY = ctx.waterHeight(p.x, p.z);
-    layer.add(p.x, waterY + 0.72, p.z, ry + Math.PI / 2, 1.75);
+    // 桥底（y=0）落在两岸较高的一侧，再保证桥面不低于水面
+    const deckY = Math.max(bankA, bankB, waterY) - 0.04;
+
+    layer.add(p.x, deckY, p.z, ry, bridgeScale);
     layer.finish();
     stats.bridge = layer.placed;
-    ctx.bridgePos = new THREE.Vector3(p.x, waterY + 0.55, p.z);
+    ctx.bridgePos = new THREE.Vector3(p.x, deckY + m.size.y * bridgeScale * 0.5, p.z);
   }
 
   /* ---------------- 泥土小路：从桥头通向木屋门口 ---------------- */
@@ -247,6 +288,7 @@ export function createReusableLayer(models, ctx) {
     const curve = new THREE.QuadraticBezierCurve3(from.clone(), mid, to.clone());
     const N = 16;
     const layer = makeInstanced('patchDirt', N + 10, (m) => makeToonMaterial(0xffffff, { map: m.texture, color: new THREE.Color(0xd9c6a6) }));
+    layer.lockScale(true);          // 路块等比 → 尺寸统一，才读得出是"一条路"
     for (let i = 0; i <= N; i++) {
       const t = i / N;
       const p = curve.getPointAt(t);
@@ -267,7 +309,9 @@ export function createReusableLayer(models, ctx) {
 
   /* ---------------- 草皮斑块：打散地面色块，减少单调 ---------------- */
   {
-    const layer = makeInstanced('patchGrass', 26, (m) => makeToonMaterial(0xffffff, { map: m.texture, color: new THREE.Color(0xdfeccd) }));
+    const m = models.patchGrass;
+    const base = m.color.clone().lerp(new THREE.Color(0xdfeccd), 0.8);   // 拉向草绿，避免原色偏蓝
+    const layer = makeInstanced('patchGrass', 26, (mm) => makeToonMaterial(0xffffff, { map: mm.texture, color: base }));
     for (let i = 0; i < 26; i++) {
       const s = pickSpot(3.4, 20, 26);
       if (!s) continue;

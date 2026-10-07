@@ -75,16 +75,28 @@ export function createVegetation(opt = {}) {
   }
 
   /* ---------------- 草丛 ---------------- */
+  // 根因记录：旧版每片叶子是一张 PlaneGeometry(0.34, 0.30, 1, 2)，从侧面/背面看是
+  // 一张空白卡片，且顶端是方的（被矩形裁切），远看像绿色小方块。
+  // 这里改成「上窄下宽 + 尖端收拢 + 轻微扭转」的自定义叶片条，段数也提到 3。
   const bladeGeos = [];
-  const BLADES = 3;
+  const BLADES = 5;                     // 4 → 5，单株更饱满
+  const SEG_Y = 3;                     // 纵向分段，制造自然的弯曲
   for (let i = 0; i < BLADES; i++) {
-    const a = (i / BLADES) * Math.PI * 2;
-    const g = new THREE.PlaneGeometry(0.34, 0.30, 1, 2);
-    g.translate(0, 0.15, 0);
-    // 叶片稍微外倾，避免完全垂直
-    g.applyMatrix4(new THREE.Matrix4().makeRotationZ(Math.cos(a) * 0.14));
+    const a = (i / BLADES) * Math.PI * 2 + 0.4;
+    const g = new THREE.PlaneGeometry(1, 1, 1, SEG_Y);
+    const pos = g.attributes.position;
+    for (let v = 0; v < pos.count; v++) {
+      const y01 = pos.getY(v) + 0.5;             // 0=底 1=顶
+      // 宽度沿高度收窄：底部 0.055，顶部尖到 0
+      const halfW = 0.055 * (1 - Math.pow(y01, 1.6));
+      pos.setX(v, pos.getX(v) * halfW * 2);
+      pos.setY(v, y01 * 0.34);                    // 高度 0.34
+      // 轻微前倾 + 扭转，避免所有叶片共面
+      pos.setZ(v, pos.getZ(v) + y01 * y01 * 0.055);
+    }
+    g.computeVertexNormals();
+    g.applyMatrix4(new THREE.Matrix4().makeRotationZ(Math.cos(a) * 0.1));
     g.applyMatrix4(new THREE.Matrix4().makeRotationY(a));
-    g.translate(0, 0, 0);
     bladeGeos.push(g);
   }
   const grassGeo = mergeGeometries(bladeGeos, false);
@@ -126,20 +138,36 @@ export function createVegetation(opt = {}) {
 
   /* ---------------- 野花 ---------------- */
   const flowerParts = [];
-  // 茎
-  const stem = new THREE.CylinderGeometry(0.018, 0.026, 0.34, 5);
-  stem.translate(0, 0.17, 0);
+  // 茎：轻微弯曲的锥形柱（比直圆柱自然）
+  const stem = new THREE.CylinderGeometry(0.014, 0.022, 0.34, 5, 2);
+  {
+    const p = stem.attributes.position;
+    for (let v = 0; v < p.count; v++) {
+      const y01 = (p.getY(v) + 0.17) / 0.34;
+      p.setZ(v, p.getZ(v) + Math.sin(y01 * Math.PI * 0.5) * 0.035);   // 上端轻微外倾
+    }
+    stem.computeVertexNormals();
+    stem.translate(0, 0.17, 0);
+  }
   flowerParts.push(stem);
-  // 花心
-  const center = new THREE.SphereGeometry(0.045, 6, 5);
-  center.translate(0, 0.36, 0);
+  // 花托（花萼）：倒锥，遮住茎与花瓣的接缝
+  const calyx = new THREE.CylinderGeometry(0.028, 0.012, 0.05, 6);
+  calyx.translate(0, 0.348, 0);
+  flowerParts.push(calyx);
+  // 花心：略扁的球，顶面凸起
+  const center = new THREE.SphereGeometry(0.038, 8, 6);
+  center.scale(1, 0.72, 1);
+  center.translate(0, 0.382, 0);
   flowerParts.push(center);
-  // 5 片花瓣
+  // 5 片花瓣：改用带弧度的薄片（Sphere 压扁在侧光下像圆饼，不像花瓣）
   for (let i = 0; i < 5; i++) {
     const a = (i / 5) * Math.PI * 2;
-    const p = new THREE.SphereGeometry(0.062, 6, 5);
-    p.scale(1.0, 0.42, 0.7);
-    p.translate(Math.cos(a) * 0.08, 0.36, Math.sin(a) * 0.08);
+    const p = new THREE.SphereGeometry(0.062, 7, 5, 0, Math.PI * 2, 0, Math.PI * 0.5);
+    p.scale(1.0, 0.30, 0.55);
+    // 沿半径方向压扁 → 成为"花瓣片"，并向外下方倾斜
+    p.rotateX(Math.PI * 0.5);
+    p.rotateZ(Math.PI * 0.22);
+    p.translate(Math.cos(a) * 0.072, 0.378, Math.sin(a) * 0.072);
     flowerParts.push(p);
   }
   const flowerGeo = mergeGeometries(flowerParts, false);
@@ -174,8 +202,11 @@ export function createVegetation(opt = {}) {
   group.add(flowers);
 
   /* ---------------- 卵石 ---------------- */
-  const pebbleGeo = new THREE.IcosahedronGeometry(0.18, 0);
-  const pebbleMat = makeToonMaterial(0xc4bcb0);   // MeshToonMaterial 不支持 flatShading，低模本身已是硬边
+  // detail: 0（20 面）在近景是明显的多面体棱块 → 提到 1（80 面）并做平滑着色，
+  // 配合顶点法线插值得到圆润的鹅卵石观感；远处看面数差异不可辨。
+  const pebbleGeo = new THREE.IcosahedronGeometry(0.18, 1);
+  pebbleGeo.computeVertexNormals();
+  const pebbleMat = makeToonMaterial(0xc4bcb0);
   const pebbleCount = opt.pebbleCount ?? 110;
   const pebbles = new THREE.InstancedMesh(pebbleGeo, pebbleMat, pebbleCount);
   pebbles.castShadow = true;
