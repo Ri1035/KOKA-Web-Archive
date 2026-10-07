@@ -17,93 +17,11 @@
  * 配合三渲二材质的分级光照，得到干净的手绘岩石质感。
  */
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { makeToonMaterial } from '../render/toonMaterial.js';
-
-/** 确定性随机 */
-function makeRng(seed) {
-  let s = seed;
-  return () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
-}
-
-/** 把颜色烘进顶点色（按法线朝上程度分三档） */
-function bakeVertexColor(geo, base, opts = {}) {
-  const { darkMul = 0.72, midMul = 0.9, topMul = 1.08, jitter = 0.06 } = opts;
-  const pos = geo.attributes.position;
-  const nrm = geo.attributes.normal;
-  const col = new Float32Array(pos.count * 3);
-  const c = new THREE.Color();
-  for (let i = 0; i < pos.count; i++) {
-    const ny = nrm ? nrm.getY(i) : 0;
-    // -1 ~ 1 → 0 ~ 1
-    const t = ny * 0.5 + 0.5;
-    const k = t < 0.45 ? darkMul + (t / 0.45) * (midMul - darkMul)
-      : midMul + ((t - 0.45) / 0.55) * (topMul - midMul);
-    c.copy(base).multiplyScalar(k);
-    // 轻微逐顶点抖动，避免完全均匀的死板
-    const j = 1 + (Math.sin(i * 12.9898) * 43758.5453 % 1) * jitter;
-    col[i * 3] = c.r * j;
-    col[i * 3 + 1] = c.g * j;
-    col[i * 3 + 2] = c.b * j;
-  }
-  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  return geo;
-}
-
-/**
- * 圆润扁石：大扁球压扁 + 顶部略收，顶面朝上面积大 → 视觉上是"河边大石头"
- */
-function buildBoulder(rng) {
-  const g = new THREE.IcosahedronGeometry(1, 2);   // detail 2 → 圆润
-  const pos = g.attributes.position;
-  // 逐顶点扰动 + 压扁，得到不规则但圆润的卵石
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
-    const n = 0.82 + rng() * 0.3;
-    pos.setXYZ(i, x * n * 1.25, y * n * 0.62, z * n * 1.15);
-  }
-  g.computeVertexNormals();
-  return g;
-}
-
-/**
- * 竖立尖石：拉高的多面体，顶端收窄 → 视觉上是"河岸露头的大石"
- */
-function buildMonolith(rng) {
-  const g = new THREE.CylinderGeometry(0.42, 1.0, 1, 6, 3);
-  const pos = g.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const y = pos.getY(i);
-    const t = (y + 0.5);                        // 0~1
-    const n = 0.86 + rng() * 0.26;
-    // 上窄下宽，并把底部略收（像被土埋住）
-    const taper = 1 - Math.pow(t, 1.6) * 0.45;
-    pos.setXYZ(i, pos.getX(i) * n * taper, y + 0.5, pos.getZ(i) * n * taper);
-  }
-  g.computeVertexNormals();
-  return g;
-}
-
-/**
- * 碎石堆：3~5 块大小不一的小石头叠在一起
- */
-function buildPile(rng) {
-  const parts = [];
-  const n = 3 + Math.floor(rng() * 3);
-  for (let i = 0; i < n; i++) {
-    const s = 0.34 + rng() * 0.3;
-    const g = new THREE.IcosahedronGeometry(s, 1);
-    g.scale(1 + rng() * 0.4, 0.7 + rng() * 0.4, 1 + rng() * 0.4);
-    g.rotateY(rng() * Math.PI * 2);
-    g.rotateX((rng() - 0.5) * 0.5);
-    g.translate((rng() - 0.5) * 0.55, s * 0.55 + i * s * 0.42, (rng() - 0.5) * 0.55);
-    parts.push(g);
-  }
-  const merged = mergeGeometries(parts, false);
-  parts.forEach((g) => g.dispose());
-  merged.computeVertexNormals();
-  return merged;
-}
+import {
+  makeRng, bakeVertexColor, jitterVertices, groundIt,
+  buildBoulder, buildMonolith, buildPebblePile,
+} from '../lib/shapes.js';
 
 /**
  * 生成岩石层
@@ -128,7 +46,7 @@ export function createRocks(ctx, opt = {}) {
   const kinds = [
     { name: 'boulder', build: buildBoulder, target: [0.34, 0.68], count: 13 },
     { name: 'monolith', build: buildMonolith, target: [0.55, 1.05], count: 8 },
-    { name: 'pile', build: buildPile, target: [0.30, 0.55], count: 12 },
+    { name: 'pile', build: buildPebblePile, target: [0.30, 0.55], count: 12 },
   ];
 
   const mat = makeToonMaterial(0xffffff, { vertexColors: true });

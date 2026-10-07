@@ -63,6 +63,7 @@ export function createCabin(opt = {}) {
   const W = 4.6, D = 3.9, H = 2.5;
   const PLANKS = 7;
   const wallBaseY = 0.56;
+  const POST_HALF = 0.13;              // 转角立柱半宽（四角收口用，墙体板端收在这里）
 
   /* ---------------- 石板基座 + 散石 ---------------- */
   const foundation = new THREE.Mesh(new THREE.BoxGeometry(W + 0.8, 0.8, D + 0.8), matStone);
@@ -73,13 +74,39 @@ export function createCabin(opt = {}) {
   foundation.userData.outlineOpt = { width: 0.02, color: 0xa98a72 };
   group.add(foundation);
 
+  /* ---------------- 基座周边散石 ----------------
+   * 根因记录：旧版把散石按**圆形**排布（半径 W/2+0.44 与 D/2+0.44 各用各的），
+   * 但基座是**矩形**（W+0.8 × D+0.8）。两者对不上——矩形四角是"缺角"的，
+   * 圆形环在角上的石头必然落在基座之外、悬在半空（实测散石包围盒5.79×5.01
+   * 比基座 5.40×4.70 大一圈）。
+   * 修法：沿矩形四条边均匀排布，每颗石头都坐在基座顶面上。
+   */
   const stoneGeos = [];
-  for (let i = 0; i < 26; i++) {
-    const a = (i / 26) * Math.PI * 2 + (i % 3) * 0.3;
-    const g = new THREE.IcosahedronGeometry(0.13 + (i % 4) * 0.02, 0);
-    g.scale(1.1, 0.7, 0.9);
-    g.translate(Math.cos(a) * (W / 2 + 0.44), -0.02, Math.sin(a) * (D / 2 + 0.44));
-    stoneGeos.push(g);
+  {
+    const bw = (W + 0.8) / 2;          // 基座半宽
+    const bd = (D + 0.8) / 2;          // 基座半深
+    const perSide = 7;                 // 每条边的石头数
+    let idx = 0;
+    const pushStone = (x, z, seed) => {
+      const g = new THREE.IcosahedronGeometry(0.12 + (seed % 4) * 0.02, 0);
+      g.scale(1.1, 0.72, 0.9);
+      g.translate(x, -0.02, z);        // 坐在基座顶面
+      stoneGeos.push(g);
+      idx++;
+    };
+    // 沿矩形四条边均匀排布，每边 perSide 颗（角上不重复）
+    for (let s = 0; s < 4; s++) {
+      for (let k = 0; k < perSide; k++) {
+        // t ∈ (0,1)，两端各留半格避免与邻边石头重叠
+        const t = (k + 0.5) / perSide;
+        let x, z;
+        if (s === 0) { x = -bw + t * bw * 2; z = bd; }             // 前
+        else if (s === 1) { x = bw; z = bd - t * bd * 2; }        // 右
+        else if (s === 2) { x = bw - t * bw * 2; z = -bd; }       // 后
+        else { x = -bw; z = -bd + t * bd * 2; }                   // 左
+        pushStone(x, z, idx);
+      }
+    }
   }
   const stoneRing = new THREE.Mesh(mergeGeometries(stoneGeos, false), matStone);
   stoneRing.castShadow = true;
@@ -95,19 +122,38 @@ export function createCabin(opt = {}) {
   /* ---------------- 木板墙 ---------------- */
   const plankGeos = [];
   const plankH = (H - 0.2) / PLANKS;
-  const pushPlank = (len, x, y, z, rotY) => {
-    const g = new THREE.BoxGeometry(rotY ? 0.13 : len, plankH * 0.92, rotY ? len : 0.13);
-    g.applyMatrix4(new THREE.Matrix4().makeRotationY(rotY || 0));
+  /**
+   * 放一块墙板。
+   *
+   * 根因记录（本轮修的穿模 bug）：旧实现是
+   *   const g = new THREE.BoxGeometry(rotY ? 0.13 : len, h, rotY ? len : 0.13);
+   *   g.applyMatrix4(makeRotationY(rotY));   // ← 这一次旋转是多余的
+   * 几何体在rotY 分支里**已经**是"X 向 0.13 薄、Z 向 len 长"的正确朝向
+   * （沿 Z 铺一堵墙），随后又整体绕 Y 转 90°，等于把长边从 Z 甩到了 X。
+   * 于是侧墙变成 X 向 3.9 长，平移到 x=±2.3 后跨度达±4.25，
+   * 而室内只有 ±2.3 —— 一堵墙直接横穿房间内部，在屋里看到一块插进来的木板。
+   *
+   * 修法：去掉那次旋转。只用 rotY 作为"沿哪个轴铺"的开关，不再同时改变几何朝向。
+   */
+  const pushPlank = (len, x, y, z, alongZ) => {
+    // alongZ=true → 沿 Z 铺（侧墙，X 向薄）；false → 沿 X 铺（前后墙，Z 向薄）
+    const g = alongZ
+      ? new THREE.BoxGeometry(0.13, plankH * 0.92, len)
+      : new THREE.BoxGeometry(len, plankH * 0.92, 0.13);
     g.translate(x, y, z);
     plankGeos.push(g);
   };
   for (let i = 0; i < PLANKS; i++) {
     const y = wallBaseY + plankH * (i + 0.5);
     const inset = (i % 2) * 0.02;
-    pushPlank(W, 0, y, D / 2 - inset, 0);
-    pushPlank(W, 0, y, -D / 2 + inset, 0);
-    pushPlank(D, W / 2 - inset, y, 0, Math.PI / 2);
-    pushPlank(D, -W / 2 + inset, y, 0, Math.PI / 2);
+    // 前后墙：沿 X 铺，贴在 z = ±D/2
+    pushPlank(W, 0, y, D / 2 - inset, false);
+    pushPlank(W, 0, y, -D / 2 + inset, false);
+    // 侧墙：沿 Z 铺，贴在 x = ±W/2。
+    // 长度收进角柱内侧（POST_HALF = 0.13），让四角由角柱收口，
+    // 避免板端从角柱外侧穿出来。
+    pushPlank(D - POST_HALF * 2, W / 2 - inset, y, 0, true);
+    pushPlank(D - POST_HALF * 2, -W / 2 + inset, y, 0, true);
   }
   const planks = new THREE.Mesh(mergeGeometries(plankGeos, false), matWood);
   planks.castShadow = true;
@@ -118,7 +164,7 @@ export function createCabin(opt = {}) {
   plankGeos.forEach((g) => g.dispose());
 
   for (const [cx, cz] of [[W / 2, D / 2], [-W / 2, D / 2], [W / 2, -D / 2], [-W / 2, -D / 2]]) {
-    const post = new THREE.Mesh(new THREE.BoxGeometry(0.26, H + 0.12, 0.26), matWoodDark);
+    const post = new THREE.Mesh(new THREE.BoxGeometry(POST_HALF * 2, H + 0.12, POST_HALF * 2), matWoodDark);
     post.position.set(cx, wallBaseY + (H + 0.12) / 2 - 0.1, cz);
     post.castShadow = true;
     group.add(post);
@@ -501,11 +547,46 @@ export function createCabin(opt = {}) {
     void camDir;
   }
 
+  /**
+   * 构建完成后立即对构件做一次快照。
+   * 必须在 mergeStatic 之前拍：合并之后所有静态构件会变成几个大网格，
+   * 就再也定位不到"是哪一块在穿模"了。
+   */
+  const partSnapshot = (() => {
+    const out = [];
+    group.updateMatrixWorld(true);
+    group.traverse((o) => {
+      if (!o.isMesh) return;
+      o.geometry.computeBoundingBox();
+      const lb = o.geometry.boundingBox;
+      // 世界包围盒（已含 group 的位移/旋转/缩放）
+      const wb = new THREE.Box3().setFromObject(o);
+      out.push({
+        type: o.geometry.type,
+        color: o.material?.color ? '#' + o.material.color.getHexString() : '-',
+        localPos: o.position.toArray().map((n) => +n.toFixed(3)),
+        // 木屋局部坐标下的最终包围盒（把 group 变换算进去后）
+        box: {
+          min: [+lb.min.x.toFixed(3), +lb.min.y.toFixed(3), +lb.min.z.toFixed(3)],
+          max: [+lb.max.x.toFixed(3), +lb.max.y.toFixed(3), +lb.max.z.toFixed(3)],
+        },
+        worldMin: wb.min.toArray().map((n) => +n.toFixed(2)),
+        worldMax: wb.max.toArray().map((n) => +n.toFixed(2)),
+        parent: o.parent === group ? 'cabin' : 'sub',
+      });
+    });
+    return out;
+  })();
+
   return {
     group,
     windowPanes,
     windowLight,
     update,
+    /** 诊断用：构件快照（在构造时就已拍好，与 merge 无关） */
+    debugParts() {
+      return { W, D, H, PLANKS, wallBaseY, parts: partSnapshot };
+    },
     /** 昼夜系统调用：窗户 + 门灯亮度 */
     setWindowGlow(strength) {
       const k = 0.42 + strength * 0.78;

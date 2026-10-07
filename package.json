@@ -10,7 +10,10 @@
     "preview": "vite preview --port 4173",
     "deploy": "npx --yes wrangler@3 pages deploy dist --project-name=pastoral-scene --branch=main",
     "deploy:local": "npm run build && npm run deploy",
-    "changelog": "node scripts/gen-changelog.mjs"
+    "changelog": "node scripts/gen-changelog.mjs",
+    "check:gltf": "node scripts/check-gltf.mjs",
+    "check:gltf:ci": "node scripts/check-gltf.mjs --json",
+    "verify": "npm run build && node scripts/check-gltf.mjs"
   },
   "dependencies": {
     "three": "^0.169.0"

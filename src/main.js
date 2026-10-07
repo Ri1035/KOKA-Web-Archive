@@ -154,6 +154,9 @@ const cabin = createCabin({
   scale: 1.3,
 });
 scene.add(cabin.group);
+// 诊断钩子：在 mergeStatic 把构件合并之前，保留一份构件清单快照。
+// 合并之后所有静态构件会变成几个大网格，就无法再逐个定位穿模了。
+window.__cabinDebug = () => cabin.debugParts();
 
 step('vegetation');
 const vegetation = createVegetation({

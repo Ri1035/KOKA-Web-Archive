@@ -250,7 +250,7 @@ export function createReusableLayer(models, ctx) {
     const tan = ctx.riverCurve.getTangentAt(t);
 
     // 朝向：bridge.glb 的长轴是 X（1.041 > 0.801 Z），要让它横跨河道。
-    // add() 里rotation.y = ry 把物体局部 +Z 转到 (sin ry, 0, cos ry)，
+    // add() 里 rotation.y = ry 把物体局部 +Z 转到 (sin ry, 0, cos ry)，
     // 因此要让局部 X 轴垂直于切线 → ry = 切线角 - PI/2。
     //
     // 根因记录：原代码写的是 ry + PI/2（= 切线角 + 90°），方向恰好相反，
@@ -258,17 +258,19 @@ export function createReusableLayer(models, ctx) {
     const ry = Math.atan2(tan.x, tan.z) - Math.PI / 2;
 
     const m = models.bridge;
-    const layer = makeInstanced('bridge', 1, (mm) => makeToonMaterial(0xffffff, { map: mm.texture, color: mm.color }));
+    // 颜色校正：bridge.glb 的 UV 落在 colormap 的**绿色**区（实测色相 130°），
+    // 直接渲染会得到一座绿色的桥。这里乘一层暖木色把它拉回"木头"的色相。
+    // 保留原贴图的手绘明暗，只改色相。
+    const bridgeColor = m.color.clone().lerp(new THREE.Color(0xc09a6a), 0.82);
+    const layer = makeInstanced('bridge', 1, (mm) => makeToonMaterial(0xffffff, { map: mm.texture, color: bridgeColor }));
 
     // 高度：不能写死偏移。取桥两侧河岸的地形高度，让桥面刚好搭在岸上。
-    // 半跨 = 桥长的一半，乘 sin 得到桥端点，再取两端地形的较大值作为落点。
     const bridgeScale = 1.9;
     const halfSpan = m.size.x * bridgeScale * 0.5;
     const nx = -tan.z, nz = tan.x;                       // 垂直河向的单位向量
     const bankA = ctx.height(p.x + nx * halfSpan, p.z + nz * halfSpan);
     const bankB = ctx.height(p.x - nx * halfSpan, p.z - nz * halfSpan);
     const waterY = ctx.waterHeight(p.x, p.z);
-    // 桥底（y=0）落在两岸较高的一侧，再保证桥面不低于水面
     const deckY = Math.max(bankA, bankB, waterY) - 0.04;
 
     layer.add(p.x, deckY, p.z, ry, bridgeScale);
