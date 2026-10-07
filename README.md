@@ -8,6 +8,8 @@
 - 贴图来源：**程序化 canvas 生成**（石墙/屋瓦/木板/泥地/布艺）+ 复用 **Kenney Mini Forest（CC0）** 的手绘色板，仓库内无任何照片贴图
 - 低面数 + InstancedMesh + 烘焙顶点 AO，PC 端稳定 60fps
 
+**当前版本 v1.1.0「田园采集之旅」** —— 已扩展为带关卡 / 难度曲线 / 道具 / 连击计分 / 三星结算的完整小游戏，并接入版本号体系与分级日志。变更记录见 [CHANGELOG.md](./CHANGELOG.md)。
+
 ---
 
 ## 一、快速开始
@@ -92,17 +94,24 @@ npm run deploy:local     # = vite build + wrangler pages deploy dist
 pastoral-scene/
 ├─ index.html                    # 页面骨架 + 加载层
 ├─ vite.config.js                # base:'./'、three 分包
+├─ CHANGELOG.md                  # 由 npm run changelog 从 src/core/version.js 生成
 ├─ .github/workflows/deploy.yml  # CI：构建并发布到 Cloudflare Pages
-├─ public/favicon.svg
+├─ public/
+│  ├─ favicon.svg
+│  └─ models/                    # Kenney Mini Forest（CC0）：10 个 GLB + colormap 色板 + 角色骨骼动画
 └─ src/
-   ├─ main.js                    # 入口：装配各模块、驱动主循环、调试钩子
+   ├─ main.js                    # 入口：装配各模块、静态合并、驱动主循环、调试钩子
    ├─ core/
+   │   ├─ version.js             # 版本单一数据源：VERSION + CHANGELOG 数组
+   │   ├─ logger.js              # 分级日志：环形缓冲 + localStorage 持久化 + 全局异常兜底
    │   ├─ renderer.js            # 渲染器、阴影、抗锯齿、画质档位与自适应降级
    │   ├─ camera.js              # 相机 + OrbitControls + 地面碰撞限制
    │   └─ loop.js                # 主循环、delta 截断、页面隐藏暂停、销毁钩子
    ├─ render/
    │   ├─ toonMaterial.js        # 三渲二材质工厂（二分光影 + 纸纹颗粒 + 交界铅笔线）
    │   ├─ outline.js             # 手绘外轮廓描边（反向外壳 + 抖动 + 距离雾融合）
+   │   ├─ textures.js            # 程序化 canvas 贴图（石墙 / 屋瓦 / 木板 / 泥地 / 布艺 / 光环）
+   │   ├─ optimize.js            # 静态几何合并（按材质 + renderOrder 分桶烘焙世界变换）
    │   └─ postfx.js              # 轻量后处理（MSAA + 合成调色，无重型 pass）
    ├─ sky/
    │   ├─ skyDome.js             # 渐变天空穹顶 + 程序化星点 + 日月光晕
@@ -110,10 +119,24 @@ pastoral-scene/
    ├─ world/
    │   ├─ terrain.js             # 缓坡地形 / 海拔函数 / 河道下切 / 顶点色烘焙 AO
    │   ├─ river.js               # 蜿蜒小河（流动波纹 + 天空色调反射）
-   │   ├─ cabin.js               # 田园小木屋（原木墙 / 坡屋顶 / 2 扇发光窗 / 门廊）
+   │   ├─ cabin.js               # 田园小木屋 + 菜园 / 水井 / 柴垛 / 花箱 / 炊烟
    │   ├─ vegetation.js          # 草丛（风摆）/ 野花 / 卵石（全部 InstancedMesh）
    │   ├─ clouds.js              # 卡通软云（缓慢漂移 + 昼夜亮度）
-   │   └─ hills.js               # 远景低矮山丘
+   │   ├─ hills.js               # 远景低矮山丘
+   │   └─ reuse.js               # 复用 CC0 GLB 素材的散布与实例化描边
+   ├─ game/                       # 小游戏层（详见第十一章）
+   │   ├─ index.js               #   总控状态机 + 关卡流程 + 倒计时 + 道具生效 + 结算
+   │   ├─ levels.js              #   关卡表 / 难度曲线 / 物品基础分 / settle() 三星规则
+   │   ├─ powerups.js            #   四种道具：模型 / 洗牌发放 / 持续时间 / 效果查询
+   │   ├─ scoring.js             #   连击计时与档位、跨关累计总分
+   │   ├─ quest.js               #   关卡目标追踪
+   │   ├─ collectibles.js        #   采集物生成 / 拾取 / 磁铁位移 / 脚下光环
+   │   ├─ player.js              #   玩家移动 / 跳跃 / 涉水 / 蒙皮动画状态机
+   │   ├─ followCamera.js        #   第三人称跟随相机
+   │   ├─ gameDay.js             #   游戏内时钟（驱动昼夜）
+   │   ├─ input.js               #   输入抽象
+   │   ├─ hud.js + hud.css       #   HUD / 开场面板 / 结算面板
+   │   └─ save.js                #   localStorage 存档
    └─ ui/
        ├─ timePanel.js           # 右下角时间调节面板（原生 DOM）
        └─ timePanel.css          # 卡通半透明面板样式（含夜间皮肤）
@@ -180,8 +203,12 @@ pastoral-scene/
 ```js
 window.__setTime(21.5)   // 直接跳到某个时刻（含 UI 同步）
 window.__home()          // 回到初始机位
-window.__stats()         // fps / draw call / 三角面 / 描边数量 / 像素比 / 显卡档位
+window.__stats()         // fps / draw call / 三角面 / 描边数量 / 像素比 / 显卡档位 / 版本号 / 日志统计 / 游戏状态
 window.__scene / __camera / __renderer
+window.__game            // 游戏总控对象（player / powerups / quest / level / timeLeft …）
+
+window.__logDump(200)    // 查最近 200 条日志（对象数组：lv / tag / msg / ts / data）
+window.__logDownload()   // 下载日志文件
 ```
 
 ## 九、复用的 CC0 素材（Kenney Mini Forest）
@@ -207,9 +234,9 @@ window.__scene / __camera / __renderer
 想换素材：把新的 GLB 丢进 `public/models/`，在 `reuse.js` 顶部的 `MODELS` 表里加一行（文件名 + 描边宽度），再到 `createReusableLayer` 里加一段散布逻辑即可。
 其他同源可选项：Kenney 的 Nature Kit / Quaternius 的 Stylized Tree Pack（同为 CC0）。
 
-## 十一、小游戏框架（可玩）
+## 十一、小游戏框架（v1.1.0 关卡制）
 
-场景已经从一个「观赏用微缩景观」升级为**第三人称采集小游戏**：操作角色在田园里采集物品，送回木屋门口的木箱，得分并推进时间。
+场景已经从一个「观赏用微缩景观」升级为**第三人称采集小游戏**：接委托 → 在田园里采集 → 送回木箱 → 结算 → 进入下一关。
 
 ### 操作
 
@@ -219,40 +246,140 @@ window.__scene / __camera / __renderer
 | `Shift` | 疾跑 |
 | `空格` | 跳跃 |
 | `E` | 采集 / 交付 |
+| `1` `2` `3` `4` | 使用道具槽（沙漏 / 磁铁 / 快跑靴 / 提灯） |
 | 鼠标拖拽 | 环绕视角（第三人称跟随） |
 | 滚轮 | 拉近拉远 |
 | `Esc` | 暂停（切出窗口也会自动暂停） |
 | 右下角滑块 | 直接跳到某个时刻（时间旅行），之后时间继续自动流逝 |
 
-### 玩法闭环
+### 玩法一：关卡委托制
 
-接单（左上角显示目标，如「野花 ×2 蘑菇 ×2」）→ 在木屋周边草地上采集 → 集齐后木箱会亮起光圈 → 走到木箱按 `E` 交付 → 得分 + 时间推进 1 小时 → 刷新下一单。
-一个游戏日 = 5 分钟真实时间（`dayLengthSec` 可调），昼夜随之自动变化；进度存 localStorage，刷新页面继续。
+每一关是一份**委托**（目标物品清单 + 时间预算 + 时段），难度由四个旋钮同时收紧：
+
+1. **目标物品种类与数量增多** —— 前 2 关只要 2 种共 4 件，第 5 关起要 4 种共 6 件
+2. **时间预算收紧** —— 4 游戏小时 → 2.4 游戏小时（换算成真实秒，随难度递减）
+3. **采集物刷得更远** —— 生成半径 9 → 15，走的路更多
+4. **关卡时段后移** —— 第 4 关起安排在夜间，采集物光环压暗到 50%，只能靠眼睛找
+
+前 5 关是手工设计的曲线（`清晨的第一单 → 午后的石子 → 黄昏的木柴 → 夜色里的花与石 → 深夜大丰收`），第 6 关起由同一个生成器程序化产出，难度系数随关卡数上升但封顶在 tier 10，避免不可玩。
+
+倒计时归零 = 本关失败（结算面板显示 0 星）。
+
+### 玩法二：道具 × 连击 × 三星结算
+
+**四种道具**，走近即自动拾取（脚下有光环预告位置），道具槽在 HUD 左上角常驻，显示剩余秒数并可直接用数字键触发：
+
+| 道具 | 效果 | 持续 |
+| --- | --- | --- |
+| 沙漏 | 时间预算 **+45 游戏分钟**（即时生效） | 瞬时 |
+| 磁铁 | 周围 **11 米**内的采集物被吸过来，进到 1.6 米自动收进背包 | 8 秒 |
+| 快跑靴 | 移动速度 **×1.6** | 12 秒 |
+| 提灯 | 所有采集物的脚下光环亮度 **×2.2**（夜里找东西） | 15 秒 |
+
+> 道具种类用**洗牌牌堆**发放（Fisher-Yates + 循环），而不是固定顺序 —— 否则道具数少的关卡永远拿不到排在前面的种类。提灯只放大贴片光环，**不新增任何光源**，性能预算不变。
+
+**连击计分**：连续采集（两次之间间隔 ≤ 4 秒）累加连击，结算时每档连击给基础分 **+15%**。
+
+**结算公式**（`levels.js` 的 `settle()`）：
+
+```
+总分 = 基础分（野花 8 / 蘑菇 10 / 木柴 12 / 石块 9）
+     + 连击加成  = round(基础分 × (最高连击 - 1) × 0.15)
+     + 剩余时间  = round(剩余秒 × 12)
+     + 完美奖励  = 60（未失败且目标全部达成）
+```
+
+**三星评级**：失败 = ★☆☆；按时完成 = ★★☆；**按时 + 用过道具 + 连击达到 2 档** = ★★★。
+
+结算面板给出分项明细，点「下一关」进入难度更高的下一单；总分累计写入 localStorage，刷新页面继续。
 
 ### 模块划分（`src/game/`）
 
 | 文件 | 职责 |
 | --- | --- |
-| `index.js` | 总控与状态机：title（开局面板）→ playing → paused；装配各子系统、驱动 update |
-| `input.js` | 输入抽象：把键盘翻译成「移动向量 / 疾跑 / 跳跃 / 交互」等游戏语义（含边沿触发） |
-| `player.js` | 玩家：移动/跳跃/重力/涉水、贴地、蒙皮动画状态机（idle/walk/sprint/jump/fall/pick-up） |
-| `followCamera.js` | 第三人称跟随相机（复用 OrbitControls 轨道，只平滑跟随目标点，鼠标仍可自由环视） |
-| `collectibles.js` | 采集物：按需求数量生成、就近拾取、回收；脚下光环让夜晚也看得见 |
-| `quest.js` | 任务系统：目标 → 采集进度 → 交付 → 推进（数据驱动，改 `STAGES` 表即可换玩法） |
-| `gameDay.js` | 游戏内时钟，驱动既有昼夜系统（含整点事件与新的一天回调） |
-| `hud.js` + `hud.css` | HUD：进度卡、交互提示、飘字、提示条、开局面板 |
+| `index.js` | 总控与状态机：title（开局面板）→ playing → paused → settled；关卡流程、倒计时、道具生效、磁铁吸附、结算驱动 |
+| `levels.js` | 关卡表与难度曲线、物品基础分、`settle()` 结算与三星规则 |
+| `powerups.js` | 四种道具的模型、生成（洗牌发放）、持续时间、效果查询 |
+| `scoring.js` | 连击计时与档位、跨关累计总分 |
+| `quest.js` | 关卡目标追踪：需要什么、已采多少、是否达成 |
+| `collectibles.js` | 采集物生成/就近拾取/磁铁位移/脚下光环（`setHaloDim` + `setHaloBoost`） |
+| `input.js` | 输入抽象：把键盘翻译成「移动向量 / 疾跑 / 跳跃 / 交互 / 道具槽」等游戏语义 |
+| `player.js` | 玩家：移动/跳跃/重力/涉水、贴地、`setBoost()` 加速、蒙皮动画状态机 |
+| `followCamera.js` | 第三人称跟随相机（复用 OrbitControls 轨道，鼠标仍可自由环视） |
+| `gameDay.js` | 游戏内时钟，驱动既有昼夜系统 |
+| `hud.js` + `hud.css` | HUD：关卡卡、倒计时、连击、道具槽、版本徽章、提示条、开局面板、结算面板、导出日志按钮 |
 | `save.js` | localStorage 存档 |
-
-角色用的是 Kenney Mini Forest 自带的那套**骨骼角色**（CC0，574 三角面，自带 idle/walk/sprint/jump/pick-up 等 32 个动画），材质同样被替换为本项目的 NPR 卡通材质。
 
 ### 换玩法怎么改
 
-- 改目标物品与奖励：`src/game/quest.js` 顶部的 `STAGES`
-- 改一天多长：`index.js` 里 `dayLengthSec`
-- 加新采集物类型：`collectibles.js` 的 `buildMesh()` 加一个分支 + `ITEM_TYPES`/`LABEL`/`COLOR` 登记
+- 改关卡曲线 / 结算公式：`src/game/levels.js`（`HANDCRAFTED` 手写关、`generateLevel()` 程序化关、`settle()` 结算）
+- 改道具效果：`src/game/powerups.js` 的 `POWERUPS` 表 + `index.js` 里的生效分支
+- 改一天多长：`gameDay.js` 里 `dayLengthSec`
+- 加新采集物类型：`collectibles.js` 的 `buildMesh()` 加分支 + `ITEM_TYPES`/`LABEL`/`COLOR` 登记
 - 加新系统（天气/动物/种植）：新建 `src/game/xxx.js`，在 `index.js` 的 update 里挂一行
 
-## 十二、性能实测（NVIDIA GT 710，1280×720）
+角色用的是 Kenney Mini Forest 自带的那套**骨骼角色**（CC0，574 三角面，自带 idle/walk/sprint/jump/pick-up 等 32 个动画），材质同样被替换为本项目的 NPR 卡通材质。
+
+---
+
+## 十二、版本管理与日志
+
+### 语义化版本（SemVer）
+
+遵循 [SemVer 2.0.0](https://semver.org/lang/zh-CN/)：`主版本.次版本.修订号`
+
+| 位 | 何时递增 | 本项目对应 |
+| --- | --- | --- |
+| 主版本 | 不兼容的 API 变更（如 `levels.js` 的 `settle()` 参数改名） | v2.0.0 |
+| 次版本 | 新增功能（新关卡、新道具、新玩法） | v1.1.0 |
+| 修订号 | 缺陷修复与性能优化，不新增玩法 | v1.0.1 |
+
+**唯一数据源是 `src/core/version.js`**，它同时导出 `VERSION`（含 `semver` / `releasedAt` / `codename` / `summary`）与 `CHANGELOG` 数组。
+
+- **界面展示**：HUD 右上角常驻版本徽章 `v1.1.0 · 2026-10-07`，开场面板与结算面板同步显示
+- **变更记录**：`npm run changelog` 读取 `version.js` 生成 `CHANGELOG.md`，不会手改、不会漏项
+- **构建注入**：`versionLabel()` 打进首屏日志，线上出问题能立刻对上是哪个版本
+
+改版本的完整流程：改 `version.js` → `npm run changelog` → 提交 → 打 tag。
+
+### 日志系统
+
+`src/core/logger.js`，四个级别 + 耗时计时器 + 全局异常兜底。
+
+| 级别 | 用途 | 举例 |
+| --- | --- | --- |
+| `debug` | 逐帧/逐物件细节，默认不输出 | 每个场景节点的构建耗时 |
+| `info` | 关键流程里程碑 | 关卡开始、关卡结算、道具拾取、画质档位降级 |
+| `warn` | 可恢复的异常降级 | 素材加载失败退回程序化几何、WebGL 上下文丢失 |
+| `error` | 影响功能的问题 | 素材文件 404、模块初始化失败、未捕获异常 |
+
+```js
+log.info('level', `第 ${i + 1} 关开始：${level.name}`, { need, realSeconds, night });
+const t0 = log.time('level.start');   // 自动打点耗时
+// ... 干活的代码 ...
+t0({ level: i + 1, items: count });    // → info level.start 耗时 3.4ms
+```
+
+**日志存放位置**（两级）：
+
+1. **内存环形缓冲** —— 最近 `capacity` 条（默认 500），永不无限增长；控制台可 `__logDump(n)` 查看
+2. **localStorage 持久化** —— 键名 **`pastoral-scene:logs`**，只保留最近 `persistCount` 条（默认 120），刷新页面后仍可回溯刚才的报错
+
+**异常兜底**：自动监听 `window.onerror` / `unhandledrejection` / `beforeunload`，把未捕获错误以 `error` 级写进同一套日志，并追加页面 URL 与时间戳 —— 用户即使没开控制台，也能把「刷新前的崩溃」带回来。
+
+**导出**：HUD 结算面板有「导出日志」按钮，点一下下载 `pastoral-logs-<版本>-<时间戳>.log`；控制台等价命令：
+
+```js
+__logDump(200)          // 查最近 200 条
+__logDownload()         // 下载日志文件
+__stats().log           // { level, count, capacity, key, persisted }
+```
+
+运行时用 `?log=debug` 打开页面可临时把级别提到 debug（不影响默认用户的 info 级别）。
+
+---
+
+## 十三、性能实测（NVIDIA GT 710，1280×720）
 
 | 指标 | 优化前 | 优化后 |
 | --- | --- | --- |
@@ -267,8 +394,10 @@ window.__scene / __camera / __renderer
    天空穹顶 / 水面 / 逐帧动画的云与炊烟 / 蒙皮角色 / 采集物全部排除。
 2. **阴影按需更新**：`shadowMap.autoUpdate = false`，主循环里比较日月位置，位移超过阈值才 `needsUpdate = true`。
 3. 采集物脚下的光环用加色贴片而非点光源 —— 夜景可读性不花一分光照开销。
+4. **DOM 写入节流**：HUD 与时间面板的文字更新降到 5Hz，DOM 操作不再逐帧触发。
+5. **材质实例去重**：同色同参数的卡通材质共用一份，减少 shader program 与状态切换。
 
-## 十三、与需求禁止项的对照
+## 十四、与需求禁止项的对照
 
 | 禁止项 | 本项目做法 |
 | --- | --- |
@@ -288,7 +417,7 @@ window.__scene / __camera / __renderer
 > 相对路径不 404、国内网络不受 CDN 可用性影响、构建产物可长期缓存。
 > 如确需 CDN 形态，可在 `index.html` 用 import map 指向 CDN 并移除 `three` 依赖，其余源码无需改动。
 
-## 十四、常见问题
+## 十五、常见问题
 
 **构建后打开 dist/index.html 是空白？**
 浏览器禁止 `file://` 下的 ES Module（CORS）。请用 `npm run preview` 或任意静态服务器（本项目部署到 Pages 不受影响）。
@@ -299,6 +428,18 @@ window.__scene / __camera / __renderer
 **如何替换成自己的场景内容？**
 `src/world/` 下每个模块都是一个 `createXxx()` 工厂，返回 `{ group, update }`；在 `src/main.js` 里按需增删即可。
 
-## 十五、许可
+**怎么加一关？**
+往 `src/game/levels.js` 的 `HANDCRAFTED` 数组里加一项（`name` / `brief` / `startClock` / `timeBudget` / `need` / `spawnRadius` / `night` / `powerups`）即可，前 5 关之后自动走 `generateLevel()` 程序化生成。
+
+**为什么我的道具总是拿不到某一种？**
+道具是洗牌后循环发放的，单关道具数少于 4 种时不可能凑齐全部种类 —— 这是设计（每关的道具数由难度曲线控制）。想每关都有四种，把关卡表里的 `powerups` 改成 4。
+
+**线上出了问题，怎么拿到日志？**
+让用户在网址后加 `?log=debug` 复现一遍，再点结算面板的「导出日志」把文件发回来即可；文件里带版本号与时间戳。
+
+**版本号要改哪里？**
+只改 `src/core/version.js`，然后跑 `npm run changelog` 重新生成 `CHANGELOG.md`。UI 徽章、导出的日志文件名、构建注入的首屏日志都会自动跟上。
+
+## 十六、许可
 
 代码可自由用于学习与商业项目；复用素材为 CC0（公共领域）。字体使用系统字体，无外链资源。

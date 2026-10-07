@@ -1,7 +1,7 @@
 {
   "name": "pastoral-scene",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.1",
   "type": "module",
   "description": "Three.js 交互式实时 3D 田园场景：三渲二橡皮手绘风 + 昼夜时间调节",
   "scripts": {
@@ -9,7 +9,8 @@
     "build": "vite build",
     "preview": "vite preview --port 4173",
     "deploy": "npx --yes wrangler@3 pages deploy dist --project-name=pastoral-scene --branch=main",
-    "deploy:local": "npm run build && npm run deploy"
+    "deploy:local": "npm run build && npm run deploy",
+    "changelog": "node scripts/gen-changelog.mjs"
   },
   "dependencies": {
     "three": "^0.169.0"

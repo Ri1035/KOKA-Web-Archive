@@ -29,6 +29,8 @@ import { createClouds } from './world/clouds.js';
 import { createHills } from './world/hills.js';
 import { mergeStatic } from './render/optimize.js';
 import { createGame } from './game/index.js';
+import { createLogger } from './core/logger.js';
+import { VERSION, versionLabel } from './core/version.js';
 import { loadReusableModels, createReusableLayer } from './world/reuse.js';
 
 import { createTimePanel } from './ui/timePanel.js';
@@ -41,6 +43,13 @@ const rendererCtx = createRenderer(app);
 const { renderer, preset } = rendererCtx;
 
 const runtime = {};   // 运行时对象登记处（素材层、统计等）
+
+// ---- 运行日志（debug / info / warn / error 四级）----
+const LOG_LEVEL = new URLSearchParams(location.search).get('log') || 'info';
+const logger = createLogger({ level: LOG_LEVEL, console: true });
+window.__logDump = (n = 200) => logger.tail(n);
+window.__logDownload = () => logger.download();
+logger.info('boot', '应用启动', { version: versionLabel(), level: LOG_LEVEL, tier: rendererCtx.tier.level, gpu: rendererCtx.tier.name.slice(0, 80) });
 
 const scene = new THREE.Scene();
 // 距离雾：远景柔和虚化（颜色与浓度由昼夜系统逐帧写入）
@@ -126,6 +135,7 @@ const postfx = createPostFX(renderer, scene, cam.camera, { samples: preset.sampl
 rendererCtx.onQualityChange((e) => {
   if (e.type === 'pixelRatio') postfx.setSize(window.innerWidth, window.innerHeight);
   if (e.type === 'samples') postfx.setSamples(0);
+  logger.warn('perf', '画质自动降级', { type: e.type, value: e.value, fps: +e.fps.toFixed(1) });
 });
 
 /* ------------------------------------------------------------------ *
@@ -160,7 +170,11 @@ const panel = createTimePanel({
 const loop = createLoop();
 renderer.shadowMap.autoUpdate = false;   // 由主循环按需触发（太阳移动时才重算）
 let nightSkin = null;
-let shadowAnchor = null;
+const shadowAnchor = new THREE.Vector3(0, 1, 0);
+const sunDir = new THREE.Vector3();
+let shadowReady = false;
+let shadowCooldown = 0;
+let panelSync = 0;
 let game = null;
 
 loop.add((dt, elapsed) => {
@@ -179,15 +193,24 @@ loop.add((dt, elapsed) => {
   // ---- 游戏层 ----
   if (game) {
     game.update(dt);
-    // 面板跟随游戏时钟（拖动中不抢）
-    if (!panel.dragging) panel.setValue(game.day.clock);
-    else panel.setReadout(game.day.clock);
+    // 面板跟随游戏时钟：节流到 5Hz，且拖动中不抢（避免每帧写 DOM 触发重排）
+    panelSync -= dt;
+    if (panelSync <= 0) {
+      panelSync = 0.2;
+      if (!panel.dragging) panel.setValue(game.day.clock);
+      else panel.setReadout(game.day.clock);
+    }
   }
 
-  // ---- 阴影按需更新：只有太阳/月亮真的移动了才重算阴影贴图 ----
-  const sunPos = sun.position;
-  if (!shadowAnchor || shadowAnchor.distanceToSquared(sunPos) > 0.006) {
-    shadowAnchor = shadowAnchor ? shadowAnchor.copy(sunPos) : sunPos.clone();
+  // ---- 阴影按需更新 ----
+  // 关键性能修复：游戏时钟一直在走，日月「位置」每帧都变，之前的阈值判定等于每帧重算阴影贴图。
+  // 改为比较「方向」变化（>0.7°）并限制最多 4 次/秒，静止或慢速时几乎不重算。
+  sunDir.copy(sun.position).normalize();
+  shadowCooldown -= dt;
+  if (shadowCooldown <= 0 && (!shadowReady || sunDir.angleTo(shadowAnchor) > 0.012)) {
+    shadowAnchor.copy(sunDir);
+    shadowReady = true;
+    shadowCooldown = 0.25;
     renderer.shadowMap.needsUpdate = true;
   }
 
@@ -237,10 +260,11 @@ loop.start();
     game = await createGame({
       scene, camera: cam.camera, controls: cam.controls, renderer,
       terrain, waterHeight: riverWaterHeight, distToRiver: terrain.distToRiver,
-      models, dayNight, panel, cabinPos: CABIN_POS,
+      models, dayNight, panel, cabinPos: CABIN_POS, logger,
     });
     window.__game = game;
     console.info('[game] 就绪：', game.state);
+    logger.info('game', '游戏框架就绪', { version: versionLabel() });
   } catch (e) {
     console.warn('复用素材载入失败，使用纯程序化场景：', e);
   }
@@ -284,8 +308,15 @@ window.__stats = () => ({
   pixelRatio: rendererCtx.pixelRatio,
   tier: rendererCtx.tier,
   outlines: outlineCount,
+  version: VERSION.semver + ' (' + VERSION.releasedAt + ')',
+  log: logger.stats(),
   reuse: runtime.reuseStats || null,
   merge: runtime.merge || null,
-  game: game ? { state: game.state, score: game.quest.score, stage: game.quest.index, items: game.quest.carried, clock: +game.day.clock.toFixed(2) } : null,
+  game: game ? {
+    state: game.state, level: game.levelIndex + 1, levelName: game.level?.name,
+    score: game.scoring.total, combo: game.scoring.combo, comboMax: game.scoring.comboMax,
+    carried: game.quest.carried, need: game.level?.need, timeLeft: +game.timeLeft.toFixed(1),
+    powerups: game.powerups.activeTimers, clock: +game.day.clock.toFixed(2),
+  } : null,
   time: dayNight.time,
 });

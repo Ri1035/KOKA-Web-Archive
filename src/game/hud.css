@@ -225,3 +225,107 @@ body.night .game-hud__chip {
   .game-hud__title { font-size: 13px; }
   .game-prompt { bottom: 76px; font-size: 13px; }
 }
+
+/* ===================== v1.1.0：关卡 / 计时 / 连击 / 道具 / 版本 / 结算 ===================== */
+
+.game-hud__top { align-items: center; }
+.game-hud__level { font-size: 13px; font-weight: 700; opacity: 0.78; letter-spacing: 0.04em; }
+
+.game-hud__name { font-size: 14.5px; font-weight: 800; letter-spacing: 0.03em; margin-bottom: 6px; }
+
+.game-hud__meta {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 8px; font-size: 12.5px; font-weight: 700;
+}
+
+.game-hud__timer { font-variant-numeric: tabular-nums; opacity: 0.82; }
+.game-hud__timer.is-urgent { color: #d8583f; opacity: 1; animation: urgent 0.9s ease-in-out infinite; }
+body.night .game-hud__timer.is-urgent { color: #ff9a86; }
+@keyframes urgent { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+.game-hud__combo {
+  position: relative;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  color: #7a5a22;
+  background: rgba(255, 214, 122, 0.4);
+  border: 1.5px solid rgba(200, 150, 60, 0.45);
+  overflow: hidden;
+}
+.game-hud__combo.is-hot { color: #7a2a1a; background: rgba(255, 150, 110, 0.5); }
+/* 连击剩余时间（底部收缩） */
+.game-hud__combo::after {
+  content: ""; position: absolute; left: 0; bottom: 0; height: 3px;
+  width: var(--p, 0%); background: rgba(214, 140, 50, 0.9);
+  transition: width 0.1s linear;
+}
+
+.game-hud__slots { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.game-hud__slot {
+  position: relative; display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+  border: 1.5px solid color-mix(in srgb, var(--c) 55%, transparent);
+  background: color-mix(in srgb, var(--c) 18%, transparent);
+}
+.game-hud__slot i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+.game-hud__slot em { font-style: normal; opacity: 0.7; font-variant-numeric: tabular-nums; }
+
+/* ---- 版本徽章（左下） ---- */
+.game-version {
+  position: fixed; left: 22px; bottom: 20px; z-index: 18;
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 10px; border-radius: 999px;
+  border: 1.5px solid rgba(176, 135, 108, 0.4);
+  background: rgba(255, 253, 247, 0.7);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  color: #7a6552; font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em;
+  font-family: "Nunito", "PingFang SC", sans-serif;
+  user-select: none; transition: background 0.5s ease, color 0.5s ease;
+}
+body.night .game-version { background: rgba(38, 44, 76, 0.6); color: #d8d4ea; border-color: rgba(196, 178, 220, 0.35); }
+.game-version__btn {
+  font: inherit; font-size: 11px; font-weight: 700; cursor: pointer;
+  padding: 2px 8px; border-radius: 999px;
+  border: 1.5px solid rgba(176, 135, 108, 0.45);
+  background: rgba(255, 255, 255, 0.6); color: inherit;
+}
+.game-version__btn:hover { background: rgba(255, 255, 255, 0.9); }
+
+/* ---- 结算面板 ---- */
+.game-settle {
+  position: fixed; inset: 0; z-index: 28;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 45%, rgba(24, 30, 52, 0.3), rgba(14, 18, 34, 0.55));
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  font-family: "Nunito", "Quicksand", "PingFang SC", sans-serif;
+  opacity: 0; visibility: hidden; transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+.game-settle.is-on { opacity: 1; visibility: visible; }
+
+.game-settle__card {
+  width: min(390px, 88vw); padding: 24px 26px 20px;
+  border-radius: 26px; border: 3px solid rgba(176, 135, 108, 0.6);
+  background: rgba(255, 253, 247, 0.95);
+  box-shadow: 0 18px 48px rgba(24, 20, 40, 0.3);
+  color: #6b5546; text-align: center;
+}
+.game-settle__stars { font-size: 30px; letter-spacing: 6px; color: #e8a53c; }
+.game-settle__title { margin-top: 6px; font-size: 19px; font-weight: 800; letter-spacing: 0.05em; }
+.game-settle__rows { margin: 14px 0 6px; font-size: 13.5px; }
+.game-settle__rows div { display: flex; justify-content: space-between; padding: 4px 2px; border-bottom: 1px dashed rgba(176, 135, 108, 0.28); }
+.game-settle__rows b { font-variant-numeric: tabular-nums; }
+.game-settle__total { font-size: 25px; font-weight: 800; margin: 8px 0 14px; font-variant-numeric: tabular-nums; }
+.game-settle__btns { display: flex; gap: 10px; }
+.game-settle__btn {
+  flex: 1; font: inherit; font-size: 14px; font-weight: 800; letter-spacing: 0.06em;
+  padding: 10px 0; border-radius: 14px; cursor: pointer;
+  border: 2px solid rgba(122, 96, 78, 0.35); background: #8fc47a; color: #23380f;
+  box-shadow: 0 4px 0 #6f9e5c;
+}
+.game-settle__btn--ghost { background: rgba(176, 135, 108, 0.16); color: #6b5546; box-shadow: 0 4px 0 rgba(122, 96, 78, 0.2); }
+.game-settle__btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,0.15); }
+
+.game-start__ver { margin-top: 12px; font-size: 11.5px; opacity: 0.5; letter-spacing: 0.04em; }

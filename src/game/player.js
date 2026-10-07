@@ -100,6 +100,7 @@ export async function createPlayer(opt) {
     yaw: Math.PI,
     onGround: true,
     speed: 0,
+    boost: 1,                 // 由道具（快跑靴）设置
     inWater: false,
     busy: false,
   };
@@ -144,7 +145,7 @@ export async function createPlayer(opt) {
     }
 
     // ---- 水平运动 ----
-    const targetSpeed = wish.lengthSq() > 0 ? (input.run ? RUN_SPEED : WALK_SPEED) : 0;
+    const targetSpeed = wish.lengthSq() > 0 ? (input.run ? RUN_SPEED : WALK_SPEED) * (state.boost || 1) : 0;
     const accel = targetSpeed > state.speed ? ACCEL : DECEL;
     state.speed = THREE.MathUtils.damp(state.speed, targetSpeed, accel * 0.12, dt);
 
@@ -206,6 +207,9 @@ export async function createPlayer(opt) {
     visual,
     state,
     update,
+    /** 移动速度倍率（快跑靴等道具） */
+    setBoost(v) { state.boost = v || 1; },
+    get boost() { return state.boost; },
     playPickup() { return playOnce('pickup', 0.7); },
     /** 交互动画的朝向：面向目标点 */
     faceTo(x, z) {

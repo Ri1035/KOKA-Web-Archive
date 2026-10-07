@@ -109,6 +109,8 @@ export function createCollectibles(ctx) {
   }
 
   const items = [];
+  let haloDim = 1;      // 夜间关卡压暗
+  let haloBoost = 1;    // 提灯等增益
 
   function add(type, x, z) {
     const g = new THREE.Group();
@@ -142,13 +144,37 @@ export function createCollectibles(ctx) {
     for (const it of items.slice()) take(it);
   }
 
-  function update(dt, t) {
+  /**
+   * 逐帧更新：上下浮动、自转、光环呼吸，可选磁铁吸附位移
+   * @param {number} dt
+   * @param {number} t  已运行时长
+   * @param {THREE.Vector3} [magnetPos] 磁铁中心（玩家位置）
+   * @param {number} [magnetRadius] 0 表示不吸附
+   */
+  function update(dt, t, magnetPos, magnetRadius = 0) {
+    const pulling = magnetRadius > 0 && magnetPos;
     for (const it of items) {
+      // 磁铁：朝玩家加速靠近（带阻尼，看起来像被吸住而不是瞬移）
+      if (pulling) {
+        const dx = magnetPos.x - it.pos.x;
+        const dz = magnetPos.z - it.pos.z;
+        const d = Math.hypot(dx, dz);
+        if (d < magnetRadius && d > 0.001) {
+          const speed = Math.min(7 + (magnetRadius - d) * 1.6, 18);
+          const step = speed * dt;
+          const nx = it.pos.x + (dx / d) * step;
+          const nz = it.pos.z + (dz / d) * step;
+          it.baseY = height(nx, nz);
+          it.pos.set(nx, it.baseY, nz);
+          it.group.position.x = nx;
+          it.group.position.z = nz;
+        }
+      }
       const bob = Math.sin(t * 1.8 + it.phase) * 0.055;
       it.group.position.y = it.baseY + 0.08 + bob;
       it.group.rotation.y = t * 0.6 + it.phase;
       const ring = it.group.children[1];
-      if (ring) ring.material.opacity = 0.36 + Math.sin(t * 2.4 + it.phase) * 0.16;
+      if (ring) ring.material.opacity = (0.36 + Math.sin(t * 2.4 + it.phase) * 0.16) * haloDim * haloBoost;
     }
     // 光环材质是共享的，逐帧改透明度会互相覆盖 → 用整体呼吸代替
   }
@@ -164,7 +190,12 @@ export function createCollectibles(ctx) {
     return best;
   }
 
-  return { group, items, spawnRound, add, take, clear, update, nearest, get count() { return items.length; } };
+  return {
+    group, items, spawnRound, add, take, clear, update, nearest,
+    setHaloDim(k) { haloDim = k; },
+    setHaloBoost(k) { haloBoost = k; },
+    get count() { return items.length; },
+  };
 }
 
 export const ITEM_COLOR = COLOR;
