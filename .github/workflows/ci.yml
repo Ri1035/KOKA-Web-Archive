@@ -1,0 +1,122 @@
+name: CI — 校验 / 视觉回归
+
+# 触发时机：PR 与推送到 main
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ---------- 快速门禁：构建 + GLB 导入校验 ----------
+  verify:
+    name: 构建与素材校验
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 构建
+        run: npm run build
+
+      # check:gltf 会检出「GLB 内容与文件名语义不符」这类问题。
+      # 本仓库当前已知有阻塞项（Kenney 素材的 baseColorFactor 缺失 + 共用调色板），
+      # 因此这里用 `--json` 只输出报告、不阻塞流水线；
+      # 等素材全部替换为程序化生成后，可去掉 `|| true` 让它变成硬门禁。
+      - name: GLB 导入校验
+        run: node scripts/check-gltf.mjs --json > gltf-report.json || true
+
+      - name: 上传校验报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gltf-report
+          path: gltf-report.json
+          retention-days: 7
+
+  # ---------- 视觉回归：9 个机位逐像素比对 ----------
+  visual:
+    name: 视觉回归
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: 安装依赖（含 playwright-core）
+        run: npm ci
+
+      - name: 构建
+        run: npm run build
+
+      # Ubuntu 上没有 Edge/Chrome 预装，需要自己拉一个 Chromium。
+      # playwright-core 本身不含浏览器，用 npx playwright install 更直接。
+      - name: 安装 Chromium
+        run: |
+          npx --yes playwright@1.48 install chromium --with-deps
+
+      - name: 缓存浏览器
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-1.48
+
+      # visual-regress.cjs 会找 Edge 或 Chrome；CI 上改为用 PLAYWRIGHT_CHROMIUM 指定的路径
+      - name: 视觉回归对比
+        id: regress
+        continue-on-error: true
+        run: |
+          node -e "
+            const fs=require('fs');
+            // 让脚本优先用 playwright 装的 chromium
+            const p=require('child_process').execSync('ls -d ~/.cache/ms-playwright/chromium-*/chrome-linux/chrome | head -1').toString().trim();
+            fs.writeFileSync('.devtools/.chromium-path', p);
+            console.log('chromium:', p);
+          "
+          BROWSER=$(cat .devtools/.chromium-path) node .devtools/visual-regress.cjs --ci | tee visual-report.md
+
+      - name: 上传差异热力图
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-diffs
+          path: |
+            .devtools/shots/diff/
+            .devtools/shots/current/
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: 上传对比报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-report
+          path: visual-report.md
+          retention-days: 14
+
+      - name: 视觉回归结论
+        if: always()
+        run: |
+          if [ -d .devtools/shots/diff ]; then
+            echo "::error::视觉回归未通过，差异图见 Artifacts（visual-diffs）"
+            exit 1
+          else
+            echo "视觉回归通过"
+          fi

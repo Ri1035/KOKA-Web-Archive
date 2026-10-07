@@ -1,7 +1,7 @@
 {
   "name": "pastoral-scene",
   "private": true,
-  "version": "1.3.1",
+  "version": "1.4.0",
   "type": "module",
   "description": "Three.js 交互式实时 3D 田园场景：三渲二橡皮手绘风 + 昼夜时间调节",
   "scripts": {
@@ -13,7 +13,10 @@
     "changelog": "node scripts/gen-changelog.mjs",
     "check:gltf": "node scripts/check-gltf.mjs",
     "check:gltf:ci": "node scripts/check-gltf.mjs --json",
-    "verify": "npm run build && node scripts/check-gltf.mjs"
+    "verify": "npm run build && npm run check:gltf && node .devtools/visual-regress.cjs",
+    "test:visual": "node .devtools/visual-regress.cjs",
+    "test:visual:update": "node .devtools/visual-regress.cjs --update",
+    "test:visual:ci": "node .devtools/visual-regress.cjs --ci"
   },
   "dependencies": {
     "three": "^0.169.0"

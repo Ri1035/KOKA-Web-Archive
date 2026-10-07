@@ -36,7 +36,7 @@ C 组  技术改进（导入管线 / 几何库 / 视觉回归）
 | B-3 | 动物（鸡 wandering + 喂食 / 鸟群） | ✅ 完成 | 鸡位移 1.2m✓ 鸟群在飞✓ 喂食→下蛋→捡蛋闭环✓ |
 | C-7 | **GLB 导入校验脚本**（最高优先） | ✅ 完成 | 11 模型 15 阻塞检出✓ 已接入 npm run check:gltf |
 | C-8 | 程序化几何库 `src/lib/shapes.js` | ✅ 完成 | rocks/fence 已迁移，行为不变 |
-| C-9 | 视觉回归基线 + CI | 🔄 进行中 | 已完成 GLB 校验 CI，视觉基线待做 |
+| C-9 | 视觉回归基线 + CI | ✅ 完成 | 9 机位基线✓ 检出能力已验证（注入穿模→9/9失败，侧墙机位变动48%）✓ CI 已配置 |
 
 ---
 
@@ -222,3 +222,67 @@ g.applyMatrix4(makeRotationY(rotY));   // ← 这次旋转是多余的
 ### 教训
 「靠读代码猜」不可靠，必须**程序化枚举构件包围盒 + 与设计尺寸比对**。
 `cabin.debugParts()` 这个快照钩子应该保留 —— 以后改模型还要用。
+
+
+---
+
+## C-9 完成记录（v1.4.0）：视觉回归门禁
+
+### 为什么需要
+这一轮修的三个 bug（侧墙横穿室内 / 散石悬空 / 木桥色相）都是
+**「代码能跑、逻辑测试全绿，但渲染出来是错的」**。纯逻辑测试抓不到这类问题。
+
+### 产出
+| 文件 | 作用 |
+| --- | --- |
+| `.devtools/visual-regress.cjs` | 拍 9 个机位图 + 逐像素比对 + 差异热力图 |
+| `.devtools/baseline/*.png` | 9 张基线（需提交到仓库） |
+| `src/main.js` 的 `window.__freeze()` | 场景冻结钩子 |
+| `.github/workflows/ci.yml` | PR/main 触发的门禁 |
+| `.devtools/cabin-audit.cjs` | 木屋构件包围盒审计（穿模定位专用） |
+
+### 关键难点：让画面可复现
+第一版基线**完全不可用** —— 两次拍摄差异高达 8.08%。差异图显示四处不稳定源：
+云朵飘移、草丛 wind、角色 idle、鸡走动。
+
+**第一版失败的做法**：在截图脚本里逐个去 patch（`it.group.position.y = ...`），
+漏了云/草/炊烟/河水/描边。
+
+**正确做法**：在 main.js 里加 `__freeze()` 开关，让**所有动画共用一个被冻结的时间源**：
+
+```js
+loop.add((dt, elapsed) => {
+  const adt = frozen ? 0 : dt;           // 动画步长
+  const aelapsed = frozen ? frozenTime : elapsed;   // 动画时间
+  if (!frozen) dayNight.update(dt);
+  ...
+});
+```
+
+冻结后变动从 **8.08% → 0.124%**（软件渲染浮点抖动，在阈值内）。
+
+### 阈值取舍
+- `PIXEL_TOLERANCE = 8`（单通道平均色差，0~255）：低于此值算「未变」
+- `RATIO_TOLERANCE = 0.004`（变动像素占比0.4%）
+- 实测稳定态变动 0.005%~0.127%，留了约 3 倍余量
+
+### 检出能力验证（重要）
+不能只证明"基线能生成"，还要证明"它能抓到 bug"。做法是**故意注入旧 bug**：
+
+```js
+const _g = new THREE.BoxGeometry(0.13, plankH * 0.92, D - POST_HALF * 2);
+_g.applyMatrix4(makeRotationY(Math.PI / 2));   // 重现"几何被转两次"
+```
+
+结果：**9/9 全部失败**，其中为捕捉侧墙问题专门设计的 `03-cabin-side`
+变动 **48.007%**、平均色差 **26.75**。恢复代码后立刻回到 9/9 通过。
+
+### 清理
+删掉 14 个一次性调试脚本（pick2/3/4、who、check544、fence-*、isolate 等），
+保留 20 个可复用脚本。判定标准：**以后还会用到的才留**。
+
+### CI 配置要点
+- `verify` job：构建 + GLB 校验（当前用 `|| true` 不阻塞，因为已知素材有问题；
+  等素材全部程序化后去掉即成硬门禁）
+- `visual` job：`npx playwright install chromium` 拉浏览器 →
+  路径写入 `.devtools/.chromium-path` → 脚本自动读取 → 失败时上传差异热力图

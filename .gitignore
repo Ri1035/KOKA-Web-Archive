@@ -20,3 +20,8 @@ Thumbs.db
 .env
 .env.*
 *.local
+
+# 视觉回归的中间产物（基线 .devtools/baseline/ 需要提交）
+.devtools/shots/current/
+.devtools/shots/diff/
+.devtools/.chromium-path

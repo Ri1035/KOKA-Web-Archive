@@ -226,22 +226,33 @@ let shadowReady = false;
 let shadowCooldown = 0;
 let panelSync = 0;
 let game = null;
+/**
+ * 视觉回归用的全局冻结开关（C-9）
+ * 置 true 后：所有逐帧动画的时间源停在 0，游戏逻辑暂停，但渲染继续
+ * （否则截图之间云朵/草/炊烟/角色 idle 都在动，基线就没有意义）。
+ */
+let frozen = false;
+let frozenTime = 0;
 
 loop.add((dt, elapsed) => {
+  // 冻结时把所有动画的时间统一为一个常量，游戏逻辑整体跳过
+  const adt = frozen ? 0 : dt;
+  const aelapsed = frozen ? frozenTime : elapsed;
+
   // 昼夜（内部做阻尼插值，保证无突变跳变）
-  dayNight.update(dt);
+  if (!frozen) dayNight.update(dt);
 
   // 各类动画
-  sky.uniforms.uTime.value = elapsed;
-  updateOutlineTime(elapsed);
-  river.update(dt);
-  vegetation.update(dt);
-  clouds.update(dt);
-  hills.update(dt);
-  cabin.update(dt, cam.camera);
+  sky.uniforms.uTime.value = aelapsed;
+  updateOutlineTime(aelapsed);
+  river.update(adt);
+  vegetation.update(adt);
+  clouds.update(adt);
+  hills.update(adt);
+  cabin.update(adt, cam.camera);
 
   // ---- 游戏层 ----
-  if (game) {
+  if (game && !frozen) {
     game.update(dt);
     // 面板跟随游戏时钟：节流到 5Hz，且拖动中不抢（避免每帧写 DOM 触发重排）
     panelSync -= dt;
@@ -402,6 +413,42 @@ window.__camera = cam.camera;
 window.__THREE = THREE;
 window.__terrainHeight = (x, z) => terrain.height(x, z);
 window.__setTime = (t) => { dayNight.setTimeImmediate(t); panel.setValue(t); };
+/**
+ * 视觉回归：冻结/解冻场景动画（C-9）
+ * 冻结后所有逐帧动画停在一个固定时间点，两次截图逐像素一致。
+ */
+window.__freeze = (on, fixedTime = 0) => {
+  frozen = !!on;
+  frozenTime = fixedTime;
+  if (frozen) {
+    // 顺带停掉会动的 UI（HUD 倒计时/连击/道具槽都是逐帧变化的）
+    const st = document.createElement('style');
+    st.id = '__frozen_css';
+    st.textContent = `.game-hud,.game-version,.game-prompt,.game-floats,.game-toast,
+      .time-panel,.game-start,.game-settle{display:none!important}`;
+    document.head.appendChild(st);
+    // 采集物 / 动物钉在固定姿态
+    if (game) {
+      for (const it of game.collectibles?.items || []) {
+        it.group.position.y = it.baseY + 0.08;
+        it.group.rotation.y = it.phase;
+        it.glow = 0;
+      }
+      for (const c of game.animals?.chickens || []) {
+        c.state = 'pause';
+        c.timer = 1e9;
+        c.vel.set(0, 0, 0);
+        c.head.rotation.set(0, 0, 0);
+        c.eggTimer = 0;
+        c.egg.visible = false;
+      }
+    }
+  } else {
+    document.getElementById('__frozen_css')?.remove();
+  }
+  return frozen;
+};
+window.__isFrozen = () => frozen;
 // 季节调试：强制把植被染成某个季节（B1 验证脚本用）
 window.__vegSetSeason = (s) => vegetation.setSeason(s);
 window.__home = () => cam.home();
