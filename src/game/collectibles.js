@@ -10,8 +10,11 @@
  *   - 生成位置避开河道深水、木屋地基与出生点
  */
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { makeToonMaterial } from '../render/toonMaterial.js';
+import {
+  makeRng, buildMushroomParts, buildWoodBundleParts,
+  buildFlowerParts, buildPebbleParts, assembleByMaterial,
+} from '../lib/shapes.js';
 import { softCircleTexture } from '../render/textures.js';
 
 export const ITEM_TYPES = ['flower', 'mushroom', 'wood', 'stone'];
@@ -45,192 +48,47 @@ export function createCollectibles(ctx) {
   const matWoodCut = makeToonMaterial(0xd9b489);
 
   /**
-   * 蘑菇：伞盖 + 菌褶 + 中空柄，三段比例按真实几何给，底部贴地。
-   *
-   * 根因记录：旧版是「球体 + 5 片压扁球瓣」拼的花瓣状结构，远看像奶油裱花，
-   * 且花瓣横向张开、柄不可见，完全不像蘑菇。这里改为经典的伞盖轮廓。
-   */
-  function buildMushroom() {
-    const parts = [];
-    // 中空柄：上细下粗的圆柱
-    const stem = new THREE.CylinderGeometry(0.042, 0.062, 0.30, 8, 1, false);
-    stem.translate(0, 0.15, 0);
-    parts.push({ g: stem, m: matStem });
-    // 菌褶：伞盖下方略小的扁球，做出厚度感
-    const gills = new THREE.SphereGeometry(0.115, 10, 5, 0, Math.PI * 2, Math.PI * 0.52, Math.PI * 0.48);
-    gills.scale(1, 0.42, 1);
-    gills.translate(0, 0.298, 0);
-    parts.push({ g: gills, m: matGills });
-    // 伞盖：半球 + 微下卷的边
-    const cap = new THREE.SphereGeometry(0.132, 12, 7, 0, Math.PI * 2, 0, Math.PI * 0.56);
-    cap.scale(1, 0.78, 1);
-    cap.translate(0, 0.302, 0);
-    parts.push({ g: cap, m: matCap });
-    return parts;
-  }
-
-  /**
-   * 柴捆：三根原木并排 + 两道绑绳，卧放在地面上（不悬空）。
-   *
-   * 根因记录：旧版每根原木 `rotation.z = PI/2` 后 y 依次取 0.06/0.16/0.06，
-   * 但半径 0.055~0.06 意味着中间那根底面悬空 0.05，整捆看起来是"浮起来的横杆"。
-   * 这里统一按半径对齐底面，并加绑绳使其读起来是一捆柴而不是三根棍。
-   */
-  function buildWood() {
-    const parts = [];
-    const RAD = 0.058;
-    const LEN = 0.40;
-    for (let i = 0; i < 3; i++) {
-      const log = new THREE.CylinderGeometry(RAD, RAD * 0.94, LEN, 7);
-      log.rotateZ(Math.PI / 2);                       // 躺平，沿 X 轴
-      log.translate(0, RAD, (i - 1) * (RAD * 1.85));  // 并排，底面对齐 y=0
-      parts.push({ g: log, m: matWood });
-      // 两端的截面（浅色木心），让横截面读起来是"木头"而不是"管子"
-      for (const s of [-1, 1]) {
-        const cut = new THREE.CircleGeometry(RAD * 0.92, 7);
-        cut.rotateY(s * Math.PI / 2);
-        cut.translate(s * LEN * 0.5 * 0.995, RAD, (i - 1) * (RAD * 1.85));
-        parts.push({ g: cut, m: matWoodCut });
-      }
-    }
-    // 捆绳：两道细环箍住三根
-    for (const x of [-LEN * 0.22, LEN * 0.22]) {
-      const rope = new THREE.TorusGeometry(RAD * 2.05, 0.013, 5, 12);
-      rope.rotateY(Math.PI / 2);                      // 环面法线转到 X 轴 → 套在柴捆上
-      rope.translate(x, RAD * 1.05, 0);
-      parts.push({ g: rope, m: matBark });
-    }
-    return parts;
-  }
-
-  /**
-   * 组装一个采集物模型：合并几何 → 按材质分组，返回 { mesh, ring }
+   * 组装一个采集物模型：几何来自 src/lib/shapes.js，按材质分组后合并。
    * 命名与内容严格对应（flower=野花 / mushroom=蘑菇 / wood=木柴 / stone=石块）
    */
   function buildItemMesh(type) {
-    const g = new THREE.Group();
-    const addMerged = (parts) => {
-      // 同材质的几何合并成一个网格 → 1 个 draw call
-      const byMat = new Map();
+    /** 把 shapes.js 的「几何 + part」列表配上材质后合并成一个 Group */
+    const assemble = (parts, matByPart) => {
+      const entries = [];
       for (const p of parts) {
-        if (!byMat.has(p.m)) byMat.set(p.m, []);
-        byMat.get(p.m).push(p.g);
+        const m = matByPart[p.part];
+        if (m) entries.push({ g: p.g, m });
       }
-      for (const [mat, geos] of byMat) {
-        const merged = geos.length > 1 ? mergeGeometries(geos, false) : geos[0];
-        const mesh = new THREE.Mesh(merged, mat);
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-        g.add(mesh);
-      }
+      return assembleByMaterial(entries);
     };
 
     if (type === 'mushroom') {
-      addMerged(buildMushroom());
-      return g;
+      return assemble(buildMushroomParts(1), {
+        stem: matStem, gills: matGills, cap: matCap,
+      });
     }
     if (type === 'wood') {
-      addMerged(buildWood());
-      return g;
+      return assemble(buildWoodBundleParts(), {
+        wood: matWood, cut: matWoodCut, rope: matBark,
+      });
     }
-    // 野花：程序化「细茎 + 花萼 + 花心 + 5 片花瓣」。
-    // 根因记录：原用 plant.glb（colormap 里是绿色），缩放后读起来是一团绿草而不是花，
-    // 且与场景里的 vegetation 野花撞脸。这里单独做，且比装饰野花大一圈以区分可采集目标。
     if (type === 'flower') {
-      const parts = [];
-      const stemMat = makeToonMaterial(0x74a85e);
-      const petalMat = makeToonMaterial(0xf7a8c4);
-      const coreMat = makeToonMaterial(0xffe9a8);
-      const SC = 1.5;                                // 整体放大倍数
-      const stem = new THREE.CylinderGeometry(0.016, 0.024, 0.40, 5, 2);
-      stem.translate(0, 0.20, 0);
-      parts.push({ g: stem, m: stemMat });
-      // 两片小叶
-      for (const s of [-1, 1]) {
-        const leaf = new THREE.SphereGeometry(0.055, 6, 4);
-        leaf.scale(0.35, 0.22, 1.6);
-        leaf.rotateZ(s * 0.6);
-        leaf.translate(s * 0.06, 0.17, 0);
-        parts.push({ g: leaf, m: stemMat });
-      }
-      // 花萼
-      const calyx = new THREE.CylinderGeometry(0.03, 0.014, 0.06, 6);
-      calyx.translate(0, 0.42, 0);
-      parts.push({ g: calyx, m: stemMat });
-      // 花心
-      const core = new THREE.SphereGeometry(0.042, 8, 6);
-      core.scale(1, 0.7, 1);
-      core.translate(0, 0.455, 0);
-      parts.push({ g: core, m: coreMat });
-      // 5 片花瓣：半球压成弧形薄片，向外下方倾斜
-      for (let i = 0; i < 5; i++) {
-        const a = (i / 5) * Math.PI * 2;
-        const p = new THREE.SphereGeometry(0.072, 8, 5, 0, Math.PI * 2, 0, Math.PI * 0.5);
-        p.scale(1, 0.32, 0.6);
-        p.rotateX(Math.PI / 2);
-        p.rotateZ(Math.PI * 0.24);
-        p.translate(Math.cos(a) * 0.082, 0.45, Math.sin(a) * 0.082);
-        parts.push({ g: p, m: petalMat });
-      }
-      const byMat = new Map();
-      for (const p of parts) {
-        if (!byMat.has(p.m)) byMat.set(p.m, []);
-        byMat.get(p.m).push(p.g);
-      }
-      const grp = new THREE.Group();
-      for (const [mat, geos] of byMat) {
-        const merged = geos.length > 1 ? mergeGeometries(geos, false) : geos[0];
-        const mesh = new THREE.Mesh(merged, mat);
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-        mesh.scale.setScalar(SC);
-        grp.add(mesh);
-      }
-      return grp;
+      // 野花：程序化「细茎 + 花萼 + 花心 + 5 片花瓣」。
+      // 根因记录：原用 plant.glb（colormap 里是绿色），缩放后读起来是一团绿草而不是花，
+      // 且与场景里的 vegetation 野花撞脸。这里单独做，且放大 1.5 倍以区分可采集目标。
+      return assemble(buildFlowerParts(1.5), {
+        stem: makeToonMaterial(0x74a85e),
+        core: makeToonMaterial(0xffe9a8),
+        petal: makeToonMaterial(0xf7a8c4),
+      });
     }
-    // 石块：程序化圆润卵石。
+    // 石块：程序化圆润卵石 + 两颗伴生小石。
     // 根因记录：原用 stones.glb，它的 UV 落在 colormap 的 #d47f59（橙红）色块上，
     // 渲染出来是一颗颗红三角，与"石块"这个命名完全不符。改为程序化多面卵石。
-    if (type === 'stone') {
-      const parts = [];
-      const g = new THREE.IcosahedronGeometry(0.16, 1);
-      const pos = g.attributes.position;
-      for (let i = 0; i < pos.count; i++) {
-        const n = 0.84 + ((i * 2654435761) % 100) / 100 * 0.26;
-        pos.setXYZ(i, pos.getX(i) * n * 1.2, pos.getY(i) * n * 0.78, pos.getZ(i) * n * 1.1);
-      }
-      g.computeVertexNormals();
-      g.translate(0, 0.12, 0);                 // 底面贴地
-      parts.push({ g, m: makeToonMaterial(0xb9b2a6) });
-      // 伴生的小石子，避免单个石块显得孤零
-      for (const [dx, dz, s] of [[0.16, 0.1, 0.6], [-0.13, -0.08, 0.45]]) {
-        const s2 = new THREE.IcosahedronGeometry(0.16 * s, 1);
-        s2.scale(1.2, 0.8, 1.1);
-        s2.translate(dx, 0.16 * s * 0.8, dz);
-        parts.push({ g: s2, m: makeToonMaterial(0xa8a196) });
-      }
-      const byMat = new Map();
-      for (const p of parts) {
-        if (!byMat.has(p.m)) byMat.set(p.m, []);
-        byMat.get(p.m).push(p.g);
-      }
-      const grp = new THREE.Group();
-      for (const [mat, geos] of byMat) {
-        const merged = geos.length > 1 ? mergeGeometries(geos, false) : geos[0];
-        const mesh = new THREE.Mesh(merged, mat);
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-        grp.add(mesh);
-      }
-      return grp;
-    }
-    return g;
-  }
-
-  /* ---------------- 生成 ---------------- */
-  function makeRng(seed) {
-    let s = seed;
-    return () => { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; };
+    return assemble(buildPebbleParts(), {
+      stone: makeToonMaterial(0xb9b2a6),
+      stone2: makeToonMaterial(0xa8a196),
+    });
   }
 
   /**
