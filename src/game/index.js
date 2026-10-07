@@ -25,6 +25,9 @@ import { createPlayer } from './player.js';
 import { createFollowCamera } from './followCamera.js';
 import { createCollectibles, itemLabel } from './collectibles.js';
 import { createPowerups, POWERUPS } from './powerups.js';
+import { createSeason } from './season.js';
+import { createOrders, applyOrderBonus } from './orders.js';
+import { createAnimals } from './animals.js';
 import { createQuest } from './quest.js';
 import { createScoring } from './scoring.js';
 import { createGameDay } from './gameDay.js';
@@ -94,6 +97,10 @@ export async function createGame(ctx) {
   let stateName = 'title';           // title | playing | paused | settled
   let elapsed = 0;
   let lastPrompt = null;
+  let lastSeasonKey = '';      // 用于只在换季时回调onSeason
+  let order = null;             // 本关订单（B2）
+  let bonusCarried = 0;         // 额外委托已交付数量
+  let eggCount = 0;              // 本局捡到的鸡蛋数（B3）
 
   // 磁铁参数：吸引半径大于拾取半径 → 玩家能看到东西被"吸过来"，而不是凭空消失
   const MAGNET_RADIUS = 11;
@@ -113,13 +120,35 @@ export async function createGame(ctx) {
 
   const collectibles = createCollectibles({ scene, height: terrain.height, distToRiver, models });
   const powerups = createPowerups({ scene, height: terrain.height, distToRiver });
+  // 季节系统：每 3 个游戏日进一季，影响可采集物与天气（B1）
+  const season = createSeason({ daysPerSeason: 3 });
+  // 订单系统：每天一位 NPC 上单，影响报酬倍率（B2）
+  const orders = createOrders({});
+  // 动物：母鸡（可喂食/捡蛋）+ 鸟群（B3）
+  const animals = createAnimals({
+    scene,
+    height: terrain.height,
+    distToRiver,
+    cabin: { x: cabinPos.x, z: cabinPos.z, r: 3.4 },
+  }, { seed: 20261009 });
   const quest = createQuest();
   const scoring = createScoring({});
   const day = createGameDay({
     startClock: level.startClock,
     dayCount: save ? save.day : 1,
     dayLengthSec: 300,                     // 一个游戏日 = 5 分钟真实时间
-    onNewDay: (d) => { hud.showToast(`第 ${d} 天开始了`, 2400); persist(); },
+    onNewDay: (d) => {
+      // 季节推进（B1）：每跨一天进一季，季节变化时给明确提示
+      const before = season.current().key;
+      const sNext = season.nextDay();
+      if (sNext.key !== before) {
+        hud.showToast(`${sNext.icon} ${sNext.full}来了 · ${sNext.desc}`, 3200);
+        log.info('season', `进入${sNext.full}`, { season: sNext.key, weather: sNext.weather.key, day: sNext.day });
+      } else {
+        hud.showToast(`第 ${d} 天 · ${sNext.icon} ${sNext.full} ${sNext.weather.icon}${sNext.weather.name}`, 2400);
+      }
+      persist();
+    },
   });
 
   const playerT0 = log.time('game.player.load');
@@ -141,16 +170,37 @@ export async function createGame(ctx) {
     const t0 = log.time('level.start');
     levelIndex = i;
     level = getLevel(i);
+
+    // ---- 季节适配目标（B1）----
+    // 冬天天谢了，level.need 里的 flower 就采不到 —— 这里按当季可采集物做替换，
+    // 否则玩家会遇到"这一关根本不可能完成"的死局。
+    const s = season.current();
+    const adjusted = season.adaptNeed(level.need, (type, si) => {
+      // 替换策略：取当季列表里第一个"与原物不同"的类型
+      const alt = si.forage.find((t) => t !== type);
+      return alt || null;
+    });
+    const needChanged = Object.keys(adjusted).length !== Object.keys(level.need).length
+      || Object.entries(adjusted).some(([k, v]) => level.need[k] !== v);
+    if (needChanged) level = { ...level, need: adjusted, seasonAdapted: true };
+
     quest.setLevel(level);
     scoring.resetLevel();
     usedPowerup = false;
-    timeLeft = level.timeBudget / day.hoursPerSecond;   // 游戏内小时 → 真实秒
+    // 天气影响时间预算：雨天/雪天更紧（与"采集效率更低"形成双向平衡）
+    const wPenalty = s.weather.speedPenalty || 0;
+    timeLeft = (level.timeBudget / day.hoursPerSecond) * (1 - wPenalty);   // 游戏内小时 → 真实秒
     day.setClock(level.startClock);
     collectibles.spawnRound(level.need, center, level.spawnRadius);
     collectibles.setHaloDim(level.night ? 0.5 : 1);
     powerups.spawn(level.powerups || 2, center, i + 1);
     powerups.setHaloDim(level.night ? 0.7 : 1);
+    // ---- 订单（B2）：谁要、报酬倍率、额外委托 ----
+    order = orders.makeOrder(i, season.current().day, level.need, s.forage);
+    bonusCarried = 0;                      // 额外委托已交付数量
+
     hud.renderLevel(i, level);
+    hud.setOrder(order);
     hud.hideSettle();
     hud.setPrompt(null);
     lastPrompt = null;
@@ -164,6 +214,7 @@ export async function createGame(ctx) {
       timeBudgetHour: level.timeBudget,
       realSeconds: +timeLeft.toFixed(1),
       spawnRadius: level.spawnRadius,
+      season: s.key, weather: s.weather.key, seasonAdapted: !!level.seasonAdapted,
       night: !!level.night,
       items: collectibles.count,
       powerups: powerups.count,
@@ -172,7 +223,7 @@ export async function createGame(ctx) {
   }
 
   function finishLevel(failed) {
-    const r = settle({
+    const r0 = settle({
       level,
       carried: quest.carried,
       comboMax: scoring.comboMax,
@@ -180,6 +231,9 @@ export async function createGame(ctx) {
       usedPowerup,
       failed,
     });
+    // 订单加成（B2）：报酬倍率放大基础分与连击分，额外委托每个 +25
+    const r = applyOrderBonus(r0, order, bonusCarried);
+    r.customer = order?.customer || null;
     scoring.addTotal(r.total);
     hud.showSettle(r);
     hud.setPrompt(null);
@@ -288,12 +342,21 @@ export async function createGame(ctx) {
     day.update(dt, dayNight);                 // 时间自动流逝，驱动昼夜系统
     scoring.update(dt);
     powerups.update(dt, elapsed);
-    player.setBoost(powerups.hasBoots() ? 1.6 : 1);
+    // 天气影响移动：雨天/雪天略微迟滞（B1）
+    const weatherMul = 1 - (season.current().weather.speedPenalty || 0) * 0.6;
+    player.setBoost((powerups.hasBoots() ? 1.6 : 1) * weatherMul);
     player.update(dt, input.state, camera);
     follow.update(dt, player.position);
     // 提灯：把光环增益同步给采集物（setHaloBoost 必须在 update 之前，否则本帧光环用旧值）
     collectibles.setHaloBoost(powerups.haloBoost());
-    collectibles.update(dt, elapsed, player.position, powerups.hasMagnet() ? MAGNET_RADIUS : 0);
+    collectibles.update(
+      dt, elapsed,
+      player.position, powerups.hasMagnet() ? MAGNET_RADIUS : 0,
+      player.position, quest.isWanted,          // 传入玩家位置与目标判定 → 拾取高亮
+    );
+
+    // ---- 动物（B3）：母鸡走动 / 下蛋 / 鸟群飞过 ----
+    animals.update(dt, elapsed, player.position);
 
     // ---- 道具：走近即拾取 ----
     const pu = powerups.nearest(player.position, 1.8);
@@ -325,6 +388,7 @@ export async function createGame(ctx) {
     }
 
     // ---- 交互：采集 / 交付 ----
+    const nearChicken = animals.nearestChicken(player.position, 2.0);
     const near = collectibles.nearest(player.position, 2.4);
     tmp.subVectors(crateWorld, player.position);
     const nearCrate = Math.hypot(tmp.x, tmp.z) < 2.3;
@@ -341,6 +405,26 @@ export async function createGame(ctx) {
         };
       } else {
         prompt = `${itemLabel(near.type)}（本关不需要）`;
+      }
+    } else if (nearChicken) {
+      // 鸡/蛋的交互优先（比采集物更"活"，玩家凑过去多半是想摸它）
+      if (nearChicken.eggTimer > 0) {
+        prompt = '捡鸡蛋';
+        action = () => {
+          if (animals.collectEgg(nearChicken)) {
+            hud.floatText('鸡蛋 +30', '#fff0b0');
+            hud.showToast('捡到一枚新鲜鸡蛋', 1600);
+            eggCount++;
+          }
+        };
+      } else {
+        prompt = '喂食';
+        action = () => {
+          if (animals.feed(nearChicken)) {
+            hud.floatText('喂食', '#ffe0a0');
+            hud.showToast('母鸡很满足，过会儿会下蛋', 1800);
+          }
+        };
       }
     } else if (nearCrate) {
       if (quest.isReady()) {
@@ -360,6 +444,16 @@ export async function createGame(ctx) {
     // ---- 木箱光圈（集齐时呼吸提示） ----
     const want = quest.isReady() ? 0.55 + Math.sin(elapsed * 3) * 0.18 : 0;
     crateRing.material.opacity += (want - crateRing.material.opacity) * Math.min(1, dt * 6);
+
+    // ---- 季节（B1）：同步 HUD 与植被配色 ----
+    if (ctx.onSeason) {
+      const sNow = season.current();
+      if (sNow.key !== lastSeasonKey) {
+        lastSeasonKey = sNow.key;
+        ctx.onSeason(sNow);
+      }
+      hud.setSeason(sNow);
+    }
 
     // ---- HUD（内部只写变化的部分，避免每帧重排） ----
     const sc = scoring.getState();
@@ -390,6 +484,9 @@ export async function createGame(ctx) {
     get quest() { return quest; },
     get scoring() { return scoring; },
     get powerups() { return powerups; },
+    get season() { return season; },
+    get animals() { return animals; },
+    get order() { return order; },
     get collectibles() { return collectibles; },
     get day() { return day; },
     get levelIndex() { return levelIndex; },

@@ -105,6 +105,7 @@ export function createVegetation(opt = {}) {
   // 草丛用平涂材质：卡通草不需要明暗面，否则远看是深色小方块；亮度由昼夜系统直接写入
   const grassMat = injectWind(new THREE.MeshBasicMaterial({ color: 0xa9cf8d, side: THREE.DoubleSide, fog: true }));
   const GRASS_BASE = new THREE.Color(0xa9cf8d);
+  const currentGrass = GRASS_BASE.clone();   // 当前季节下的草色基准（setSeason 会改它）
   const grassCount = opt.grassCount ?? 1600;
   const grass = new THREE.InstancedMesh(grassGeo, grassMat, grassCount);
   grass.castShadow = false;
@@ -115,6 +116,8 @@ export function createVegetation(opt = {}) {
   const scl = new THREE.Vector3();
   const pos = new THREE.Vector3();
   const col = new THREE.Color();
+  // 记录每株草的随机扰动（setSeason 重染色时要复用，否则每次换季分布会变）
+  const grassHue = new Float32Array(grassCount);
   let placed = 0;
   for (let i = 0; i < grassCount; i++) {
     const spot = pickSpot(2.5);
@@ -126,7 +129,9 @@ export function createVegetation(opt = {}) {
     m4.compose(pos, q, scl);
     grass.setMatrixAt(placed, m4);
     // 草色微变化（手绘感）
-    col.setHSL(0.235 + (rng() - 0.5) * 0.045, 0.30 + rng() * 0.12, 0.72 + (rng() - 0.5) * 0.10);
+    const h = rng();
+    grassHue[placed] = h;
+    col.setHSL(0.235 + (h - 0.5) * 0.045, 0.30 + h * 0.12, 0.72 + (h - 0.5) * 0.10);
     grass.setColorAt(placed, col);
     placed++;
   }
@@ -246,10 +251,51 @@ export function createVegetation(opt = {}) {
     /** 昼夜系统调用：草丛/花朵的平涂亮度跟随环境光与太阳强度 */
     setLightLevel(ambColor, ambI, lightColor, lightI) {
       const k = Math.min(1.25, Math.max(0.16, ambI * 0.92 + lightI * 0.22));
-      grassMat.color.copy(GRASS_BASE).multiply(ambColor).multiplyScalar(k * 1.55);
+      grassMat.color.copy(currentGrass).multiply(ambColor).multiplyScalar(k * 1.55);
     },
     /** 微风强度（黄昏/夜晚可略降） */
     setWind(w) { windUniforms.uWind.value = w; },
+
+    /**
+     * 按季节重新染色（B1）
+     * 草与花都是 InstancedMesh + instanceColor，染色的正确做法是**重写所有实例色**，
+     * 而不是改 material.color（后者会被 instanceColor 乘掉）。
+     * @param {object} season season.current() 的返回值
+     */
+    setSeason(season) {
+      if (!season) return;
+      // season.js 是"纯数据、不依赖 three"的模块，grass 存的是十六进制数字。
+      // 这里必须先转成 Color 才能参与 lerp —— 直接把数字传进 Color.lerp 会得到 NaN。
+      const gA = new THREE.Color(season.grass[0]);
+      const gB = new THREE.Color(season.grass[1]);
+      const tints = (season.flowerTints || []).map((h) => new THREE.Color(h));
+
+      // 草：保留每株原有的明度与色相扰动，只换基础色相
+      for (let i = 0; i < grass.count; i++) {
+        const t = grassHue[i];                       // 0~1 的原始扰动
+        col.setHSL(
+          0.235 + (t - 0.5) * 0.045,
+          0.30 + t * 0.12,
+          0.72 + (t - 0.5) * 0.10,
+        );
+        // 向季节基色插值（保留一部分个体差异，避免整片死板）
+        col.lerp(t < 0.5 ? gA : gB, 0.72);
+        grass.setColorAt(i, col);
+      }
+      if (grass.instanceColor) grass.instanceColor.needsUpdate = true;
+
+      // 花：换成当季花色
+      if (tints.length) {
+        for (let i = 0; i < flowers.count; i++) {
+          col.copy(tints[i % tints.length]).offsetHSL(0, -0.06, 0.02);
+          flowers.setColorAt(i, col);
+        }
+        if (flowers.instanceColor) flowers.instanceColor.needsUpdate = true;
+      }
+
+      // 草的平涂材质基准色（供 setLightLevel 做昼夜亮度调制）
+      currentGrass.copy(gA).lerp(gB, 0.4);
+    },
     meshes: { grass, flowers, pebbles },
   };
 }

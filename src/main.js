@@ -306,12 +306,13 @@ loop.start();
     rocksLayer = createRocks({
       height: terrain.height,
       distToRiver: terrain.distToRiver,
+      palette: terrain.palette,     // 岩石色从地形顶点色派生，避免色块断层
     }, { seed: 20261007 });
     scene.add(rocksLayer.group);
     runtime.rocksStats = rocksLayer.stats;
 
     // 栅栏层：程序化生成（fence.glb 的造型是「木桶 + 弧形杆」，与"栅栏"不符，见 fence.js）
-    fenceLayer = createFence({ height: terrain.height }, {
+    fenceLayer = createFence({ height: terrain.height, palette: terrain.palette }, {
       seed: 20261008,
       rows: [
         { x0: CABIN_POS.x - 6.2, z0: CABIN_POS.z + 6.4, x1: CABIN_POS.x + 6.2, z1: CABIN_POS.z + 6.4 },
@@ -337,6 +338,11 @@ loop.start();
       scene, camera: cam.camera, controls: cam.controls, renderer,
       terrain, waterHeight: riverWaterHeight, distToRiver: terrain.distToRiver,
       models, dayNight, panel, cabinPos: CABIN_POS, logger,
+      // B1 季节：换季时刷新植被配色
+      onSeason: (s) => {
+        vegetation.setSeason(s);
+        logger.info('season', `场景换季：${s.full}`, { season: s.key, weather: s.weather.key });
+      },
     });
     window.__game = game;
     console.info('[game] 就绪：', game.state);
@@ -393,6 +399,8 @@ window.__camera = cam.camera;
 window.__THREE = THREE;
 window.__terrainHeight = (x, z) => terrain.height(x, z);
 window.__setTime = (t) => { dayNight.setTimeImmediate(t); panel.setValue(t); };
+// 季节调试：强制把植被染成某个季节（B1 验证脚本用）
+window.__vegSetSeason = (s) => vegetation.setSeason(s);
 window.__home = () => cam.home();
 /** 把相机对准某个点（截图 / 审计用）。会自动避开 OrbitControls 的 min/maxDistance。 */
 window.__lookAt = (x, y, z, dist = 12, elev = 0.42, azim = 0.72) => {

@@ -19,6 +19,10 @@ export const ITEM_TYPES = ['flower', 'mushroom', 'wood', 'stone'];
 const LABEL = { flower: '野花', mushroom: '蘑菇', wood: '木柴', stone: '石块' };
 const COLOR = { flower: 0xffd76a, mushroom: 0xff9a7a, wood: 0xffb86a, stone: 0xa8d8ff };
 
+// 拾取高亮用的两个颜色（避免每帧new Color）
+const HIGHLIGHT_COLOR = new THREE.Color(0xfff0a0);   // 靠近目标：暖金
+const BASE_COLOR = new THREE.Color(0xffffff);       // 常态：白
+
 export function itemLabel(type) { return LABEL[type] || type; }
 
 export function createCollectibles(ctx) {
@@ -283,6 +287,8 @@ export function createCollectibles(ctx) {
       pos: new THREE.Vector3(x, y, z),
     };
     items.push(item);
+    item.glow = 0;      // 拾取高亮强度（0=常态，>0 靠近目标，<0 非目标）
+    item.near = 0;      // 距玩家的归一化距离
     return item;
   }
 
@@ -299,13 +305,15 @@ export function createCollectibles(ctx) {
   }
 
   /**
-   * 逐帧更新：上下浮动、自转、光环呼吸，可选磁铁吸附位移
+   * 逐帧更新：上下浮动、自转、光环呼吸、拾取高亮、磁铁吸附
    * @param {number} dt
    * @param {number} t  已运行时长
    * @param {THREE.Vector3} [magnetPos] 磁铁中心（玩家位置）
    * @param {number} [magnetRadius] 0 表示不吸附
+   * @param {THREE.Vector3} [playerPos] 玩家位置（用于拾取高亮）
+   * @param {function} [isWanted] (type) => boolean 该类型是否是本关目标
    */
-  function update(dt, t, magnetPos, magnetRadius = 0) {
+  function update(dt, t, magnetPos, magnetRadius = 0, playerPos, isWanted) {
     const pulling = magnetRadius > 0 && magnetPos;
     for (const it of items) {
       // 磁铁：朝玩家加速靠近（带阻尼，看起来像被吸住而不是瞬移）
@@ -324,13 +332,43 @@ export function createCollectibles(ctx) {
           it.group.position.z = nz;
         }
       }
+
+      // ---- 拾取高亮（A-2）----
+      // 目标物品在玩家 3.2m 内时：光环变亮、轻微上浮、缓慢自转加快
+      // 非目标物品压暗，让玩家一眼看出"这个不要"
+      let glow = 0;
+      if (playerPos) {
+        const d = Math.hypot(playerPos.x - it.pos.x, playerPos.z - it.pos.z);
+        it.near = d < 3.2 ? Math.max(0, 1 - d / 3.2) : 0;
+        glow = isWanted && !isWanted(it.type) ? -0.55 : it.near;
+      } else {
+        it.near = 0;
+        glow = 0;
+      }
+      // 平滑过渡，避免高亮"啪"地跳变
+      it.glow = (it.glow ?? 0) + (glow - (it.glow ?? 0)) * Math.min(1, dt * 7);
+
       const bob = Math.sin(t * 1.8 + it.phase) * 0.055;
-      it.group.position.y = it.baseY + 0.08 + bob;
-      it.group.rotation.y = t * 0.6 + it.phase;
+      // 靠近时额外上浮 0~0.09，手感上像是"被吸引"
+      it.group.position.y = it.baseY + 0.08 + bob + Math.max(0, it.glow) * 0.09;
+      it.group.rotation.y = t * (0.6 + Math.max(0, it.glow) * 0.9) + it.phase;
+      // 被磁铁吸住时略微放大，作为"正在被拿"的状态反馈
+      const s = 1 + Math.max(0, it.glow) * 0.06;
+      it.group.scale.setScalar(s);
+
       const ring = it.group.children[1];
-      if (ring) ring.material.opacity = (0.36 + Math.sin(t * 2.4 + it.phase) * 0.16) * haloDim * haloBoost;
+      if (ring) {
+        // 目标且靠近 → 变亮；非目标 → 压暗到 0.45
+        const base = (0.36 + Math.sin(t * 2.4 + it.phase) * 0.16);
+        const k = 1 + Math.max(0, it.glow) * 1.35;
+        ring.material.opacity = Math.max(0.05, base * haloDim * haloBoost * k + Math.min(0, it.glow) * 0.3);
+        // 高亮时光环染成暖色，与"可拾取"语义一致
+        if (ring.material.color) {
+          if (it.glow >= 0) ring.material.color.lerp(HIGHLIGHT_COLOR, Math.min(0.6, it.glow * 0.6));
+          else ring.material.color.lerp(BASE_COLOR, Math.min(0.5, -it.glow));
+        }
+      }
     }
-    // 光环材质是共享的，逐帧改透明度会互相覆盖 → 用整体呼吸代替
   }
 
   /** 找最近的采集物 */

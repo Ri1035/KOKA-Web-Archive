@@ -106,7 +106,11 @@ export function createFence(ctx, opt = {}) {
 
   const SEG = opt.segmentSpan ?? 0.82;      // 每段跨度
   const POST_H = opt.postH ?? 0.62;         // 桩高（略高于角色腰部）
-  const WOOD = new THREE.Color(0xc09a6a);
+  // 木色从地形调色板取（与木屋 matWoodDark 同源）；无 palette 时退回兜底色
+  const palette = typeof ctx.palette === 'function' ? ctx.palette() : null;
+  const WOOD = palette
+    ? palette.wood[2].clone()
+    : new THREE.Color(0xc09a6a);
 
   const mat = makeToonMaterial(0xffffff, { vertexColors: true });
 

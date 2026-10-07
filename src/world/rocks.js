@@ -117,8 +117,14 @@ export function createRocks(ctx, opt = {}) {
   const group = new THREE.Group();
   group.name = 'rocks';
 
-  // 三种岩石各一份几何 + 顶点色，共用一个材质（顶点色让它们各自带色）
-  const baseColors = [0xa9a396, 0xb8b0a2, 0x9e988c].map((c) => new THREE.Color(c));
+  // 配色从地形派生：terrain.palette().rock 是"河岸泥沙 → 压暗去饱和"得到的三档，
+  // 与terrain 顶点色里的 cBank 同源，因此岩石落在地面上不会出色块断层。
+  // 若 ctx 没提供 palette（例如被单独复用），退回本模块的兜底色。
+  const palette = typeof ctx.palette === 'function' ? ctx.palette() : null;
+  const baseColors = palette
+    ? palette.rock
+    : [0xa9a396, 0xb8b0a2, 0x9e988c].map((c) => new THREE.Color(c));
+
   const kinds = [
     { name: 'boulder', build: buildBoulder, target: [0.34, 0.68], count: 13 },
     { name: 'monolith', build: buildMonolith, target: [0.55, 1.05], count: 8 },

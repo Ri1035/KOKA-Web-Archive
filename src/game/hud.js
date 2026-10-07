@@ -32,6 +32,20 @@ export function createHUD(opt = {}) {
       <span class="game-hud__timer">⏳ 0:00</span>
       <span class="game-hud__combo" hidden>连击 ×1</span>
     </div>
+    <div class="game-hud__order" role="status" aria-live="polite">
+      <span class="game-hud__order-icon">🧾</span>
+      <div class="game-hud__order-body">
+        <div class="game-hud__order-who">—</div>
+        <div class="game-hud__order-line">—</div>
+        <div class="game-hud__order-bonus"></div>
+      </div>
+      <span class="game-hud__order-mul"></span>
+    </div>
+    <div class="game-hud__season" role="status" aria-live="polite">
+      <span class="game-hud__season-icon">🌱</span>
+      <span class="game-hud__season-name">等待接单</span>
+      <span class="game-hud__weather"></span>
+    </div>
     <div class="game-hud__chips"></div>
     <div class="game-hud__slots"></div>
   `;
@@ -41,6 +55,14 @@ export function createHUD(opt = {}) {
   const nameEl = card.querySelector('.game-hud__name');
   const timerEl = card.querySelector('.game-hud__timer');
   const comboEl = card.querySelector('.game-hud__combo');
+  const oIconEl = card.querySelector('.game-hud__order-icon');
+  const oWhoEl = card.querySelector('.game-hud__order-who');
+  const oLineEl = card.querySelector('.game-hud__order-line');
+  const oBonusEl = card.querySelector('.game-hud__order-bonus');
+  const oMulEl = card.querySelector('.game-hud__order-mul');
+  const sIconEl = card.querySelector('.game-hud__season-icon');
+  const sNameEl = card.querySelector('.game-hud__season-name');
+  const sWxEl = card.querySelector('.game-hud__weather');
   const chipsEl = card.querySelector('.game-hud__chips');
   const slotsEl = card.querySelector('.game-hud__slots');
 
@@ -74,6 +96,7 @@ export function createHUD(opt = {}) {
   settle.setAttribute('aria-label', '本关结算');
   settle.innerHTML = `
     <div class="game-settle__card">
+      <div class="game-settle__who"></div>
       <div class="game-settle__stars" aria-label="星级评分"><i>★</i><i>★</i><i>★</i></div>
       <div class="game-settle__title" role="status">—</div>
       <div class="game-settle__rows"></div>
@@ -232,6 +255,54 @@ export function createHUD(opt = {}) {
     }
   }
 
+  /**
+   * 更新订单卡（B2）
+   * 显示：客户 + 台词 + 偏好加成 + 报酬倍率；无订单时给占位
+   */
+  let lastOrderSig = '';
+  function setOrder(order) {
+    const sig = order ? `${order.customer.id}|${order.multiplier}|${order.bonus?.type || ''}` : 'none';
+    if (sig === lastOrderSig) return;
+    lastOrderSig = sig;
+    if (!order) {
+      oIconEl.textContent = '🧾';
+      oWhoEl.textContent = '今日无订单';
+      oLineEl.textContent = '';
+      oBonusEl.textContent = '';
+      oMulEl.textContent = '';
+      oMulEl.className = 'game-hud__order-mul';
+      return;
+    }
+    const c = order.customer;
+    oIconEl.textContent = c.icon;
+    oWhoEl.textContent = c.name;
+    oLineEl.textContent = order.line || '';
+    if (order.bonus) {
+      oBonusEl.textContent = `额外委托：${order.bonus.label} ×${order.bonus.qty}`;
+      oBonusEl.className = 'game-hud__order-bonus is-on';
+    } else {
+      oBonusEl.textContent = '';
+      oBonusEl.className = 'game-hud__order-bonus';
+    }
+    const mul = order.multiplier || 1;
+    oMulEl.textContent = `×${mul.toFixed(2)}`;
+    oMulEl.className = `game-hud__order-mul ${mul >= 1.3 ? 'is-high' : mul < 1 ? 'is-low' : ''}`;
+    oMulEl.title = '报酬倍率';
+  }
+
+  /** 更新季节 / 天气显示（B1） */
+  let lastSeasonSig = '';
+  function setSeason(season) {
+    if (!season) return;
+    const sig = `${season.key}|${season.weather.key}|${season.dayInSeason}`;
+    if (sig === lastSeasonSig) return;
+    lastSeasonSig = sig;
+    sIconEl.textContent = season.icon;
+    sNameEl.textContent = `${season.full} · 第 ${season.dayInSeason} 天`;
+    sWxEl.textContent = `${season.weather.icon} ${season.weather.name}`;
+    sWxEl.className = `game-hud__weather is-${season.weather.key}`;
+  }
+
   function setPrompt(text) {
     if (!text) { prompt.classList.remove('is-on'); return; }
     prompt.innerHTML = `<kbd>E</kbd>${text}`;
@@ -268,7 +339,16 @@ export function createHUD(opt = {}) {
       ['连击加成', r.comboBonus],
       ['剩余时间', r.timeBonus],
       ['完美通关奖励', r.perfectBonus],
+      ['额外委托', r.bonusScore || 0],
     ];
+    // 结算卡顶部显示客户（B2）
+    const stWrap = settle.querySelector('.game-settle__who');
+    if (r.customer) {
+      stWrap.innerHTML = `<span class="game-settle__who-icon">${r.customer.icon}</span><span>${r.customer.name}</span>`;
+      stWrap.classList.add('is-on');
+    } else {
+      stWrap.classList.remove('is-on');
+    }
     sRows.innerHTML = rows
       .filter(([, v]) => v !== 0)
       .map(([k, v]) => `<div><span>${k}</span><b>+${v}</b></div>`)
@@ -311,7 +391,7 @@ export function createHUD(opt = {}) {
 
   return {
     el: card,
-    renderLevel, update, setPrompt, floatText, showToast, showSettle, hideSettle, showStart, hideStart,
+    renderLevel, update, setSeason, setOrder, setPrompt, floatText, showToast, showSettle, hideSettle, showStart, hideStart,
     get startOverlay() { return start; },
     get settleOverlay() { return settle; },
     dispose() {

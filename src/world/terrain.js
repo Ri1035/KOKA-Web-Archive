@@ -107,6 +107,33 @@ export function createTerrain(opt = {}) {
   const cDry = new THREE.Color(0xc8cf9a);     // 干草黄（坡地）
   const cBank = new THREE.Color(0xcfb894);    // 河岸泥沙
   const cShade = new THREE.Color(0x6f8f63);   // 阴影草色
+
+  /* ---------------------------------------------------------------- *
+   * 场景配色出口
+   * 岩石 / 栅栏等程序化模型要放在地面上时，颜色应该从"它脚下那块地面"
+   * 派生，而不是各自拍脑袋选色 —— 否则会出现明显的色块断层。
+   * rocks.js / fence.js 通过 createPalette() 拿这里的基准色。
+   * ---------------------------------------------------------------- */
+  function createPalette() {
+    return {
+      grass: [cGrassA.clone(), cGrassB.clone()],
+      dry: cDry.clone(),
+      bank: cBank.clone(),          // 河岸泥沙 —— 岩石的主基调
+      shade: cShade.clone(),
+      // 岩石三档：从河岸泥沙出发，压暗 + 去饱和，得到"石头"感
+      rock: [
+        cBank.clone().lerp(new THREE.Color(0x6e6a62), 0.42),   // 暗部
+        cBank.clone().lerp(new THREE.Color(0x8e887e), 0.30),   // 中间
+        cBank.clone().lerp(new THREE.Color(0xb0a898), 0.16),   // 亮部
+      ],
+      // 木质：与木屋的 matWoodDark（0xbb9066）同源
+      wood: [
+        new THREE.Color(0x8a6242),
+        new THREE.Color(0xa87d52),
+        new THREE.Color(0xc09a6a),
+      ],
+    };
+  }
   const tmp = new THREE.Color();
 
   for (let i = 0; i < pos.count; i++) {
@@ -155,5 +182,6 @@ export function createTerrain(opt = {}) {
     waterHeight: riverWaterHeight,
     distToRiver,
     baseHeight,
+    palette: createPalette,   // 供 rocks.js / fence.js 取色（见上方注释）
   };
 }
