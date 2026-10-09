@@ -19,3 +19,6 @@
 [2026-10-09T18:41:28+0800] v1.6 perf: component manifests switched to per-component async load (no eager inline); main chunk 610kB -> 336kB, zero size warnings as corpus grows
 [2026-10-09T18:41:28+0800] v1.6 build PASS; deps antd-img-crop @dnd-kit/modifiers lodash @rc-component/mentions @types/lodash(dev); shim TreeSelectSemanticTemplate
 [2026-10-09T18:41:28+0800] v1.6 verify all9: cascader20/date-picker25/form37/mentions13/select27/time-picker15/transfer11/tree-select12/upload21, ph0 empty0 console clean; home links36; cumulative 36 comp / 476 visible / 1283 files
+[2026-10-09T19:09:03+0800] v1.7 build PASS zero warnings; deps lunar-typescript @rc-component/image @rc-component/util @rc-component/virtual-list react-infinite-scroll-component
+[2026-10-09T19:09:03+0800] v1.7 infra: theme/internal shim moved to scripts/source-overlay (copied into antd-source on each sync, since dir is rebuilt); sync counts overlay files
+[2026-10-09T19:09:03+0800] v1.7 verify all11: avatar7/badge12/calendar9/card11/carousel6/collapse12/descriptions8/empty6/image12/list13/listy7, ph0 empty0 console clean; cumulative 47 comp / 579 visible / 1566 files

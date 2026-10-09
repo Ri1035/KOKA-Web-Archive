@@ -2,6 +2,22 @@
 
 版本号采用 `v主.次`、逢 10 进 1（见 AGENTS.md）。
 
+## v1.7 — 2026-10-09（数据展示·上）
+
+### 新增
+- 收录数据展示组前 11 个组件：Avatar、Badge、Calendar、Card、Carousel、Collapse、Descriptions、Empty、Image、List、Listy（实验组件）
+- 新增第三方依赖 `lunar-typescript`、`@rc-component/image`、`@rc-component/util`、`@rc-component/virtual-list`、`react-infinite-scroll-component`
+
+### 工程
+- Collapse 语义演示相对引用 antd 内部 `theme/internal`；因 `src/antd-source/` 每次收录会整体重建，新增 `scripts/source-overlay/` 覆盖层，由 `sync-source.mjs` 在重建后把 `theme/internal` 的 `useToken` shim 复制到真实相对路径（并计入溯源文件数），全程不改官方 demo
+- 清理 tsconfig 中已失效的根 `.dumi` include（适配层位于 `src/.dumi`）
+
+### 收录统计
+- 组件累计 47 个；新增常规演示 103 个，累计可交互演示 579 个、溯源文件 1566 个
+
+### 验证
+- 构建零警告；11 个组件详情页逐一实测全部渲染、0 占位、0 空预览、控制台干净（含实验组件 Listy）
+
 ## v1.6 — 2026-10-09（数据录入·下）
 
 ### 新增
