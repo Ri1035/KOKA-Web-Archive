@@ -16,7 +16,7 @@
 
 ## v1.2 – v2.0 🚧 分批收录（每批：收录→装依赖→shim→构建→实机验证→发版）
 
-- ⬜ v1.2 通用：FloatButton、Icon、Typography（3）
+- ✅ v1.2 通用：FloatButton、Icon、Typography（3）
 - ⬜ v1.3 布局：Divider、Flex、Grid、Layout、Masonry、Space、Splitter（7）
 - ⬜ v1.4 导航：Anchor、Breadcrumb、Dropdown、Menu、Pagination、Steps、Tabs（7）
 - ⬜ v1.5 数据录入·上：AutoComplete、Checkbox、ColorPicker、Input、InputNumber、Radio、Rate、Slider、Switch（9）
@@ -34,7 +34,7 @@
 
 ## 已知边界
 
-- 全量目标 72 个组件；当前已收录 1 个（Button），其余按上表分版本推进。
+- 全量目标 72 个组件；当前已收录 4 个（Button、FloatButton、Icon、Typography），其余按上表分版本推进。
 - API 与 Token 表暂未页面化，原始中文文档已随各组件收录于 `src/antd-source/<name>/docs/`。
 - 个别依赖官方内部展台/实验能力的 demo 可能降级为「只收录源码」，会在对应版本 CHANGELOG 如实标注，不伪造通过。
 - Cloudflare 与 GitHub 的 Git 自动集成若需账号级授权，需在控制台一次性确认。

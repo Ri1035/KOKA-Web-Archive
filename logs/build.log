@@ -7,3 +7,5 @@
 [2026-10-09T16:01:00+08:00] release v1.0: build passes with zero warnings, tsc --noEmit clean
 [2026-10-09T17:43:17+0800] v1.1 multi-component architecture: tsc + vite build PASS, zero warnings
 [2026-10-09T17:43:17+0800] v1.1 verify: hash router home<->detail works; home 1 comp card; detail 16 demos/129 buttons/0 empty/0 console errors; favicon 200
+[2026-10-09T17:52:38+0800] v1.2 build PASS zero warnings; deps added @dnd-kit/core @dnd-kit/utilities; SemanticPreview shim accepts style
+[2026-10-09T17:52:38+0800] v1.2 verify: float-button 14 / icon 5 / typography 10 demos, placeholders 0, net404 0, console clean; home shows 4 components
