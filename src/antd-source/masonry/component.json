@@ -1,0 +1,112 @@
+{
+  "name": "masonry",
+  "group": "布局",
+  "meta": {
+    "title": "Masonry",
+    "subtitle": "瀑布流",
+    "description": "",
+    "cover": "https://mdn.alipayobjects.com/huamei_iwk9zp/afts/img/A*cELTRrM5HpAAAAAAOGAAAAgAegCCAQ/original"
+  },
+  "docUrl": "https://ant.design/components/masonry-cn",
+  "stats": {
+    "demosTotal": 7,
+    "demosVisible": 5,
+    "demosDebug": 1,
+    "files": 14
+  },
+  "demos": [
+    {
+      "id": "basic",
+      "file": "masonry/demo/basic.tsx",
+      "title": "基础用法",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "基础用法展示。通过 `columns` 设置列数，`gutter` 设置间距。"
+    },
+    {
+      "id": "responsive",
+      "file": "masonry/demo/responsive.tsx",
+      "title": "响应式",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "使用响应式参数来适配不同屏幕宽度。`columns` 可以设置在不同断点下的列数，`gutter` 可以设置不同断点下的间距大小。"
+    },
+    {
+      "id": "image",
+      "file": "masonry/demo/image.tsx",
+      "title": "图片",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "随加载动态调整位置。"
+    },
+    {
+      "id": "dynamic",
+      "file": "masonry/demo/dynamic.tsx",
+      "title": "动态更新",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "展示瀑布流动态更新的效果，配合 `item.column` 固化位置。"
+    },
+    {
+      "id": "style-class",
+      "file": "masonry/demo/style-class.tsx",
+      "title": "自定义语义结构的样式和类",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `classNames` 和 `styles` 传入对象/函数可以自定义 Masonry 的[语义化结构](#semantic-dom)样式。"
+    },
+    {
+      "id": "fresh",
+      "file": "masonry/demo/fresh.tsx",
+      "title": "持续更新",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "通过 `fresh` 持续监听尺寸变化，会有性能损耗。"
+    },
+    {
+      "id": "_semantic",
+      "file": "masonry/demo/_semantic.tsx",
+      "title": "",
+      "version": null,
+      "debug": false,
+      "simplify": true,
+      "rendered": true,
+      "visible": false,
+      "description": ""
+    }
+  ],
+  "files": {
+    "masonry/demo/_semantic.tsx": "c958c4347c4ad7323eae646f11b514b4cd23e30a54701e7159a549d1caf62c37",
+    "masonry/demo/basic.md": "24fb82329bb51471b97f31f952b1383441724fb54429e80b46325074188e7556",
+    "masonry/demo/basic.tsx": "8925ba40b17e8253c3f26760e98eb3b13d9020efea54936d86d6e2c106399039",
+    "masonry/demo/dynamic.md": "f7487ca6a4c844590eecde7fd3d1d0d54fdccf4072e2520819b9f33fe63d504a",
+    "masonry/demo/dynamic.tsx": "3e55d44377a970a96dcd189a3f10555d5fb6f0684580e8f7ba9f9ccac5edffa8",
+    "masonry/demo/fresh.md": "72e8da3f167cea1ae06197f14d2e795d76d4526df88f771fad83ebb8f152c6cc",
+    "masonry/demo/fresh.tsx": "cca591c1f7fdcbae7877f8a897f76190988534e1087f90bb1b65c38dbb5446fd",
+    "masonry/demo/image.md": "e4c02081db5f5e80e7e3744afbb5e12a25b9e10b361eb0de9e7e0916798eafff",
+    "masonry/demo/image.tsx": "1909c4e8674f4dee3cb9168149303702873d3862b4b288ec7469ab78f5a1b0c5",
+    "masonry/demo/responsive.md": "5c44f03dc96be6a8311da71a12e5387d10e514a007a603c2f4464d210575390b",
+    "masonry/demo/responsive.tsx": "47113dad6f8b57704675dcb02d72d25447857e48158596c50e5a1e32b1a5fbf2",
+    "masonry/demo/style-class.md": "ec0efe8db4c051c0bd29f7757a0e9d82e7d61f43483147b3a05960802d311349",
+    "masonry/demo/style-class.tsx": "48a84f5dd99e781444554c13584f4a18b28c033476a9a70366d911e669a9a43e",
+    "masonry/docs/index.zh-CN.md": "c4a710cb898c03c2c9249666a142424191ec39bbd53560eeb6665ed1b4fb326b"
+  }
+}

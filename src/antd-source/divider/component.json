@@ -1,0 +1,151 @@
+{
+  "name": "divider",
+  "group": "布局",
+  "meta": {
+    "title": "Divider",
+    "subtitle": "分割线",
+    "description": "区隔内容的分割线。",
+    "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*7sMiTbzvaDoAAAAAAAAAAAAADrJ8AQ/original"
+  },
+  "docUrl": "https://ant.design/components/divider-cn",
+  "stats": {
+    "demosTotal": 10,
+    "demosVisible": 7,
+    "demosDebug": 2,
+    "files": 20
+  },
+  "demos": [
+    {
+      "id": "horizontal",
+      "file": "divider/demo/horizontal.tsx",
+      "title": "水平分割线",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "默认为水平分割线，可在中间加入文字。"
+    },
+    {
+      "id": "with-text",
+      "file": "divider/demo/with-text.tsx",
+      "title": "带文字的分割线",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "分割线中带有文字，可以用 `titlePlacement` 指定文字位置。"
+    },
+    {
+      "id": "size",
+      "file": "divider/demo/size.tsx",
+      "title": "设置分割线的间距大小",
+      "version": "5.25.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "间距的大小。"
+    },
+    {
+      "id": "plain",
+      "file": "divider/demo/plain.tsx",
+      "title": "分割文字使用正文样式",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "使用 `plain` 可以设置为更轻量的分割文字样式。"
+    },
+    {
+      "id": "vertical",
+      "file": "divider/demo/vertical.tsx",
+      "title": "垂直分割线",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "使用 `orientation=\"vertical\"` 或者 `vertical` 设置为行内的垂直分割线。"
+    },
+    {
+      "id": "customize-style",
+      "file": "divider/demo/customize-style.tsx",
+      "title": "样式自定义",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "测试一些 `style` 修改样式的行为。"
+    },
+    {
+      "id": "component-token",
+      "file": "divider/demo/component-token.tsx",
+      "title": "组件 Token",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "组件 Token Debug."
+    },
+    {
+      "id": "variant",
+      "file": "divider/demo/variant.tsx",
+      "title": "变体",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "分隔线默认为 `solid`（实线）变体。您可以将其更改为 `dashed`（虚线）或 `dotted`（点线）。"
+    },
+    {
+      "id": "style-class",
+      "file": "divider/demo/style-class.tsx",
+      "title": "自定义语义结构的样式和类",
+      "version": "6.0.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `classNames` 和 `styles` 传入对象/函数可以自定义分割线的[语义化结构](#semantic-dom)样式。"
+    },
+    {
+      "id": "_semantic",
+      "file": "divider/demo/_semantic.tsx",
+      "title": "",
+      "version": null,
+      "debug": false,
+      "simplify": true,
+      "rendered": true,
+      "visible": false,
+      "description": ""
+    }
+  ],
+  "files": {
+    "divider/demo/_semantic.tsx": "ffb8aaf7613ee66b19f1219eeb11d26715f3ef6809a19e2991c69d0f04ed0eae",
+    "divider/demo/component-token.md": "e260f4af7b8ae9549c2db827ee6bb1d37c86479413952ac0d5ed54d78eec43bd",
+    "divider/demo/component-token.tsx": "8feb67ab5ba57d7c88b65d5348f3bcdc9204dabe2d25ac5e36639988dd9302e8",
+    "divider/demo/customize-style.md": "4d868d201f2b91b363e3b45b8accb7f2f3064fcd1fcd2fc5d4b68d13c3a9e476",
+    "divider/demo/customize-style.tsx": "e463805f5c268e2ac83efbac7cce6f45dc137f16fac7ac4b9b05f0e96e04a8cb",
+    "divider/demo/horizontal.md": "9164867fd7b41d092f2cb77d3f8a936c63ff0a50b1680d458fabd7a60d242650",
+    "divider/demo/horizontal.tsx": "ab9a49729f3e60423f3e11eaf81dedbe50cbfa67ce4a3676ea2d910424854413",
+    "divider/demo/plain.md": "a6a09e1edddf7a634eabe4476ae1f35728678abc6ef70da727417d9d4e0626c2",
+    "divider/demo/plain.tsx": "f8ef782ecca0522e7f0ab0a8e7bf67b6ba08e114510be4ca8782e975565882d6",
+    "divider/demo/size.md": "30a615923cc5d0a60931ec41ec14ebf308526917e4bc8dc3e7f7d2a25af0c2db",
+    "divider/demo/size.tsx": "c17fb2ece89b0fab87df5b16083f6eb57fd0662e1db1df347ce09ac792c6031f",
+    "divider/demo/style-class.md": "96934f84290878827a0fb4a82e57d0e69ab0a07067799bbe1fca04132a022949",
+    "divider/demo/style-class.tsx": "63b53945ebf674e0985add7e60749c3dd1ae9b6ac6af3e95133451310a554637",
+    "divider/demo/variant.md": "bf932fcc33abfad298d2a73fef0a3a4d4e6cc211e9d756051f0b1b239b842054",
+    "divider/demo/variant.tsx": "83a237d4da81c414ddae9349567bfd1b90a2a8075e324c273099d97ded381890",
+    "divider/demo/vertical.md": "962737a729d5ebaade7923e9928362e6ccac60ec46b7333f2477584ca851dcff",
+    "divider/demo/vertical.tsx": "83dd03db88dd827b4f0e2b5aab46ff2d4ffb39a5b0c12d1d7c7540cf9fdb4152",
+    "divider/demo/with-text.md": "3eacda7d8ffeab51caea7e3a9b473c812094d7127875dec5f5178eab2948d7d0",
+    "divider/demo/with-text.tsx": "5fa4fe45a56817172ef0be9960a61ce9dc8c7a35fc3b406076c9fc18588a5b54",
+    "divider/docs/index.zh-CN.md": "3da33490c6a6ea39b5daa8561255ed0304ec9d18a74ac5fe44410c9c5e22a5b2"
+  }
+}

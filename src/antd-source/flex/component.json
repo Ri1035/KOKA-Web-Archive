@@ -1,0 +1,100 @@
+{
+  "name": "flex",
+  "group": "布局",
+  "meta": {
+    "title": "Flex",
+    "subtitle": "弹性布局",
+    "description": "用于对齐的弹性布局容器。",
+    "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*SMzgSJZE_AwAAAAAAAAAAAAADrJ8AQ/original"
+  },
+  "docUrl": "https://ant.design/components/flex-cn",
+  "stats": {
+    "demosTotal": 6,
+    "demosVisible": 5,
+    "demosDebug": 1,
+    "files": 13
+  },
+  "demos": [
+    {
+      "id": "basic",
+      "file": "flex/demo/basic.tsx",
+      "title": "基本布局",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "最简单的用法。"
+    },
+    {
+      "id": "align",
+      "file": "flex/demo/align.tsx",
+      "title": "对齐方式",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "设置对齐方式。"
+    },
+    {
+      "id": "gap",
+      "file": "flex/demo/gap.tsx",
+      "title": "设置间隙",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "使用 `gap` 设置元素之间的间距，预设了 `small`、`medium`、`large` 三种尺寸，也可以自定义间距。"
+    },
+    {
+      "id": "wrap",
+      "file": "flex/demo/wrap.tsx",
+      "title": "自动换行",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "自动换行。"
+    },
+    {
+      "id": "combination",
+      "file": "flex/demo/combination.tsx",
+      "title": "组合使用",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "嵌套使用，可以实现更复杂的布局。"
+    },
+    {
+      "id": "debug",
+      "file": "flex/demo/debug.tsx",
+      "title": "调试专用",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "调试专用。"
+    }
+  ],
+  "files": {
+    "flex/demo/align.md": "26193a13684046fdb02d08ef257f04df5d54f31ac18f07e09621a0a4cae98a66",
+    "flex/demo/align.tsx": "5f1ba0dd2956d0a2cf96313c77877563f2c287f7127ed8d90224de389144aaee",
+    "flex/demo/basic.md": "0c25e97cc672ebb0c38630e1641533eca2a8f97b93d6ee877eee35a7f7caa5b7",
+    "flex/demo/basic.tsx": "b659c3617b225412758ebc2a089017f6c3328849b80b54ca10958dbaa63ff9dd",
+    "flex/demo/combination.md": "465d5c084417e7468412bbbfce81688748d037b649276a4cc7be0f8a75b9fec7",
+    "flex/demo/combination.tsx": "42a3395657ade48d6a29bd7ff32a301518dd5502b7d9e6fdc743db23c419208d",
+    "flex/demo/debug.md": "d9bf836051d8564c9e13a3c48afecbd9b0a8df8b33d84ae5b4e43905ad708778",
+    "flex/demo/debug.tsx": "154f8c8a07161b56a14cb4c833e9da046e7bce3bbec00e600dadff9015f8823d",
+    "flex/demo/gap.md": "f8b957d1d6452d5fb8a19b17d5d1ac7f89c8e44ce5116f727b638f8c0d1a61a5",
+    "flex/demo/gap.tsx": "c813bf72580c1466b07f0bd92e433838de6ceaaedee725d394dc5a2c5b5abbe5",
+    "flex/demo/wrap.md": "4c9f311cb4c9765a8d35b5966d89e7d890b3968a73a8813e17726b888c2d58c0",
+    "flex/demo/wrap.tsx": "2367ad715ceb9950192344578c5962e4ca7ade30098339488a5f162df31bcfb9",
+    "flex/docs/index.zh-CN.md": "06234e17f50e629c998af093fca95bb8b92dde3f32247cd3af3b680faaa27db8"
+  }
+}

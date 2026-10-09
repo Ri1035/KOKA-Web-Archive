@@ -3,14 +3,14 @@
     "repo": "https://github.com/ant-design/ant-design",
     "docBase": "https://ant.design/components",
     "commit": "699e5b8b1a6a811e35f0cc1426c7f593b1f51a2a",
-    "syncedAt": "2026-10-09T09:48:04.608Z",
+    "syncedAt": "2026-10-09T09:54:44.234Z",
     "license": "MIT"
   },
   "stats": {
-    "components": 4,
-    "demosTotal": 61,
-    "demosVisible": 45,
-    "files": 123
+    "components": 11,
+    "demosTotal": 141,
+    "demosVisible": 106,
+    "files": 284
   },
   "components": [
     {
@@ -64,6 +64,97 @@
       "docUrl": "https://ant.design/components/typography-cn",
       "demosTotal": 15,
       "demosVisible": 10
+    },
+    {
+      "name": "divider",
+      "group": "布局",
+      "batch": 2,
+      "version": "v1.3",
+      "title": "Divider",
+      "subtitle": "分割线",
+      "description": "区隔内容的分割线。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*7sMiTbzvaDoAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/divider-cn",
+      "demosTotal": 10,
+      "demosVisible": 7
+    },
+    {
+      "name": "flex",
+      "group": "布局",
+      "batch": 2,
+      "version": "v1.3",
+      "title": "Flex",
+      "subtitle": "弹性布局",
+      "description": "用于对齐的弹性布局容器。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*SMzgSJZE_AwAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/flex-cn",
+      "demosTotal": 6,
+      "demosVisible": 5
+    },
+    {
+      "name": "grid",
+      "group": "布局",
+      "batch": 2,
+      "version": "v1.3",
+      "title": "Grid",
+      "subtitle": "栅格",
+      "description": "24 栅格系统。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*mfJeS6cqZrEAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/grid-cn",
+      "demosTotal": 13,
+      "demosVisible": 13
+    },
+    {
+      "name": "layout",
+      "group": "布局",
+      "batch": 2,
+      "version": "v1.3",
+      "title": "Layout",
+      "subtitle": "布局",
+      "description": "协助进行页面级整体布局。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*4i58ToAcxaYAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/layout-cn",
+      "demosTotal": 13,
+      "demosVisible": 10
+    },
+    {
+      "name": "masonry",
+      "group": "布局",
+      "batch": 2,
+      "version": "v1.3",
+      "title": "Masonry",
+      "subtitle": "瀑布流",
+      "description": "",
+      "cover": "https://mdn.alipayobjects.com/huamei_iwk9zp/afts/img/A*cELTRrM5HpAAAAAAOGAAAAgAegCCAQ/original",
+      "docUrl": "https://ant.design/components/masonry-cn",
+      "demosTotal": 7,
+      "demosVisible": 5
+    },
+    {
+      "name": "space",
+      "group": "布局",
+      "batch": 2,
+      "version": "v1.3",
+      "title": "Space",
+      "subtitle": "间距",
+      "description": "设置组件之间的间距。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*ZiJ3SbOH9SUAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/space-cn",
+      "demosTotal": 16,
+      "demosVisible": 10
+    },
+    {
+      "name": "splitter",
+      "group": "布局",
+      "batch": 2,
+      "version": "v1.3",
+      "title": "Splitter",
+      "subtitle": "分隔面板",
+      "description": "自由切分指定区域",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*f0SISaETY0wAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/splitter-cn",
+      "demosTotal": 15,
+      "demosVisible": 11
     }
   ]
 }

@@ -32,49 +32,49 @@
     "group": "布局",
     "batch": 2,
     "version": "v1.3",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "flex",
     "group": "布局",
     "batch": 2,
     "version": "v1.3",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "grid",
     "group": "布局",
     "batch": 2,
     "version": "v1.3",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "layout",
     "group": "布局",
     "batch": 2,
     "version": "v1.3",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "masonry",
     "group": "布局",
     "batch": 2,
     "version": "v1.3",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "space",
     "group": "布局",
     "batch": 2,
     "version": "v1.3",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "splitter",
     "group": "布局",
     "batch": 2,
     "version": "v1.3",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "anchor",

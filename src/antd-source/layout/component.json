@@ -1,0 +1,190 @@
+{
+  "name": "layout",
+  "group": "布局",
+  "meta": {
+    "title": "Layout",
+    "subtitle": "布局",
+    "description": "协助进行页面级整体布局。",
+    "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*4i58ToAcxaYAAAAAAAAAAAAADrJ8AQ/original"
+  },
+  "docUrl": "https://ant.design/components/layout-cn",
+  "stats": {
+    "demosTotal": 13,
+    "demosVisible": 10,
+    "demosDebug": 2,
+    "files": 26
+  },
+  "demos": [
+    {
+      "id": "basic",
+      "file": "layout/demo/basic.tsx",
+      "title": "基本结构",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "典型的页面布局。"
+    },
+    {
+      "id": "top",
+      "file": "layout/demo/top.tsx",
+      "title": "上中下布局",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "最基本的『上-中-下』布局。\n\n一般主导航放置于页面的顶端，从左自右依次为：logo、一级导航项、辅助菜单（用户、设置、通知等）。通常将内容放在固定尺寸（例如：1200px）内，整个页面排版稳定，不受用户终端显示器影响；上下级的结构符合用户上下浏览的习惯，也是较为经典的网站导航模式。页面上下切分的方式提高了主工作区域的信息展示效率，但在纵向空间上会有一些牺牲。此外，由于导航栏水平空间的限制，不适合那些一级导航项很多的信息结构。"
+    },
+    {
+      "id": "top-side",
+      "file": "layout/demo/top-side.tsx",
+      "title": "顶部-侧边布局",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "拥有顶部导航及侧边栏的页面，多用于展示类网站。"
+    },
+    {
+      "id": "top-side-2",
+      "file": "layout/demo/top-side-2.tsx",
+      "title": "顶部-侧边布局-通栏",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "同样拥有顶部导航及侧边栏，区别是两边未留边距，多用于应用型的网站。"
+    },
+    {
+      "id": "side",
+      "file": "layout/demo/side.tsx",
+      "title": "侧边布局",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "侧边两列式布局。页面横向空间有限时，侧边导航可收起。\n\n侧边导航在页面布局上采用的是左右的结构，一般主导航放置于页面的左侧固定位置，辅助菜单放置于工作区顶部。内容根据浏览器终端进行自适应，能提高横向空间的使用率，但是整个页面排版不稳定。侧边导航的模式层级扩展性强，一、二、三级导航项目可以更为顺畅且具关联性的被展示，同时侧边导航可以固定，使得用户在操作和浏览中可以快速的定位和切换当前位置，有很高的操作效率。但这类导航横向页面内容的空间会被牺牲一部分。\n\n> 🛎️ 想要 3 分钟实现？试试 [ProLayout](https://procomponents.ant.design/components/layout)！"
+    },
+    {
+      "id": "custom-trigger",
+      "file": "layout/demo/custom-trigger.tsx",
+      "title": "自定义触发器",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "要使用自定义触发器，可以设置 `trigger={null}` 来隐藏默认设定。"
+    },
+    {
+      "id": "collapsible-overlay",
+      "file": "layout/demo/collapsible-overlay.tsx",
+      "title": "折叠覆盖布局",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过贴附在 Sider 边缘的自定义触发器控制收起展开。展开后的 Sider 可以通过业务样式脱离文档流并覆盖内容，避免挤压内容区域。"
+    },
+    {
+      "id": "responsive",
+      "file": "layout/demo/responsive.tsx",
+      "title": "响应式布局",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "Layout.Sider 支持响应式布局。\n\n> 说明：配置 `breakpoint` 属性即生效，视窗宽度小于 `breakpoint` 时 Sider 缩小为 `collapsedWidth` 宽度，若将 `collapsedWidth` 设置为 0，会出现特殊 trigger。"
+    },
+    {
+      "id": "fixed",
+      "file": "layout/demo/fixed.tsx",
+      "title": "固定头部",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "一般用于固定顶部导航，方便页面切换。"
+    },
+    {
+      "id": "fixed-sider",
+      "file": "layout/demo/fixed-sider.tsx",
+      "title": "固定侧边栏",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "当内容较长时，使用固定侧边栏可以提供更好的体验。"
+    },
+    {
+      "id": "custom-trigger-debug",
+      "file": "layout/demo/custom-trigger-debug.tsx",
+      "title": "自定义触发器 Debug",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "修改内容前，请尝试此 Demo 查看样式是否抖动。"
+    },
+    {
+      "id": "component-token",
+      "file": "layout/demo/component-token.tsx",
+      "title": "组件 Token",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "组件 Token"
+    },
+    {
+      "id": "_semantic",
+      "file": "layout/demo/_semantic.tsx",
+      "title": "",
+      "version": null,
+      "debug": false,
+      "simplify": true,
+      "rendered": true,
+      "visible": false,
+      "description": ""
+    }
+  ],
+  "files": {
+    "layout/demo/_semantic.tsx": "87e4a7ad6e725d396f962e0cc0f1fb77d72ff364328edc7b73b6c852cf25ae77",
+    "layout/demo/basic.md": "b3bce872a6bea07e98e4b9866e5ce40d38be1d59524a0270b9ee09bdab36ab21",
+    "layout/demo/basic.tsx": "05725cf50671448a998587158ca177484bb570128072a633b97b41d46955d6cb",
+    "layout/demo/collapsible-overlay.md": "3711c31b19857591ad81d1c0894a1b5a6a8f84d8ce00ff06b4fb9eae3db2b068",
+    "layout/demo/collapsible-overlay.tsx": "30c89d676ba069dbd8d04f7c2f14ca5eb67a8135bf09a84719f132b78aba7324",
+    "layout/demo/component-token.md": "26358e763eee63877d8bee35d069d1910d2763d0af844fc4f8f659af73324e8c",
+    "layout/demo/component-token.tsx": "7c702def590194f8a0764eec590049b5ed78afd30dd23cc9ab97d2a8a19badf3",
+    "layout/demo/custom-trigger-debug.md": "4349eeac08147536d28dbd401c9d7230e12b3846698f74f6cd50602be1d1418b",
+    "layout/demo/custom-trigger-debug.tsx": "6a4c1454619ea3823d48943145d3b43f8fd75306d41965118a5b7640db2e73a1",
+    "layout/demo/custom-trigger.md": "321cc2b50c7863ed32c5473dd00b71c8083c737c49578e4601aa3ebd36791155",
+    "layout/demo/custom-trigger.tsx": "db63549247c125fe18ef7478b7ea057293af4760b93e516ee71450c20f8dc7f2",
+    "layout/demo/fixed-sider.md": "624fcf15522853c1688f3a71cc1dc558875b1547c06129106a23f1e66ca61738",
+    "layout/demo/fixed-sider.tsx": "80636811156068c2aa46d4ab5890823a2fba4357c3e52e22148feef9d5c073e9",
+    "layout/demo/fixed.md": "5df830f678cc43f138b6b91a0a3840cab96eb4fc2c2c80270f629493c7c8b2fd",
+    "layout/demo/fixed.tsx": "1dacb1ea7e1be4c90ea4c6044121f731b67a82524371958b5a7f9cac712a85e6",
+    "layout/demo/responsive.md": "5654172f315c4621333c3741f1416fe1c20986fd591eee851f1da01ecfd21766",
+    "layout/demo/responsive.tsx": "03f4080addb2ca273a146f998f2b7fa0ec2ed1a5e829948d6788b8c1b34b32cb",
+    "layout/demo/side.md": "72f496fcf0e3e6755d41dcce040eb5123bae187295885b0d1b8fa3a1658a5885",
+    "layout/demo/side.tsx": "ca81e9ef606878fd190494ac6d2087e66e4838d47d8096d98711884aa773254d",
+    "layout/demo/top-side-2.md": "983763bb8cb60e620323e468338f6c85bdbbfdb36a5dcd794f00631757054849",
+    "layout/demo/top-side-2.tsx": "37de35489ca2fde6556963f2548dda3037606d7420ffec6a428c0f54252bba37",
+    "layout/demo/top-side.md": "02edb4bfa11a3213c2c0fb581af51ef2670bb1d7ff49b7fdcc8ea7e8896242a2",
+    "layout/demo/top-side.tsx": "e828790833ad6061b434961bc41ac752aff0a9a7a2482d822493c0f67451e3b0",
+    "layout/demo/top.md": "13afa29448125506ec01cffe431ab5e4b6af27e7fb158f8a2cb8d4d8af94b7ba",
+    "layout/demo/top.tsx": "75f2d95352854d444c92e8a6a5946acd5a36a294c7d5e8105a5ee0c665a583c4",
+    "layout/docs/index.zh-CN.md": "0c3dc9f860bddd667c127aa3033b240932ab291bd1654a053f9b8b5694822baf"
+  }
+}

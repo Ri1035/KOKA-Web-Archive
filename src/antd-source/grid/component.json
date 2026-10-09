@@ -1,0 +1,191 @@
+{
+  "name": "grid",
+  "group": "布局",
+  "meta": {
+    "title": "Grid",
+    "subtitle": "栅格",
+    "description": "24 栅格系统。",
+    "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*mfJeS6cqZrEAAAAAAAAAAAAADrJ8AQ/original"
+  },
+  "docUrl": "https://ant.design/components/grid-cn",
+  "stats": {
+    "demosTotal": 13,
+    "demosVisible": 13,
+    "demosDebug": 0,
+    "files": 27
+  },
+  "demos": [
+    {
+      "id": "basic",
+      "file": "grid/demo/basic.tsx",
+      "title": "基础栅格",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "从堆叠到水平排列。\n\n使用单一的一组 `Row` 和 `Col` 栅格组件，就可以创建一个基本的栅格系统，所有列（Col）必须放在 `Row` 内。"
+    },
+    {
+      "id": "gutter",
+      "file": "grid/demo/gutter.tsx",
+      "title": "区块间隔",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "栅格常常需要和间隔进行配合，你可以使用 `Row` 的 `gutter` 属性，我们推荐使用 `(16+8n)px` 作为栅格间隔(n 是自然数)。\n\n如果要支持响应式，可以写成 `{ xs: 8, sm: 16, md: 24, lg: 32 }`。\n\n如果需要垂直间距，可以写成数组形式 `[水平间距, 垂直间距]` `[16, { xs: 8, sm: 16, md: 24, lg: 32 }]`。\n\n`Row` 的 `gutter` 属性可以设置为[字符串CSS单位](https://developer.mozilla.org/zh-CN/docs/Web/CSS/CSS_Values_and_Units)，例如：`px`、`rem`、`vw`、`vh` 等。\n\n> 数组形式垂直间距在 `3.24.0` 之后支持。string 类型在 `5.28.0` 之后支持。"
+    },
+    {
+      "id": "offset",
+      "file": "grid/demo/offset.tsx",
+      "title": "左右偏移",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "列偏移。\n\n使用 `offset` 可以将列向右侧偏。例如，`offset={4}` 将元素向右侧偏移了 4 个列（column）的宽度。"
+    },
+    {
+      "id": "sort",
+      "file": "grid/demo/sort.tsx",
+      "title": "栅格排序",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "列排序。\n\n通过使用 `push` 和 `pull` 类就可以很容易的改变列（column）的顺序。"
+    },
+    {
+      "id": "flex",
+      "file": "grid/demo/flex.tsx",
+      "title": "排版",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "布局基础。\n\n子元素根据不同的值 `start`、`center`、`end`、`space-between`、`space-around` 和 `space-evenly`，分别定义其在父节点里面的排版方式。"
+    },
+    {
+      "id": "flex-align",
+      "file": "grid/demo/flex-align.tsx",
+      "title": "对齐",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "子元素垂直对齐。"
+    },
+    {
+      "id": "flex-order",
+      "file": "grid/demo/flex-order.tsx",
+      "title": "排序",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `order` 来改变元素的排序。"
+    },
+    {
+      "id": "flex-stretch",
+      "file": "grid/demo/flex-stretch.tsx",
+      "title": "Flex 填充",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "Col 提供 `flex` 属性以支持填充。"
+    },
+    {
+      "id": "responsive",
+      "file": "grid/demo/responsive.tsx",
+      "title": "响应式布局",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "参照 Bootstrap 的 [响应式设计](http://getbootstrap.com/css/#grid-media-queries)，预设七个响应尺寸：`xs` `sm` `md` `lg` `xl` `xxl` `xxxl`。"
+    },
+    {
+      "id": "responsive-flex",
+      "file": "grid/demo/responsive-flex.tsx",
+      "title": "Flex 响应式布局",
+      "version": "5.14.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "支持更灵活的响应式下的任意 flex 比例，该功能需要浏览器支持 CSS Variables。"
+    },
+    {
+      "id": "responsive-more",
+      "file": "grid/demo/responsive-more.tsx",
+      "title": "其他属性的响应式",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "`span` `pull` `push` `offset` `order` 属性可以通过内嵌到 `xs` `sm` `md` `lg` `xl` `xxl` 属性中来使用。\n\n其中 `xs={6}` 相当于 `xs={{ span: 6 }}`。"
+    },
+    {
+      "id": "playground",
+      "file": "grid/demo/playground.tsx",
+      "title": "栅格配置器",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "可以简单配置几种等分栅格和间距。"
+    },
+    {
+      "id": "useBreakpoint",
+      "file": "grid/demo/useBreakpoint.tsx",
+      "title": "useBreakpoint Hook",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "使用 `useBreakpoint` Hook 个性化布局，其中 `xs` 仅当满足最小宽度时生效。"
+    }
+  ],
+  "files": {
+    "grid/demo/basic.md": "1a2076593679439402a78c5204bbde4cd7c4a97b2bc37b3fbf6f7dec6fe194bf",
+    "grid/demo/basic.tsx": "e98ab97608efdf29292c2e03fd0d6669bb7f37eebc59ec86848d27e232836ad3",
+    "grid/demo/flex-align.md": "3c63027de76eba76f435ca6d1fe14a496e08fc91fa585be7b4524c7bc229b434",
+    "grid/demo/flex-align.tsx": "ccf33ad7cc78d5373b5f70616b50391d09393416d1ce1fe23eacfc8926977f17",
+    "grid/demo/flex-order.md": "1c9ff479b01d32f187ba0422991023c9f11bf28617691599cc191dd1f2e5ca33",
+    "grid/demo/flex-order.tsx": "6593069d5f191138dec7e89eb74e304e1c30be43ac3217122054544723e0eb7d",
+    "grid/demo/flex-stretch.md": "0fd0bed38726bcb39bdc429c8c586bbb12bc65556d4b972fa5ac3b1e58998393",
+    "grid/demo/flex-stretch.tsx": "481ef1dc936395c0b59d46edfbfa3326bf06405e249f5d294d625fbb6ac609f8",
+    "grid/demo/flex.md": "7978661574fc10eb5f510ea706fb8576072ce8661aafc85ad5ebafbe20654cdf",
+    "grid/demo/flex.tsx": "9a8ce0aee7fc1526f0fa37d29949ff66c415c807c1cf410e29940e15150d6168",
+    "grid/demo/gutter.md": "2fee16f79c81eef3bd2123b5631f9bf8d644e6c4d4e233ed48bd43ebd02833d8",
+    "grid/demo/gutter.tsx": "ad037e9db3482e142942b46e1b668b365b78eb9b6aef7e83037976c079d50c42",
+    "grid/demo/offset.md": "478fd90a9dd931c20520f9f1023bf8a084522dd8a463e75e5a581017d4857aae",
+    "grid/demo/offset.tsx": "574b5bac00059404be0f1c4f059ebcd4a7a1790dc075957524fd969dbff8dbea",
+    "grid/demo/playground.md": "f417970d7b75252fd00a3070249ec007c7ba14161c9bf7e69717a954e39a2659",
+    "grid/demo/playground.tsx": "6081f1d933d324dfabd2c2dd90739e55ea27c4bf48e9aaa7c692ea3a0cc41880",
+    "grid/demo/responsive-flex.md": "68cff40c1cd5c42c744ae37e25cb8422393dbae154aa71a7c73f4337e952e4a4",
+    "grid/demo/responsive-flex.tsx": "6e9180df938c5ba1b3c9701d1a1894e11420e9d42acfc373507f029574537ad2",
+    "grid/demo/responsive-more.md": "bf5f9a6f455e2749a26ba45b04d0f275876eb691e035fe1d9eaf648038263f87",
+    "grid/demo/responsive-more.tsx": "5933b2d9a1e4df5872ccb310eef1c44d9abd233dd54200772bda678ef37e7a69",
+    "grid/demo/responsive.md": "22ae79092edddfbcdd4cd95f95cc47d0ea011bd47f51497d41ca03811726c65d",
+    "grid/demo/responsive.tsx": "3305e380bdb2b7b54222f9145b2834ce250c2251eafbe88dbd415a41c3389dd3",
+    "grid/demo/sort.md": "2e2e8708becf6d01595598bf5fc8efb8408c78c52d8ca7641d3ea75a02c8dea4",
+    "grid/demo/sort.tsx": "824ac7b8c8e7863ab63ba65cae7940a99cdd6c05489ac71c5e61a4b480d3f594",
+    "grid/demo/useBreakpoint.md": "874889dbd5e3e1680ec624c51a321d14933a6ba216c29ba67adfd2d141f3ef89",
+    "grid/demo/useBreakpoint.tsx": "b8f971cb89a8324d7f8a3a47cb100ad35f1687c59649a1957b2e6b9b24d2a831",
+    "grid/docs/index.zh-CN.md": "92ec5da463bd5e88fd55cb16516ef86eb40461b1836efb4cb265268ba2e2b9ae"
+  }
+}
