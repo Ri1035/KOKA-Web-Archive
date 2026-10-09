@@ -1,0 +1,139 @@
+{
+  "name": "rate",
+  "group": "数据录入",
+  "meta": {
+    "title": "Rate",
+    "subtitle": "评分",
+    "description": "用于对事物进行评分操作。",
+    "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*oyOcTrB12_YAAAAAAAAAAAAADrJ8AQ/original"
+  },
+  "docUrl": "https://ant.design/components/rate-cn",
+  "stats": {
+    "demosTotal": 9,
+    "demosVisible": 8,
+    "demosDebug": 1,
+    "files": 19
+  },
+  "demos": [
+    {
+      "id": "basic",
+      "file": "rate/demo/basic.tsx",
+      "title": "基本",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "最简单的用法。"
+    },
+    {
+      "id": "size",
+      "file": "rate/demo/size.tsx",
+      "title": "尺寸",
+      "version": "6.0.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "三种尺寸。"
+    },
+    {
+      "id": "half",
+      "file": "rate/demo/half.tsx",
+      "title": "半星",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "支持选中半星。"
+    },
+    {
+      "id": "text",
+      "file": "rate/demo/text.tsx",
+      "title": "文案展现",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "给评分组件加上文案展示。"
+    },
+    {
+      "id": "disabled",
+      "file": "rate/demo/disabled.tsx",
+      "title": "只读",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "只读，无法进行鼠标交互。"
+    },
+    {
+      "id": "clear",
+      "file": "rate/demo/clear.tsx",
+      "title": "清除",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "支持允许或者禁用清除。"
+    },
+    {
+      "id": "character",
+      "file": "rate/demo/character.tsx",
+      "title": "其他字符",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "可以将星星替换为其他字符，比如字母，数字，字体图标甚至中文。"
+    },
+    {
+      "id": "character-function",
+      "file": "rate/demo/character-function.tsx",
+      "title": "自定义字符",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "可以使用 `(RateProps) => ReactNode` 的方式自定义每一个字符。"
+    },
+    {
+      "id": "component-token",
+      "file": "rate/demo/component-token.tsx",
+      "title": "组件 Token",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "调试使用。"
+    }
+  ],
+  "files": {
+    "rate/demo/basic.md": "a0ecbbf72f8bd2c2bacbc16092c3e38b2bc76dea47ba42092b94587305292a70",
+    "rate/demo/basic.tsx": "1e310cd32cce6d4b8f50f7876948bc1754ccd81a9eae9a58aa59df3bbcea6653",
+    "rate/demo/character-function.md": "b26a23c6a804397ef668e7b9983cbee09696bea481a5051229780dba5b6cb342",
+    "rate/demo/character-function.tsx": "7131f05ec038506f534847dcf9ffb875fb8bbe687e8e1f0ce3cdf58850cbbbe2",
+    "rate/demo/character.md": "ad077cd12834d356ab617013e5fb07cc7b3dee820a0404c0be6b348ac0b6872f",
+    "rate/demo/character.tsx": "9ceb59f5b5af8c9246ac99014f7ea0528df7f55c44421dade6b6916dbd9d0053",
+    "rate/demo/clear.md": "787059dfcc216646c2922ef1b8b7602c799f5ae5dadff4baaac0da5acd4533d6",
+    "rate/demo/clear.tsx": "41735ec0abe17942502a2ea771c34ce5eca7bbdd454ca5a831c7ebe7e0d684ab",
+    "rate/demo/component-token.md": "d96aa26542df20e73758ebb73f8565f41f436c5a2f480e7e199fd1c5c696d396",
+    "rate/demo/component-token.tsx": "96ebc09e55d8e78e021e03f45a6dc67e275f89a83b3bbbee453f33ff435475a3",
+    "rate/demo/disabled.md": "fdf835f3ee32b8a9d2068c4e0b816352367e3a8775fd4b41e7842bdb2ebbc02b",
+    "rate/demo/disabled.tsx": "f480d3e8bc22efe3ba65bbdc0dc778b4216563e542b830a169bbdc53afdd602a",
+    "rate/demo/half.md": "b8a787d16caeac8ec0a9f891d2ccbbd0d1a4fee586ed469fce04f600c6992126",
+    "rate/demo/half.tsx": "27a7d63358c0857ff5bd89566f613336aa28e43dc1d74178be64d40e6c8c11e0",
+    "rate/demo/size.md": "fa51826181c93ee2bac8fa8609261c0951a3d4198a5e280b296378fedc261502",
+    "rate/demo/size.tsx": "ad94f6693f46769a4f47dc2374b49aed92b77c1dbd2a544dcf0021c053bf1233",
+    "rate/demo/text.md": "3328b3cd3018e44d27529880b75a9b0ab223eddb1a0fb4dfdee80a53be2489ca",
+    "rate/demo/text.tsx": "69453fef49aa092f356be4facf416181f32693193d9a7f5911a7c157bdc2a58f",
+    "rate/docs/index.zh-CN.md": "67723c0c1eb5d615c8a2b4a2f55cfd15e5a9543701fcee4959368a75848b6340"
+  }
+}

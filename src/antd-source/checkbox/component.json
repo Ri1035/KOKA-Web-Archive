@@ -1,0 +1,177 @@
+{
+  "name": "checkbox",
+  "group": "数据录入",
+  "meta": {
+    "title": "Checkbox",
+    "subtitle": "多选框",
+    "description": "收集用户的多项选择。",
+    "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*DzgiRbW3khIAAAAAAAAAAAAADrJ8AQ/original"
+  },
+  "docUrl": "https://ant.design/components/checkbox-cn",
+  "stats": {
+    "demosTotal": 12,
+    "demosVisible": 7,
+    "demosDebug": 4,
+    "files": 24
+  },
+  "demos": [
+    {
+      "id": "basic",
+      "file": "checkbox/demo/basic.tsx",
+      "title": "基本用法",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "简单的 checkbox。"
+    },
+    {
+      "id": "disabled",
+      "file": "checkbox/demo/disabled.tsx",
+      "title": "不可用",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "checkbox 不可用。"
+    },
+    {
+      "id": "controller",
+      "file": "checkbox/demo/controller.tsx",
+      "title": "受控的 Checkbox",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "联动 checkbox。"
+    },
+    {
+      "id": "group",
+      "file": "checkbox/demo/group.tsx",
+      "title": "Checkbox 组",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "方便的从数组生成 Checkbox 组。"
+    },
+    {
+      "id": "check-all",
+      "file": "checkbox/demo/check-all.tsx",
+      "title": "全选",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "在实现全选效果时，你可能会用到 `indeterminate` 属性。"
+    },
+    {
+      "id": "layout",
+      "file": "checkbox/demo/layout.tsx",
+      "title": "布局",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "Checkbox.Group 内嵌 Checkbox 并与 Grid 组件一起使用，可以实现灵活的布局。"
+    },
+    {
+      "id": "style-class",
+      "file": "checkbox/demo/style-class.tsx",
+      "title": "自定义语义结构的样式和类",
+      "version": "6.0.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `classNames` 和 `styles` 传入对象/函数可以自定义 Checkbox 的[语义化结构](#semantic-dom)样式。"
+    },
+    {
+      "id": "debug-line",
+      "file": "checkbox/demo/debug-line.tsx",
+      "title": "同行布局",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "同行布局"
+    },
+    {
+      "id": "debug-disable-popover",
+      "file": "checkbox/demo/debug-disable-popover.tsx",
+      "title": "禁用下的 Tooltip",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "禁用时鼠标进入、离开触发 Tooltip"
+    },
+    {
+      "id": "debug-group-width",
+      "file": "checkbox/demo/debug-group-width.tsx",
+      "title": "Group 内勾选框等宽",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "Group 内勾选框等宽：窄容器下长文案换行时，方框仍应对齐。"
+    },
+    {
+      "id": "custom-line-width",
+      "file": "checkbox/demo/custom-line-width.tsx",
+      "title": "自定义 lineWidth",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "测试自定义 lineWidth 的情况：https://github.com/ant-design/ant-design/issues/46307"
+    },
+    {
+      "id": "_semantic",
+      "file": "checkbox/demo/_semantic.tsx",
+      "title": "",
+      "version": null,
+      "debug": false,
+      "simplify": true,
+      "rendered": true,
+      "visible": false,
+      "description": ""
+    }
+  ],
+  "files": {
+    "checkbox/demo/_semantic.tsx": "39f35e04c5c5d95ce78cd4896c44df158daf06e1d1991f96edd02c520022087d",
+    "checkbox/demo/basic.md": "e1b5667316668eae510e61cbe59f5cd4781b13fbef765ae8e451708f063e3413",
+    "checkbox/demo/basic.tsx": "6bd2b0c7822d9359dba63709af051aae4c796ab17aa5666a6899c18f22524208",
+    "checkbox/demo/check-all.md": "c00cbe4a460a22fcc1d93894927443cbfcfe380812703321446cc6db8213e4f6",
+    "checkbox/demo/check-all.tsx": "6b18aa4da613f82833adcae4e4074a52d94f34706c2512077a95e9f1b0154432",
+    "checkbox/demo/controller.md": "df1df8ea5e06d8343637c8a3d7dfa9ddab062d087ade6bd3f3925d9e60217bba",
+    "checkbox/demo/controller.tsx": "8e1af3ea7b16e05222e8816720783977debdc56d4f385bc8e0a60a560ac319d2",
+    "checkbox/demo/custom-line-width.md": "68439a2b8daddb4ff1749cf47a91b8b2a50b3088626183196cabf6b5ff12b6c2",
+    "checkbox/demo/custom-line-width.tsx": "e7a8377809f8e81b940d47eff0ddd081688fea9c7329a8ff0b480b2a8b75f273",
+    "checkbox/demo/debug-disable-popover.md": "15d7db8b03d98ecd01b174535a484774ed6319d1087a38dab00758ad9696f08d",
+    "checkbox/demo/debug-disable-popover.tsx": "e655351a548f9a854821fa2da9c4434028029d2c52732b4c8bdf121d77ddf2ea",
+    "checkbox/demo/debug-group-width.md": "32deb15357880fb04ba739663318767b56492aa8214ac77cc2c4b2c3c578c1e9",
+    "checkbox/demo/debug-group-width.tsx": "c89caf71920e7c6a3fc6ae0801609f0955fc7fda4591535bc3d15574be7540a3",
+    "checkbox/demo/debug-line.md": "93fe6329d771d88a915a83faa60fa4f735c2b0fce6c0c5aa32ef8e350cf87bff",
+    "checkbox/demo/debug-line.tsx": "dcf86b899a5645ea89780b4ced65b6563da721c2a8d38f029a780b1ce7f8bee7",
+    "checkbox/demo/disabled.md": "1fd37cceeb627baab73ea9ae2643f1b2815522a1b784e431178d497f367c230e",
+    "checkbox/demo/disabled.tsx": "eaacde2f2e0877c5127ae8bb57ff4c9e14ba241a3275353e76c5a4f1290a22fe",
+    "checkbox/demo/group.md": "2fac5597a508e55c8cc71778c0f3f9c0c173d657158fc2e101e92437dde04cba",
+    "checkbox/demo/group.tsx": "20d2134ddacf39cbfc8fc43042c8600d7130f3fc75b59f8fc4648ca7527f246c",
+    "checkbox/demo/layout.md": "a4c31faa0b9e60105316db85dd89e7bc0df043c54da70c2a1da3df4279a649a8",
+    "checkbox/demo/layout.tsx": "44ef4cf5cc5c416dd401cd273f83c775ca3eb6756e3cb7fd782980dc3c8a675e",
+    "checkbox/demo/style-class.md": "73584f30bbd89e927bb2164e21214e5b28bfc9de0b6b22d84871ef86c587a1ce",
+    "checkbox/demo/style-class.tsx": "fd8fc24a2eae1a0d713ac3f8bc5e9f7c6b30893fa6b78eeabbf834a0ac8760a0",
+    "checkbox/docs/index.zh-CN.md": "b786aa7ea46027bb5554356a92fdc4f2efc525b7b32c2c8ecf9f54f8d6085f61"
+  }
+}

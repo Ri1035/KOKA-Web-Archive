@@ -3,14 +3,14 @@
     "repo": "https://github.com/ant-design/ant-design",
     "docBase": "https://ant.design/components",
     "commit": "699e5b8b1a6a811e35f0cc1426c7f593b1f51a2a",
-    "syncedAt": "2026-10-09T10:02:52.365Z",
+    "syncedAt": "2026-10-09T10:16:49.844Z",
     "license": "MIT"
   },
   "stats": {
-    "components": 18,
-    "demosTotal": 265,
-    "demosVisible": 193,
-    "files": 530
+    "components": 27,
+    "demosTotal": 415,
+    "demosVisible": 295,
+    "files": 827
   },
   "components": [
     {
@@ -246,6 +246,123 @@
       "docUrl": "https://ant.design/components/tabs-cn",
       "demosTotal": 21,
       "demosVisible": 16
+    },
+    {
+      "name": "auto-complete",
+      "group": "数据录入",
+      "batch": 4,
+      "version": "v1.5",
+      "title": "AutoComplete",
+      "subtitle": "自动完成",
+      "description": "输入框自动完成功能。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*g8THS4NpV6sAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/auto-complete-cn",
+      "demosTotal": 18,
+      "demosVisible": 10
+    },
+    {
+      "name": "checkbox",
+      "group": "数据录入",
+      "batch": 4,
+      "version": "v1.5",
+      "title": "Checkbox",
+      "subtitle": "多选框",
+      "description": "收集用户的多项选择。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*DzgiRbW3khIAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/checkbox-cn",
+      "demosTotal": 12,
+      "demosVisible": 7
+    },
+    {
+      "name": "color-picker",
+      "group": "数据录入",
+      "batch": 4,
+      "version": "v1.5",
+      "title": "ColorPicker",
+      "subtitle": "颜色选择器",
+      "description": "用于选择颜色。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*PpY4RYNM8UcAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/color-picker-cn",
+      "demosTotal": 17,
+      "demosVisible": 14
+    },
+    {
+      "name": "input",
+      "group": "数据录入",
+      "batch": 4,
+      "version": "v1.5",
+      "title": "Input",
+      "subtitle": "输入框",
+      "description": "通过鼠标或键盘输入内容，是最基础的表单域的包装。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*Y3R0RowXHlAAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/input-cn",
+      "demosTotal": 31,
+      "demosVisible": 18
+    },
+    {
+      "name": "input-number",
+      "group": "数据录入",
+      "batch": 4,
+      "version": "v1.5",
+      "title": "InputNumber",
+      "subtitle": "数字输入框",
+      "description": "通过鼠标或键盘，输入范围内的数值。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*JvWbSYhuNlIAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/input-number-cn",
+      "demosTotal": 22,
+      "demosVisible": 14
+    },
+    {
+      "name": "radio",
+      "group": "数据录入",
+      "batch": 4,
+      "version": "v1.5",
+      "title": "Radio",
+      "subtitle": "单选框",
+      "description": "用于在多个备选项中选中单个状态。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*mrPVRope68wAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/radio-cn",
+      "demosTotal": 17,
+      "demosVisible": 11
+    },
+    {
+      "name": "rate",
+      "group": "数据录入",
+      "batch": 4,
+      "version": "v1.5",
+      "title": "Rate",
+      "subtitle": "评分",
+      "description": "用于对事物进行评分操作。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*oyOcTrB12_YAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/rate-cn",
+      "demosTotal": 9,
+      "demosVisible": 8
+    },
+    {
+      "name": "slider",
+      "group": "数据录入",
+      "batch": 4,
+      "version": "v1.5",
+      "title": "Slider",
+      "subtitle": "滑动输入条",
+      "description": "滑动型输入器，展示当前值和可选范围。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*_4heQaUrFn4AAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/slider-cn",
+      "demosTotal": 16,
+      "demosVisible": 14
+    },
+    {
+      "name": "switch",
+      "group": "数据录入",
+      "batch": 4,
+      "version": "v1.5",
+      "title": "Switch",
+      "subtitle": "开关",
+      "description": "使用开关切换两种状态之间。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*rtArRpBNDZcAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/switch-cn",
+      "demosTotal": 8,
+      "demosVisible": 6
     }
   ]
 }

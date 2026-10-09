@@ -1,0 +1,125 @@
+{
+  "name": "switch",
+  "group": "数据录入",
+  "meta": {
+    "title": "Switch",
+    "subtitle": "开关",
+    "description": "使用开关切换两种状态之间。",
+    "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*rtArRpBNDZcAAAAAAAAAAAAADrJ8AQ/original"
+  },
+  "docUrl": "https://ant.design/components/switch-cn",
+  "stats": {
+    "demosTotal": 8,
+    "demosVisible": 6,
+    "demosDebug": 1,
+    "files": 16
+  },
+  "demos": [
+    {
+      "id": "basic",
+      "file": "switch/demo/basic.tsx",
+      "title": "基本",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "最简单的用法。"
+    },
+    {
+      "id": "disabled",
+      "file": "switch/demo/disabled.tsx",
+      "title": "不可用",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "Switch 失效状态。"
+    },
+    {
+      "id": "text",
+      "file": "switch/demo/text.tsx",
+      "title": "文字和图标",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "带有文字和图标。"
+    },
+    {
+      "id": "size",
+      "file": "switch/demo/size.tsx",
+      "title": "两种大小",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "`size=\"small\"` 表示小号开关。"
+    },
+    {
+      "id": "loading",
+      "file": "switch/demo/loading.tsx",
+      "title": "加载中",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "标识开关操作仍在执行中。"
+    },
+    {
+      "id": "component-token",
+      "file": "switch/demo/component-token.tsx",
+      "title": "自定义组件 Token",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "自定义组件 Token。"
+    },
+    {
+      "id": "style-class",
+      "file": "switch/demo/style-class.tsx",
+      "title": "自定义语义结构的样式和类",
+      "version": "6.0.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `classNames` 和 `styles` 传入对象/函数可以自定义 Switch 的[语义化结构](#semantic-dom)样式。"
+    },
+    {
+      "id": "_semantic",
+      "file": "switch/demo/_semantic.tsx",
+      "title": "",
+      "version": null,
+      "debug": false,
+      "simplify": true,
+      "rendered": true,
+      "visible": false,
+      "description": ""
+    }
+  ],
+  "files": {
+    "switch/demo/_semantic.tsx": "18dc044e454c0a5e3a7764d9a5ca9f773f6c3d2a4fee419c36fb45f67167439d",
+    "switch/demo/basic.md": "262b9548d4a666225814662090cb02e7d7a0c91597ce1a548307ae1bce4a285d",
+    "switch/demo/basic.tsx": "0037f7e9ffde23747a629bc1b259919e2c87e010dd3e3c5c9dc62261c471a384",
+    "switch/demo/component-token.md": "87b09e47626a20d34db33ef71fb060394377315abc8b356ba8f07031c8327443",
+    "switch/demo/component-token.tsx": "404fdbf6d4dd2750c9db03199ad85511332d5b5387e5dbe09eb6ce63a4e6920e",
+    "switch/demo/disabled.md": "7aa5cd9fa6c4731ac7e535e00afeb2be0e2d94b7dc559b07a4ea5f4d7a290f26",
+    "switch/demo/disabled.tsx": "a158d6d04156f071080faf628a772b9fab2ef93ee01177d1eada0daf2d9f0a81",
+    "switch/demo/loading.md": "8a22318a1026a13b4ecc712374c4fc93e97532811be73aaa2dc9e23f8bbc9b95",
+    "switch/demo/loading.tsx": "60a3197137514d2dae2f88db2ee2c81e1a549fb4b12a98bfb2ccb6d2d652e4db",
+    "switch/demo/size.md": "226ebf4319b82c08d3a998d96657c4f02c7f218a67e0bc2cea144adffa5dcd14",
+    "switch/demo/size.tsx": "86dd57a0c0fba67ff0b3b1248f8e82bf4444668a328073eb5abacfd184463618",
+    "switch/demo/style-class.md": "e08e1fe47f69d5273df6b7ba787ce51823f3da6b094ed943e03c0a1e3da49b44",
+    "switch/demo/style-class.tsx": "daf38aed0f754c363a8f5b743cf2ffa9e50d3b9bd64f1f50669aee0edb41ffd9",
+    "switch/demo/text.md": "0724bd8b8c05bd1831694f48a6b1582b7337c1f93c3f44d8df2f8ab3af91d4db",
+    "switch/demo/text.tsx": "c13d25dfb903e77a66bc7028df86c3a5ee8e6e8988572628d9f33161120af9fa",
+    "switch/docs/index.zh-CN.md": "6a1cb5a09323cb0d72c2d4b508bec5a476184becfcc6d26238fea3515e0847ff"
+  }
+}

@@ -20,8 +20,9 @@ interface Props {
   componentName?: string;
   semantics?: Semantic[];
   style?: React.CSSProperties;
-  itemsAPI?: string;
   children: React.ReactNode;
+  /** 兼容官方各组件语义演示传入的额外开关（itemsAPI / motion 等） */
+  [key: string]: unknown;
 }
 
 /**

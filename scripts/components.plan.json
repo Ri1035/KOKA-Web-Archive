@@ -130,7 +130,7 @@
     "group": "数据录入",
     "batch": 4,
     "version": "v1.5",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "cascader",
@@ -144,14 +144,14 @@
     "group": "数据录入",
     "batch": 4,
     "version": "v1.5",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "color-picker",
     "group": "数据录入",
     "batch": 4,
     "version": "v1.5",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "date-picker",
@@ -172,14 +172,14 @@
     "group": "数据录入",
     "batch": 4,
     "version": "v1.5",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "input-number",
     "group": "数据录入",
     "batch": 4,
     "version": "v1.5",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "mentions",
@@ -193,14 +193,14 @@
     "group": "数据录入",
     "batch": 4,
     "version": "v1.5",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "rate",
     "group": "数据录入",
     "batch": 4,
     "version": "v1.5",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "select",
@@ -214,14 +214,14 @@
     "group": "数据录入",
     "batch": 4,
     "version": "v1.5",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "switch",
     "group": "数据录入",
     "batch": 4,
     "version": "v1.5",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "time-picker",
