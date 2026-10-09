@@ -2,6 +2,13 @@
 
 产物为纯静态文件，托管于 Cloudflare Pages，源码由 GitHub 管理。构建在平台侧或本地均可完成，无需服务端。
 
+## 0. 当前部署
+
+- Pages 项目：`antd-button-mirror`，生产分支 `main`。
+- 生产地址：<https://antd-button-mirror.pages.dev/>
+- 源码仓库：<https://github.com/Ri1035/antd-button-mirror>
+- 当前发布：v1.0，首次部署经 Wrangler 直传 `dist` 完成（见 `logs/deploy.log`）；后续可在控制台接入 Git 集成实现合入 main 自动发布。
+
 ## 1. 构建约定
 
 | 配置项 | 值 |

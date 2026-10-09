@@ -11,8 +11,8 @@
 - ✅ 官方 dumi 内部依赖（SemanticPreview / useLocale）以独立 shim 适配，演示源码零改动
 - ✅ 浏览器实机验证：16 卡片、129 个按钮、0 控制台错误
 - ✅ 文档体系：AGENTS / README / DESIGN / CHANGELOG / TODO + docs 七份专档
-- 🚧 GitHub 仓库创建与 `main`、`v1.0` 推送
-- 🚧 Cloudflare Pages 项目创建与部署上线
+- ✅ GitHub 仓库创建与 `main`、`v1.0` 推送（[Ri1035/antd-button-mirror](https://github.com/Ri1035/antd-button-mirror)）
+- ✅ Cloudflare Pages 项目创建与部署上线（<https://antd-button-mirror.pages.dev/>）
 
 ## 后续候选（未承诺，按价值排序）
 
