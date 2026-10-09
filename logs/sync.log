@@ -4,3 +4,7 @@
 [2026-10-09T09:48:08.426Z] sync ok commit=699e5b8b1a6a components=4 demos=61 visible=45 files=123 names=[button,float-button,icon,typography]
 [2026-10-09T09:54:44.157Z] enable requested: divider, flex, grid, layout, masonry, space, splitter
 [2026-10-09T09:54:52.924Z] sync ok commit=699e5b8b1a6a components=11 demos=141 visible=106 files=284 names=[button,float-button,icon,typography,divider,flex,grid,layout,masonry,space,splitter]
+[2026-10-09T10:02:26.531Z] enable requested: anchor, breadcrumb, dropdown, menu, pagination, steps, tabs
+[2026-10-09T10:02:43.141Z] sync ok commit=699e5b8b1a6a components=18 demos=265 visible=193 files=530 names=[button,float-button,icon,typography,divider,flex,grid,layout,masonry,space,splitter,anchor,breadcrumb,dropdown,menu,pagination,steps,tabs]
+[2026-10-09T10:02:52.306Z] enable requested: anchor, breadcrumb, dropdown, menu, pagination, steps, tabs
+[2026-10-09T10:03:09.668Z] sync ok commit=699e5b8b1a6a components=18 demos=265 visible=193 files=530 names=[button,float-button,icon,typography,divider,flex,grid,layout,masonry,space,splitter,anchor,breadcrumb,dropdown,menu,pagination,steps,tabs]

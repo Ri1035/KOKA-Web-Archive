@@ -2,6 +2,23 @@
 
 版本号采用 `v主.次`、逢 10 进 1（见 AGENTS.md）。
 
+## v1.4 — 2026-10-09（导航）
+
+### 新增
+- 收录导航组 7 个组件：Anchor、Breadcrumb、Dropdown、Menu、Pagination、Steps、Tabs
+- 新增第三方依赖 `@dnd-kit/sortable`、`react-sticky-box`
+- 增强 `SemanticPreview` shim：导出 `SemanticPreviewInjectionProps` 类型、支持 `itemsAPI`，覆盖 Steps 语义结构演示
+
+### 性能
+- demo 源码改为展开「查看代码」时按需异步加载（`?raw` 不再 eager 内联），主包不再随收录量膨胀
+- 通过 `manualChunks` 固定拆分 react / dnd-kit / icons 基础库，antd 交回打包器自动分块；主块由约 660kB 降至约 275kB，消除 chunk 体积警告
+
+### 收录统计
+- 组件累计 18 个；新增常规演示 87 个，累计可交互演示 193 个、溯源文件 530 个
+
+### 验证
+- 构建零警告；7 个组件详情页逐一实测全部渲染、0 占位、0 空预览、控制台干净；异步查看源码回归正常
+
 ## v1.3 — 2026-10-09（布局）
 
 ### 新增
