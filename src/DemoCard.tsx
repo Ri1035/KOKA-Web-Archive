@@ -19,11 +19,21 @@ function renderInlineCode(text: string) {
 
 export function DemoCard({ demo }: { demo: DemoMeta }) {
   const [showCode, setShowCode] = useState(false);
-  const code = getDemoSource(demo.file);
+  const [code, setCode] = useState<string | null>(null);
+
+  const ensureCode = async () => {
+    if (code === null) setCode(await getDemoSource(demo.file));
+  };
+
+  const toggleCode = async () => {
+    if (!showCode) await ensureCode();
+    setShowCode((v) => !v);
+  };
 
   const copy = async () => {
+    const text = code ?? (await getDemoSource(demo.file));
     try {
-      await navigator.clipboard.writeText(code);
+      await navigator.clipboard.writeText(text);
       message.success('源码已复制');
     } catch {
       message.error('复制失败');
@@ -43,7 +53,7 @@ export function DemoCard({ demo }: { demo: DemoMeta }) {
         <DemoRunner file={demo.file} />
       </div>
       <div className="demo-actions">
-        <Button size="small" type="link" onClick={() => setShowCode((v) => !v)}>
+        <Button size="small" type="link" onClick={toggleCode}>
           {showCode ? '收起代码' : '查看代码'}
         </Button>
         <Button size="small" type="link" onClick={copy}>
@@ -52,7 +62,7 @@ export function DemoCard({ demo }: { demo: DemoMeta }) {
       </div>
       {showCode && (
         <pre className="demo-code">
-          <code>{code}</code>
+          <code>{code ?? '加载中…'}</code>
         </pre>
       )}
     </section>

@@ -12,15 +12,15 @@ const lazyMap: Record<string, React.ComponentType> = Object.fromEntries(
   Object.entries(loaders).map(([key, loader]) => [key, React.lazy(loader)]),
 );
 
-// 原始源码：用于查看/复制（eager，?raw）
-const rawModules = import.meta.glob('./antd-source/*/demo/**/*.tsx', {
-  eager: true,
+// 原始源码：查看/复制时按需异步读取，避免全部内联进主包
+const rawLoaders = import.meta.glob('./antd-source/*/demo/**/*.tsx', {
   query: '?raw',
   import: 'default',
-}) as Record<string, string>;
+}) as Record<string, () => Promise<string>>;
 
-export function getDemoSource(file: string): string {
-  return rawModules[`${BASE}/${file}`] ?? '';
+export async function getDemoSource(file: string): Promise<string> {
+  const loader = rawLoaders[`${BASE}/${file}`];
+  return loader ? loader() : '';
 }
 
 export function DemoRunner({ file }: { file: string }) {
