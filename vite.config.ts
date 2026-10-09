@@ -25,9 +25,16 @@ function cjsDefaultShim(pkg: string, shimAbsPath: string): Plugin {
 const countUpShim = fileURLToPath(
   new URL('./src/.dumi/vendor/react-countup.tsx', import.meta.url),
 );
+const marqueeShim = fileURLToPath(
+  new URL('./src/.dumi/vendor/react-fast-marquee.tsx', import.meta.url),
+);
 
 export default defineConfig({
-  plugins: [react(), cjsDefaultShim('react-countup', countUpShim)],
+  plugins: [
+    react(),
+    cjsDefaultShim('react-countup', countUpShim),
+    cjsDefaultShim('react-fast-marquee', marqueeShim),
+  ],
   build: {
     outDir: 'dist',
     target: 'es2020',
@@ -45,6 +52,16 @@ export default defineConfig({
           }
           if (/[\\/]node_modules[\\/]@ant-design[\\/]icons[\\/]/.test(id)) {
             return 'icons-vendor';
+          }
+          // 高频共享的 antd 运行时核心：随收录组件增多会被大量懒加载 chunk 引用，
+          // 打包器倾向把它们提升进入口块；固定为独立 core 块，从入口文件移出以控制单块体积。
+          if (
+            /[\\/]node_modules[\\/](rc-util|classnames|@babel)[\\/]/.test(id) ||
+            /[\\/]node_modules[\\/]@rc-component[\\/]util[\\/]/.test(id) ||
+            /[\\/]node_modules[\\/]@ant-design[\\/]cssinjs[^\\/]*[\\/]/.test(id) ||
+            /[\\/]node_modules[\\/]antd[\\/]es[\\/](_util|theme|style|config-provider)[\\/]/.test(id)
+          ) {
+            return 'antd-core';
           }
           return undefined;
         },
