@@ -2,3 +2,6 @@
 [2026-10-09T07:40:00+08:00] build verify: `tsc --noEmit` + `vite build` PASS；产出 16 个 demo 独立 chunk
 [2026-10-09T07:41:00+08:00] runtime verify：渲染 16 张演示卡片、129 个 <button> 节点；查看代码/复制正常；控制台 0 错误
 [2026-10-09T07:42:00+08:00] special deps verify：@ant-design/happy-work-theme 波纹、antd-style 语义化样式、react-icons 图标均正常渲染
+[2026-10-09T16:00:00+08:00] fix build warning: add "type":"module" to package.json, vite config native-loader warning cleared
+[2026-10-09T16:00:35+08:00] sync pipeline re-verified after ESM declaration: 47 files / 23 demos / 16 rendered, unchanged
+[2026-10-09T16:01:00+08:00] release v1.0: build passes with zero warnings, tsc --noEmit clean
