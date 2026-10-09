@@ -1,0 +1,35 @@
+{
+  "name": "antd-button-mirror",
+  "version": "1.0.0",
+  "description": "Ant Design Button 组件文档与演示的可溯源镜像复刻",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "sync": "node scripts/sync-source.mjs",
+    "sync:refresh": "git -C vendor/_antd-src pull --ff-only && npm run sync",
+    "fetch:vendor": "bash scripts/fetch-vendor.sh",
+    "sync:all": "npm run fetch:vendor && npm run sync"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@ant-design/happy-work-theme": "^2.0.0",
+    "@ant-design/icons": "^6.3.4",
+    "antd": "^6.6.5",
+    "antd-style": "^4.1.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "react-icons": "^5.7.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.4"
+  },
+  "private": true
+}

@@ -1,0 +1,5 @@
+node_modules
+dist
+vendor/
+logs/preview.log
+.DS_Store
