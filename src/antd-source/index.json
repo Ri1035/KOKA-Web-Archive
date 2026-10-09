@@ -3,14 +3,14 @@
     "repo": "https://github.com/ant-design/ant-design",
     "docBase": "https://ant.design/components",
     "commit": "699e5b8b1a6a811e35f0cc1426c7f593b1f51a2a",
-    "syncedAt": "2026-10-09T09:54:44.234Z",
+    "syncedAt": "2026-10-09T10:02:52.365Z",
     "license": "MIT"
   },
   "stats": {
-    "components": 11,
-    "demosTotal": 141,
-    "demosVisible": 106,
-    "files": 284
+    "components": 18,
+    "demosTotal": 265,
+    "demosVisible": 193,
+    "files": 530
   },
   "components": [
     {
@@ -155,6 +155,97 @@
       "docUrl": "https://ant.design/components/splitter-cn",
       "demosTotal": 15,
       "demosVisible": 11
+    },
+    {
+      "name": "anchor",
+      "group": "导航",
+      "batch": 3,
+      "version": "v1.4",
+      "title": "Anchor",
+      "subtitle": "锚点",
+      "description": "用于跳转到页面指定位置。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*ufP1TLS5VvIAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/anchor-cn",
+      "demosTotal": 13,
+      "demosVisible": 9
+    },
+    {
+      "name": "breadcrumb",
+      "group": "导航",
+      "batch": 3,
+      "version": "v1.4",
+      "title": "Breadcrumb",
+      "subtitle": "面包屑",
+      "description": "显示当前页面在系统层级结构中的位置，并能向上返回。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*I5a2Tpqs3y0AAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/breadcrumb-cn",
+      "demosTotal": 10,
+      "demosVisible": 8
+    },
+    {
+      "name": "dropdown",
+      "group": "导航",
+      "batch": 3,
+      "version": "v1.4",
+      "title": "Dropdown",
+      "subtitle": "下拉菜单",
+      "description": "向下弹出的列表。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*gTBySYX11WcAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/dropdown-cn",
+      "demosTotal": 22,
+      "demosVisible": 17
+    },
+    {
+      "name": "menu",
+      "group": "导航",
+      "batch": 3,
+      "version": "v1.4",
+      "title": "Menu",
+      "subtitle": "导航菜单",
+      "description": "为页面和功能提供导航的菜单列表。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*KeyQQL5iKkkAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/menu-cn",
+      "demosTotal": 19,
+      "demosVisible": 11
+    },
+    {
+      "name": "pagination",
+      "group": "导航",
+      "batch": 3,
+      "version": "v1.4",
+      "title": "Pagination",
+      "subtitle": "分页",
+      "description": "分页器用于分隔长列表，每次只加载一个页面。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*8y_iTJGY_aUAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/pagination-cn",
+      "demosTotal": 17,
+      "demosVisible": 13
+    },
+    {
+      "name": "steps",
+      "group": "导航",
+      "batch": 3,
+      "version": "v1.4",
+      "title": "Steps",
+      "subtitle": "步骤条",
+      "description": "引导用户按照流程完成任务的导航条。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*677sTqCpE3wAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/steps-cn",
+      "demosTotal": 22,
+      "demosVisible": 13
+    },
+    {
+      "name": "tabs",
+      "group": "导航",
+      "batch": 3,
+      "version": "v1.4",
+      "title": "Tabs",
+      "subtitle": "标签页",
+      "description": "选项卡切换组件。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*72NDQqXkyOEAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/tabs-cn",
+      "demosTotal": 21,
+      "demosVisible": 16
     }
   ]
 }

@@ -1,0 +1,151 @@
+{
+  "name": "breadcrumb",
+  "group": "导航",
+  "meta": {
+    "title": "Breadcrumb",
+    "subtitle": "面包屑",
+    "description": "显示当前页面在系统层级结构中的位置，并能向上返回。",
+    "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*I5a2Tpqs3y0AAAAAAAAAAAAADrJ8AQ/original"
+  },
+  "docUrl": "https://ant.design/components/breadcrumb-cn",
+  "stats": {
+    "demosTotal": 10,
+    "demosVisible": 8,
+    "demosDebug": 1,
+    "files": 20
+  },
+  "demos": [
+    {
+      "id": "basic",
+      "file": "breadcrumb/demo/basic.tsx",
+      "title": "基本",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "最简单的用法。"
+    },
+    {
+      "id": "withIcon",
+      "file": "breadcrumb/demo/withIcon.tsx",
+      "title": "带有图标的",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "图标放在文字前面。第三方图标库（如 lucide、react-icons）渲染出的裸 `<svg>` 也会与文字垂直居中并保持间距。"
+    },
+    {
+      "id": "withParams",
+      "file": "breadcrumb/demo/withParams.tsx",
+      "title": "带有参数的",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "带有路由参数的。"
+    },
+    {
+      "id": "separator",
+      "file": "breadcrumb/demo/separator.tsx",
+      "title": "分隔符",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "使用 `separator=\">\"` 可以自定义分隔符。"
+    },
+    {
+      "id": "overlay",
+      "file": "breadcrumb/demo/overlay.tsx",
+      "title": "带下拉菜单的面包屑",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "面包屑支持下拉菜单。"
+    },
+    {
+      "id": "separator-component",
+      "file": "breadcrumb/demo/separator-component.tsx",
+      "title": "独立的分隔符",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "自定义单独的分隔符。"
+    },
+    {
+      "id": "debug-routes",
+      "file": "breadcrumb/demo/debug-routes.tsx",
+      "title": "Debug Routes",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "原 `routes` 调试。"
+    },
+    {
+      "id": "style-class",
+      "file": "breadcrumb/demo/style-class.tsx",
+      "title": "自定义语义结构的样式和类",
+      "version": "6.0.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `classNames` 和 `styles` 传入对象/函数可以自定义 Breadcrumb 的[语义化结构](#semantic-dom)样式。"
+    },
+    {
+      "id": "component-token",
+      "file": "breadcrumb/demo/component-token.tsx",
+      "title": "组件 Token",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "Component Token Debug."
+    },
+    {
+      "id": "_semantic",
+      "file": "breadcrumb/demo/_semantic.tsx",
+      "title": "",
+      "version": null,
+      "debug": false,
+      "simplify": true,
+      "rendered": true,
+      "visible": false,
+      "description": ""
+    }
+  ],
+  "files": {
+    "breadcrumb/demo/_semantic.tsx": "c9cc56d0d6ab5c2c5d7f7e61bcec5719999f738af96b21514c82d70f4460ccce",
+    "breadcrumb/demo/basic.md": "306d0a112d54c665d738c8acc577bc6353fbb57f493957ec11ee38df246470d3",
+    "breadcrumb/demo/basic.tsx": "aacd1829297c323645d06b8f518a2a763b62cdd0a243038ac2da3e03298dd0a9",
+    "breadcrumb/demo/component-token.md": "51d1296357852347d754e80bd627c5f4019a2c5384ae59f4862b78b391c76174",
+    "breadcrumb/demo/component-token.tsx": "ddb58a1100eeaf3ace40c21eca1708fcb2d3c6d185e5b68103e27eb985fed05e",
+    "breadcrumb/demo/debug-routes.md": "e9b9e5acc955d6987698e4ab3049e2d2e1933ff06a54667655164f0544fa25f7",
+    "breadcrumb/demo/debug-routes.tsx": "2ef0ae5db596608301e89cba27f48beae9372e8ccaa9362740f03dc7f918ec89",
+    "breadcrumb/demo/overlay.md": "f3a99d9f2ddfb41f052705ea376a0841bfdda9466bdd0e414d7089ad1e450ad2",
+    "breadcrumb/demo/overlay.tsx": "e7c1097eb314202abf3e5d15e6a1c47c795daf63f822f5b50bd820822d39c49a",
+    "breadcrumb/demo/separator-component.md": "5032b6c18428409de7f4aaf54451669fe9386e1f70927680d2e1482614994b91",
+    "breadcrumb/demo/separator-component.tsx": "d1396fca8fdc32c09f82a0830db8395194b844e7ccfb30508384de8827f0ebd4",
+    "breadcrumb/demo/separator.md": "b220741ff24aa7fc4ce8b49af706643013d19b7219425a31113b49ee1139f1df",
+    "breadcrumb/demo/separator.tsx": "69e2b7e7a179bc524097292952379f1a40ff9d97488d6738f47f723dc06bc9ab",
+    "breadcrumb/demo/style-class.md": "671ef6a6e4d0bd4183cc35ca50bf56f93482fcbc016e401dbfc16c8351fe56dd",
+    "breadcrumb/demo/style-class.tsx": "7138576b6214060843a7ba2041c641b7d88a10b8369bc4ac73405d75757661a8",
+    "breadcrumb/demo/withIcon.md": "1e3ec5162477b4ed7d99e33b7ca6aca680558ab9dd1b995f88b0399bdf8ad19d",
+    "breadcrumb/demo/withIcon.tsx": "36e8091f986d5d5bc72c1069ea7e0ee8be8660c7dcf0f5abcfed83954ce2e58b",
+    "breadcrumb/demo/withParams.md": "aae9fe925bce384574e8c9d60925ae4560a5c93e14b8cf0791833097cb71512a",
+    "breadcrumb/demo/withParams.tsx": "cbc900338a1e1ee300bfbd79da1efeebd2f2667218ff6a4403343b484fed4cdc",
+    "breadcrumb/docs/index.zh-CN.md": "0fbe9c3acaa2fbaf24df6bf4d947fc23643edc4fb3fec4fe30fb69c01a4dfb6f"
+  }
+}

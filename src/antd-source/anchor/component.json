@@ -1,0 +1,190 @@
+{
+  "name": "anchor",
+  "group": "导航",
+  "meta": {
+    "title": "Anchor",
+    "subtitle": "锚点",
+    "description": "用于跳转到页面指定位置。",
+    "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*ufP1TLS5VvIAAAAAAAAAAAAADrJ8AQ/original"
+  },
+  "docUrl": "https://ant.design/components/anchor-cn",
+  "stats": {
+    "demosTotal": 13,
+    "demosVisible": 9,
+    "demosDebug": 3,
+    "files": 26
+  },
+  "demos": [
+    {
+      "id": "basic",
+      "file": "anchor/demo/basic.tsx",
+      "title": "基本",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "最简单的用法。"
+    },
+    {
+      "id": "horizontal",
+      "file": "anchor/demo/horizontal.tsx",
+      "title": "横向 Anchor",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "横向 Anchor。"
+    },
+    {
+      "id": "static",
+      "file": "anchor/demo/static.tsx",
+      "title": "静态位置",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "不浮动，状态不随页面滚动变化。"
+    },
+    {
+      "id": "onClick",
+      "file": "anchor/demo/onClick.tsx",
+      "title": "自定义 onClick 事件",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "点击锚点不记录历史。"
+    },
+    {
+      "id": "customizeHighlight",
+      "file": "anchor/demo/customizeHighlight.tsx",
+      "title": "自定义锚点高亮",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "自定义锚点高亮。"
+    },
+    {
+      "id": "targetOffset",
+      "file": "anchor/demo/targetOffset.tsx",
+      "title": "设置锚点滚动偏移量",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "锚点目标滚动到屏幕正中间。"
+    },
+    {
+      "id": "targetOffset-per-link",
+      "file": "anchor/demo/targetOffset-per-link.tsx",
+      "title": "每个链接单独的滚动偏移量",
+      "version": "6.4.0",
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "通过为每个 Anchor.Link 设置 `targetOffset` 属性，可以为每个链接单独设置滚动偏移量。链接级别的 `targetOffset` 优先级高于全局的 `targetOffset`。"
+    },
+    {
+      "id": "onChange",
+      "file": "anchor/demo/onChange.tsx",
+      "title": "监听锚点链接改变",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "监听锚点链接改变"
+    },
+    {
+      "id": "replace",
+      "file": "anchor/demo/replace.tsx",
+      "title": "替换历史中的 href",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "替换浏览器历史记录中的路径，后退按钮将返回到上一页而不是上一个锚点。"
+    },
+    {
+      "id": "legacy-anchor",
+      "file": "anchor/demo/legacy-anchor.tsx",
+      "title": "废弃的 JSX 示例",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "调试使用"
+    },
+    {
+      "id": "style-class",
+      "file": "anchor/demo/style-class.tsx",
+      "title": "自定义语义结构的样式和类",
+      "version": "6.0.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `classNames` 和 `styles` 传入对象/函数可以自定义 Anchor 的[语义化结构](#semantic-dom)样式。"
+    },
+    {
+      "id": "component-token",
+      "file": "anchor/demo/component-token.tsx",
+      "title": "组件 Token",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "Component Token Debug."
+    },
+    {
+      "id": "_semantic",
+      "file": "anchor/demo/_semantic.tsx",
+      "title": "",
+      "version": null,
+      "debug": false,
+      "simplify": true,
+      "rendered": true,
+      "visible": false,
+      "description": ""
+    }
+  ],
+  "files": {
+    "anchor/demo/_semantic.tsx": "8e3ca5903a9543efdbb65d3e083245e93e6a1c2748bc391a16915ccc22082ec3",
+    "anchor/demo/basic.md": "a0ecbbf72f8bd2c2bacbc16092c3e38b2bc76dea47ba42092b94587305292a70",
+    "anchor/demo/basic.tsx": "ec2ca50f91878994f8c43a83a0704a0396712db1c9e1f801df8199d03b7f1e1b",
+    "anchor/demo/component-token.md": "dfbad8c18a53b0712bc59c470e82c370e91a26a76f05434ddbe51c550dd21143",
+    "anchor/demo/component-token.tsx": "8f720dd1c5bde352243bea167a20cc68776756f24cb356654dc83e90b971487e",
+    "anchor/demo/customizeHighlight.md": "f1dad65a3688d38d3b86518ba87f42610d8738b80397cb465ee12fbfc83b4a01",
+    "anchor/demo/customizeHighlight.tsx": "6f25a71402830d8a0cc37c836da17ba347296650c7792b3702536bd28a8cd253",
+    "anchor/demo/horizontal.md": "d41d083c21d8412c76e6cfbc762b95749590ea6834e00e64a0825e0d6ab845f6",
+    "anchor/demo/horizontal.tsx": "f078416ba8e66be53396adfda2953f814a165f46e0a642e1ad04c1ad93c14f1d",
+    "anchor/demo/legacy-anchor.md": "d679b82fb3bdce7c36a4df4440eac08a704c3e75c3639e980249ea6327aaae6f",
+    "anchor/demo/legacy-anchor.tsx": "b8928bdbd105a007439e4d4430bcfa54d25b8c09cc98022fd3b0e75dbecfa7b3",
+    "anchor/demo/onChange.md": "8557df1dc68bdde671d8a4bb4ffadfbfd90da76d0a35cc7e8b105b9c8b7394dc",
+    "anchor/demo/onChange.tsx": "58d6e304f08e567f11a221f94300b8dac99e8f004c377813b143252ae497b938",
+    "anchor/demo/onClick.md": "a24e0ccd576cd1ed339cf14bb9df38452bf228544f78b2008c5b352dc8a2de5a",
+    "anchor/demo/onClick.tsx": "c7d0981cb352b18a3d6b28349b28d993526b94395ab79a5e14725aabe5a9d7d3",
+    "anchor/demo/replace.md": "60f44800c69e76990bbbe1392e840f48a7627c897aeebc8ea192a13847721dee",
+    "anchor/demo/replace.tsx": "3a53ca9fc47a5db610be76668f2fe1859793b955a70904d8631131369a507185",
+    "anchor/demo/static.md": "1425aa469011e9f8ceee52ea388bb1d5c5ebc70f0a9193dcaf0567a3d008e930",
+    "anchor/demo/static.tsx": "01c0556c60251b659fa816f86cd3df388ab09db9ba70fd07e37b181673ad41f6",
+    "anchor/demo/style-class.md": "89ed9d46d9a070e55862623d25520772395119f13ceee97e57a03a2b6db82974",
+    "anchor/demo/style-class.tsx": "0962a7315bdaffe86557f5364f8054229f9c23c6ae724ad960397b15dbf4b4d1",
+    "anchor/demo/targetOffset-per-link.md": "25fc0d0fef74e27f5736ea8b9df990bc1276a534e5aeb9834d35814e1094cdbf",
+    "anchor/demo/targetOffset-per-link.tsx": "36ccfd246bf948b5640d3d990be4bd0a605e517f5aeebf452fc43f20b97ec91c",
+    "anchor/demo/targetOffset.md": "5f3d66bac400a781e764cfa4a79af7375f4c764b3fd692c3148cb6c73e2abf18",
+    "anchor/demo/targetOffset.tsx": "7125ca37f226d4fc8f2ce76d9f8c043564416b5ea80c5f9eecfb44126609c73e",
+    "anchor/docs/index.zh-CN.md": "1f05d7ea441d95c3aabb4f20c57cb2aae867993b31d38e8982285e729d176fb3"
+  }
+}

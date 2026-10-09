@@ -6,10 +6,21 @@ interface Semantic {
   version?: string;
 }
 
+/**
+ * 官方注入到被标注语义节点上的属性（className / style / 前缀等）。
+ * 演示会把它展开到目标组件，故保持与常见 HTML 属性兼容。
+ */
+export interface SemanticPreviewInjectionProps {
+  prefixCls?: string;
+  className?: string;
+  style?: React.CSSProperties;
+}
+
 interface Props {
   componentName?: string;
   semantics?: Semantic[];
   style?: React.CSSProperties;
+  itemsAPI?: string;
   children: React.ReactNode;
 }
 

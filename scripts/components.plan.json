@@ -81,49 +81,49 @@
     "group": "导航",
     "batch": 3,
     "version": "v1.4",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "breadcrumb",
     "group": "导航",
     "batch": 3,
     "version": "v1.4",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "dropdown",
     "group": "导航",
     "batch": 3,
     "version": "v1.4",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "menu",
     "group": "导航",
     "batch": 3,
     "version": "v1.4",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "pagination",
     "group": "导航",
     "batch": 3,
     "version": "v1.4",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "steps",
     "group": "导航",
     "batch": 3,
     "version": "v1.4",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "tabs",
     "group": "导航",
     "batch": 3,
     "version": "v1.4",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "auto-complete",
