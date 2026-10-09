@@ -3,14 +3,14 @@
     "repo": "https://github.com/ant-design/ant-design",
     "docBase": "https://ant.design/components",
     "commit": "699e5b8b1a6a811e35f0cc1426c7f593b1f51a2a",
-    "syncedAt": "2026-10-09T11:37:22.104Z",
+    "syncedAt": "2026-10-09T11:52:08.500Z",
     "license": "MIT"
   },
   "stats": {
-    "components": 68,
-    "demosTotal": 1117,
-    "demosVisible": 829,
-    "files": 2230
+    "components": 72,
+    "demosTotal": 1143,
+    "demosVisible": 848,
+    "files": 2286
   },
   "components": [
     {
@@ -896,6 +896,58 @@
       "docUrl": "https://ant.design/components/watermark-cn",
       "demosTotal": 6,
       "demosVisible": 5
+    },
+    {
+      "name": "affix",
+      "group": "其他",
+      "batch": 9,
+      "version": "v2.0",
+      "title": "Affix",
+      "subtitle": "固钉",
+      "description": "将页面元素钉在可视范围。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*YSm4RI3iOJ8AAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/affix-cn",
+      "demosTotal": 4,
+      "demosVisible": 3
+    },
+    {
+      "name": "app",
+      "group": "其他",
+      "batch": 9,
+      "version": "v2.0",
+      "title": "App",
+      "subtitle": "包裹组件",
+      "description": "提供重置样式和提供消费上下文的默认环境。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*HJz8SZos2wgAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/app-cn",
+      "demosTotal": 2,
+      "demosVisible": 2
+    },
+    {
+      "name": "border-beam",
+      "group": "其他",
+      "batch": 9,
+      "version": "v2.0",
+      "title": "BorderBeam",
+      "subtitle": "边框流光",
+      "description": "为容器边框提供持续流动的装饰性高亮效果。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*uae3QbkNCm8AAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/border-beam-cn",
+      "demosTotal": 10,
+      "demosVisible": 8
+    },
+    {
+      "name": "config-provider",
+      "group": "其他",
+      "batch": 9,
+      "version": "v2.0",
+      "title": "ConfigProvider",
+      "subtitle": "全局化配置",
+      "description": "为组件提供统一的全局化配置。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*NVKORa7BCVwAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/config-provider-cn",
+      "demosTotal": 10,
+      "demosVisible": 6
     }
   ]
 }

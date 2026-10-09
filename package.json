@@ -1,6 +1,6 @@
 {
   "name": "antd-button-mirror",
-  "version": "1.9",
+  "version": "2.0",
   "description": "Ant Design Button 组件文档与演示的可溯源镜像复刻",
   "main": "index.js",
   "scripts": {
@@ -17,6 +17,7 @@
   "license": "ISC",
   "dependencies": {
     "@ant-design/colors": "^8.0.1",
+    "@ant-design/cssinjs": "^2.1.2",
     "@ant-design/happy-work-theme": "^2.0.0",
     "@ant-design/icons": "^6.3.4",
     "@dnd-kit/core": "^6.3.1",

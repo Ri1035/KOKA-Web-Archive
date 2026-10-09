@@ -1,0 +1,152 @@
+{
+  "name": "config-provider",
+  "group": "其他",
+  "meta": {
+    "title": "ConfigProvider",
+    "subtitle": "全局化配置",
+    "description": "为组件提供统一的全局化配置。",
+    "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*NVKORa7BCVwAAAAAAAAAAAAADrJ8AQ/original"
+  },
+  "docUrl": "https://ant.design/components/config-provider-cn",
+  "stats": {
+    "demosTotal": 10,
+    "demosVisible": 6,
+    "demosDebug": 4,
+    "files": 21
+  },
+  "demos": [
+    {
+      "id": "locale",
+      "file": "config-provider/demo/locale.tsx",
+      "title": "国际化",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "此处列出 Ant Design 中需要国际化支持的组件，你可以在演示里切换语言。"
+    },
+    {
+      "id": "direction",
+      "file": "config-provider/demo/direction.tsx",
+      "title": "方向",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "这里列出了支持 `rtl` 方向的组件，您可以在演示中切换方向。"
+    },
+    {
+      "id": "size",
+      "file": "config-provider/demo/size.tsx",
+      "title": "组件尺寸",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "修改默认组件尺寸。"
+    },
+    {
+      "id": "theme",
+      "file": "config-provider/demo/theme.tsx",
+      "title": "主题",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `theme` 修改主题。"
+    },
+    {
+      "id": "wave",
+      "file": "config-provider/demo/wave.tsx",
+      "title": "自定义波纹",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "波纹效果带来了灵动性，可以通过 `component` 判断来自哪个组件。你也可以使用 [`@ant-design/happy-work-theme`](https://github.com/ant-design/happy-work-theme) 提供的 HappyProvider 实现动态波纹效果。"
+    },
+    {
+      "id": "holderRender",
+      "file": "config-provider/demo/holderRender.tsx",
+      "title": "静态方法",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "使用 `holderRender` 给 `message` 、`modal` 、`notification` 静态方法设置 `Provider`"
+    },
+    {
+      "id": "prefixCls",
+      "file": "config-provider/demo/prefixCls.tsx",
+      "title": "前缀",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "修改组件和图标前缀。"
+    },
+    {
+      "id": "useConfig",
+      "file": "config-provider/demo/useConfig.tsx",
+      "title": "获取配置",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "获取父级 `Provider` 的值。如 `DisabledContextProvider`、`SizeContextProvider`。"
+    },
+    {
+      "id": "warning",
+      "file": "config-provider/demo/warning.tsx",
+      "title": "警告",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "调整 warning 策略。"
+    },
+    {
+      "id": "focus-outline-debug",
+      "file": "config-provider/demo/focus-outline-debug.tsx",
+      "title": "聚焦描边调试",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "调试关闭 `focusOutline` 时待覆盖组件的聚焦描边。"
+    }
+  ],
+  "files": {
+    "config-provider/demo/direction.md": "ca46440119d4a3cb821672c1d7bd7ec573cf46eafb093b0964d06aef025c001d",
+    "config-provider/demo/direction.tsx": "64b8a34de75dfc5250dd80fbd55a87b6fea26f59438c94e858ea027a407d304c",
+    "config-provider/demo/focus-outline-debug.md": "bea5638c73ebbf665903315b5e00eb10c083c9f986975745b8571be2b4fe4749",
+    "config-provider/demo/focus-outline-debug.tsx": "d47e1a6a238d91ee136dc45355d34160bfa0d5960371cab5842dd5ebfc9b6db3",
+    "config-provider/demo/holderRender.md": "656255cdbb9936b3e1d89c5d0e50503ae660b7ff2f8cadfb9afa1e544b084019",
+    "config-provider/demo/holderRender.tsx": "897eb92520c7698fb2a5428a1329df0321b9c824678914cadd49e680b454c8fa",
+    "config-provider/demo/locale.md": "2729534b73c6cba426b25c1e3ac273b06347d61203ee459c9f3b3ff5a5f12f81",
+    "config-provider/demo/locale.tsx": "f8e9d5b0e620ddc9731583a2f2e76c8ca4f446f651f7b548efa2540d998c7281",
+    "config-provider/demo/prefixCls.md": "59e2e4d9c4424462915ed34fe5c3d57e73ceb3e71450ec9a375d4d380890df9f",
+    "config-provider/demo/prefixCls.tsx": "15c168fb4917872e33f5615415c6cca20297dd2e738dde68c927f0680d02fead",
+    "config-provider/demo/size.md": "cfbc8c52fb22ed498597cae40a52f6bd8b9a612977a5ade59ad1064d089d44eb",
+    "config-provider/demo/size.tsx": "61a652827829f4835c4c370066a432ffced093d11e54be3fd1b19be1f7c4da23",
+    "config-provider/demo/theme.md": "c2ab52c1c293909207be2c83dc8e215b88f2b1f8d64af12ee7832829af7a1c01",
+    "config-provider/demo/theme.tsx": "b53b8f1088db6ca247d6e8f901bfee457049f2f4e712b1ea3bf0b5a33c7aa376",
+    "config-provider/demo/useConfig.md": "66c39def808327c11aae4abe81c7d572eaf5a973a16281ace699d8ad9e809cb2",
+    "config-provider/demo/useConfig.tsx": "4677a21b781a13d6e339f2d601839ba159aab8b8702aa82a3c52b4f097e5fa16",
+    "config-provider/demo/warning.md": "12ad2645774f1effafb35c697246f3a2a2281f79c761484cca677e7fb1f82692",
+    "config-provider/demo/warning.tsx": "f9c72c749bda80861cd25cca07d89da5cdfffe4f8516e6f675963825ef1daafa",
+    "config-provider/demo/wave.md": "5a5004a7b0e7456179ce60802efda063e6bebb66eec89d320f5615a527ebbf06",
+    "config-provider/demo/wave.tsx": "53456fc330bacf41f31c953e09436c69d05ab3db264f0c118fc500201e45e359",
+    "config-provider/docs/index.zh-CN.md": "7fbab80b548062a18503c5f87c15ebac62c89ff138a70755facb5c2c55d96e4c"
+  }
+}

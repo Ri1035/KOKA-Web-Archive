@@ -1,0 +1,48 @@
+{
+  "name": "app",
+  "group": "其他",
+  "meta": {
+    "title": "App",
+    "subtitle": "包裹组件",
+    "description": "提供重置样式和提供消费上下文的默认环境。",
+    "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*HJz8SZos2wgAAAAAAAAAAAAADrJ8AQ/original"
+  },
+  "docUrl": "https://ant.design/components/app-cn",
+  "stats": {
+    "demosTotal": 2,
+    "demosVisible": 2,
+    "demosDebug": 0,
+    "files": 5
+  },
+  "demos": [
+    {
+      "id": "basic",
+      "file": "app/demo/basic.tsx",
+      "title": "基本用法",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "获取 `message`、`notification`、`modal` 实例。"
+    },
+    {
+      "id": "config",
+      "file": "app/demo/config.tsx",
+      "title": "Hooks 配置",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "对 `message`、`notification` 进行配置。"
+    }
+  ],
+  "files": {
+    "app/demo/basic.md": "56a61acee346e9eca5572f492d35ec2241675f239bc71b3214eca71d3a703658",
+    "app/demo/basic.tsx": "0a99e7397dfc0c4c4a648d30139f3f83487d533e6cd75b0665c8c4dd09515ee3",
+    "app/demo/config.md": "44a5c3ff7a41b166874a4fb8dfe2287977eb6f9ef922ff3312125133bb8831cb",
+    "app/demo/config.tsx": "eff42bc27527322a0ba13d691ffdd6c0ca98026c1a0869794dae966256bf7494",
+    "app/docs/index.zh-CN.md": "25f4efc0a4fdbd6006d714e88c62631e2a2dcfd2c15f4c16f14923ce0007474f"
+  }
+}

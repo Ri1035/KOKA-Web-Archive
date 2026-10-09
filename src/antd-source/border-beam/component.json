@@ -1,0 +1,152 @@
+{
+  "name": "border-beam",
+  "group": "其他",
+  "meta": {
+    "title": "BorderBeam",
+    "subtitle": "边框流光",
+    "description": "为容器边框提供持续流动的装饰性高亮效果。",
+    "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*uae3QbkNCm8AAAAAAAAAAAAADrJ8AQ/original"
+  },
+  "docUrl": "https://ant.design/components/border-beam-cn",
+  "stats": {
+    "demosTotal": 10,
+    "demosVisible": 8,
+    "demosDebug": 2,
+    "files": 21
+  },
+  "demos": [
+    {
+      "id": "basic",
+      "file": "border-beam/demo/basic.tsx",
+      "title": "基础用法",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "基础用法。使用 `BorderBeam` 修饰任意容器即可为边框添加持续流动的装饰性高亮效果。"
+    },
+    {
+      "id": "hover",
+      "file": "border-beam/demo/hover.tsx",
+      "title": "鼠标悬浮时显示",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "默认隐藏边框流光，在鼠标 hover 到容器上时显示。"
+    },
+    {
+      "id": "count",
+      "file": "border-beam/demo/count.tsx",
+      "title": "多条流光",
+      "version": "6.6.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `count` 设置流光数量，多条流光会均匀分布在容器边框上，只接收正整数，默认值为 1。"
+    },
+    {
+      "id": "custom-container",
+      "file": "border-beam/demo/custom-container.tsx",
+      "title": "自定义容器",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "自定义容器也可以作为 `BorderBeam` 的宿主。由于流光层会被插入到子节点内部，并通过 `position: absolute` 贴合容器边缘，因此宿主元素需要提供定位上下文，通常设置 `position: relative` 即可。"
+    },
+    {
+      "id": "customized-color",
+      "file": "border-beam/demo/customized-color.tsx",
+      "title": "渐变色",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "展示 6 组渐变流光配色，可切换查看不同效果。"
+    },
+    {
+      "id": "duration",
+      "file": "border-beam/demo/duration.tsx",
+      "title": "动画时长",
+      "version": "6.5.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `duration` 控制流光完成一圈所需时间，单位为秒，默认值为 6 秒。"
+    },
+    {
+      "id": "size",
+      "file": "border-beam/demo/size.tsx",
+      "title": "尺寸",
+      "version": "6.5.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `size` 控制流光可见段的尺寸，默认值为 `100px`，数字类型按像素处理。"
+    },
+    {
+      "id": "line-width",
+      "file": "border-beam/demo/line-width.tsx",
+      "title": "线宽",
+      "version": "6.5.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `lineWidth` 调整单个 BorderBeam 的流光线宽，默认值为 `1px`，数字类型按像素处理。"
+    },
+    {
+      "id": "non-uniform-radius",
+      "file": "border-beam/demo/non-uniform-radius.tsx",
+      "title": "不规则圆角",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "通过 `borderRadius=\"20px 20px 0 0\"` 这类多值圆角字符串，让流光轨迹跟随不规则圆角容器。"
+    },
+    {
+      "id": "component-token",
+      "file": "border-beam/demo/component-token.tsx",
+      "title": "组件 Token",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "使用全局线宽 Token。"
+    }
+  ],
+  "files": {
+    "border-beam/demo/basic.md": "d4930188c372ad5fe4d0aa9be053cc14975050eecfbff0a8ae4fcdc66869e647",
+    "border-beam/demo/basic.tsx": "615fca8d3c7f0838cc0086f819b23365a4a88429433041b84be4575c1928fa48",
+    "border-beam/demo/component-token.md": "bb68cd5b2c1f3284628ac3a6901c23b814fe5921bb6c72ca55435cf68ecb4aa9",
+    "border-beam/demo/component-token.tsx": "cd2b6b90d3937221c205619c67560fbfbfe6b6773982832ecd56a89e850e2fda",
+    "border-beam/demo/count.md": "291ba0cf0e39d16b2d4796a0e926ccbf6290d437afcbe88dad6208a9ced5d424",
+    "border-beam/demo/count.tsx": "71b7d8952f6d823ffcd79d5a65933888de71ce819872bafe402d760b774517e6",
+    "border-beam/demo/custom-container.md": "042f1b3a6e65697145ad5b9bc3a8c85895dc21d078e22ede73856a7704914300",
+    "border-beam/demo/custom-container.tsx": "825abd9db6c3e170a0807da20ca57f1deb72844724e4422be722f0e159f93661",
+    "border-beam/demo/customized-color.md": "83171b1d87bc18039d4474e3f1f4c8f2d866c23288eef1e8a8f8c129dd4e700d",
+    "border-beam/demo/customized-color.tsx": "dcac914f3c183496d42627402e8cf47958f5e14d85c11b193f26b93419792fc9",
+    "border-beam/demo/duration.md": "1525ccde298ebfa083f8ae2d92a45a42111abed35707e8dfa4eb871fc4eb0301",
+    "border-beam/demo/duration.tsx": "b37659e4c26b90f0fb27064bed754685e516cec527dcb0b022493305f6f3b1c5",
+    "border-beam/demo/hover.md": "5c2a5f8e0e79f16f9b6a5df43aa013f6d3f1e361c3bd3becf84b4e0471073759",
+    "border-beam/demo/hover.tsx": "be8cc82d2d3313dad1507353a1025dc9a53b597a064d8438ba0118d4c787238e",
+    "border-beam/demo/line-width.md": "b74da83b35cd97efe28ed355fb2e085777ae89e2ad46360fba82e4535aefa222",
+    "border-beam/demo/line-width.tsx": "d48ebd7ec6c9f9c2c7a5847594fa54a0746d9aed1b4cbc99aaebc990a506968a",
+    "border-beam/demo/non-uniform-radius.md": "4e7e70af4d74f36755b6d35e4bff7269900ea7bdcc474a274354c2e99dc83296",
+    "border-beam/demo/non-uniform-radius.tsx": "9a9c6a65ba0b76900bba71cc220cb084a04f702731544bb918a3d2b9798dcc6c",
+    "border-beam/demo/size.md": "88946c92607859f76dcf0e67a74d89d01e730d311bc1682a4d717dea737a9ce2",
+    "border-beam/demo/size.tsx": "6a174291e1f0639a114385929071f2a78bedb27134ec307e8b3a15e114e09c45",
+    "border-beam/docs/index.zh-CN.md": "086d8f1c91e43132f399bee09b703433260764b83a073aec931f7a29828bb3a3"
+  }
+}

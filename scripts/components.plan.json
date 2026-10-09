@@ -480,27 +480,27 @@
     "group": "其他",
     "batch": 9,
     "version": "v2.0",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "app",
     "group": "其他",
     "batch": 9,
     "version": "v2.0",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "border-beam",
     "group": "其他",
     "batch": 9,
     "version": "v2.0",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "config-provider",
     "group": "其他",
     "batch": 9,
     "version": "v2.0",
-    "enabled": false
+    "enabled": true
   }
 ]

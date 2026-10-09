@@ -1,0 +1,74 @@
+{
+  "name": "affix",
+  "group": "其他",
+  "meta": {
+    "title": "Affix",
+    "subtitle": "固钉",
+    "description": "将页面元素钉在可视范围。",
+    "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*YSm4RI3iOJ8AAAAAAAAAAAAADrJ8AQ/original"
+  },
+  "docUrl": "https://ant.design/components/affix-cn",
+  "stats": {
+    "demosTotal": 4,
+    "demosVisible": 3,
+    "demosDebug": 1,
+    "files": 9
+  },
+  "demos": [
+    {
+      "id": "basic",
+      "file": "affix/demo/basic.tsx",
+      "title": "基本",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "最简单的用法。"
+    },
+    {
+      "id": "on-change",
+      "file": "affix/demo/on-change.tsx",
+      "title": "固定状态改变的回调",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "可以获得是否固定的状态。"
+    },
+    {
+      "id": "target",
+      "file": "affix/demo/target.tsx",
+      "title": "滚动容器",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "用 `target` 设置 `Affix` 需要监听其滚动事件的元素，默认为 `window`。"
+    },
+    {
+      "id": "debug",
+      "file": "affix/demo/debug.tsx",
+      "title": "调整浏览器大小，观察 Affix 容器是否发生变化。跟随变化为正常。#17678",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "DEBUG"
+    }
+  ],
+  "files": {
+    "affix/demo/basic.md": "a0ecbbf72f8bd2c2bacbc16092c3e38b2bc76dea47ba42092b94587305292a70",
+    "affix/demo/basic.tsx": "6d435137fff25fd773c1456a7a3c42468238656c03aea5145b2d01b696844061",
+    "affix/demo/debug.md": "2e501d730d752ddf43e7e0e8953356b2e6454c5c705863ed0737bc40957b84f8",
+    "affix/demo/debug.tsx": "b500401e2465e625dfdf04b7a1df5bc47d5b37364d0b29f289f3685c4585a3cd",
+    "affix/demo/on-change.md": "f3e341acc5dbe8c7e2e91fadc6e6690c36c94dc8658daa81d6e4f1b7a0310e41",
+    "affix/demo/on-change.tsx": "0e0ab7ea532cd6ad72273107088cc25693cae14524396c2342aee97402cf1e5c",
+    "affix/demo/target.md": "22a1e5f2b16a3cce22d25efd271e2273e9a28366701100950846f017c5832fd7",
+    "affix/demo/target.tsx": "ca0e67cc727c2b0960554a145fc9f3fdfd6bf6866c025f4e19e8d50f81694e18",
+    "affix/docs/index.zh-CN.md": "9f27a1398345176635b721adf2e937ab99115bade674dbf536c7c4b1c10a0840"
+  }
+}
