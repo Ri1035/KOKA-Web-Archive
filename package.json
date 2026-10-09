@@ -1,6 +1,6 @@
 {
   "name": "antd-button-mirror",
-  "version": "1.8",
+  "version": "1.9",
   "description": "Ant Design Button 组件文档与演示的可溯源镜像复刻",
   "main": "index.js",
   "scripts": {
@@ -37,6 +37,8 @@
     "react": "^19.3.0",
     "react-countup": "^6.5.3",
     "react-dom": "^19.3.0",
+    "react-draggable": "^4.7.2",
+    "react-fast-marquee": "^1.6.5",
     "react-highlight-words": "^0.21.0",
     "react-icons": "^5.7.0",
     "react-infinite-scroll-component": "^7.2.1",

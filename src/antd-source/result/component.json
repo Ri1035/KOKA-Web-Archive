@@ -1,0 +1,164 @@
+{
+  "name": "result",
+  "group": "反馈",
+  "meta": {
+    "title": "Result",
+    "subtitle": "结果",
+    "description": "用于反馈一系列操作任务的处理结果。",
+    "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*-e2IRroDJyEAAAAAAAAAAAAADrJ8AQ/original"
+  },
+  "docUrl": "https://ant.design/components/result-cn",
+  "stats": {
+    "demosTotal": 11,
+    "demosVisible": 9,
+    "demosDebug": 1,
+    "files": 22
+  },
+  "demos": [
+    {
+      "id": "success",
+      "file": "result/demo/success.tsx",
+      "title": "Success",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "成功的结果。"
+    },
+    {
+      "id": "info",
+      "file": "result/demo/info.tsx",
+      "title": "Info",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "展示处理结果。"
+    },
+    {
+      "id": "warning",
+      "file": "result/demo/warning.tsx",
+      "title": "Warning",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "警告类型的结果。"
+    },
+    {
+      "id": "403",
+      "file": "result/demo/403.tsx",
+      "title": "403",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "你没有此页面的访问权限。"
+    },
+    {
+      "id": "404",
+      "file": "result/demo/404.tsx",
+      "title": "404",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "此页面未找到。"
+    },
+    {
+      "id": "500",
+      "file": "result/demo/500.tsx",
+      "title": "500",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "服务器发生了错误。"
+    },
+    {
+      "id": "error",
+      "file": "result/demo/error.tsx",
+      "title": "Error",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "复杂的错误反馈。"
+    },
+    {
+      "id": "customIcon",
+      "file": "result/demo/customIcon.tsx",
+      "title": "自定义 icon",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "自定义 icon。"
+    },
+    {
+      "id": "style-class",
+      "file": "result/demo/style-class.tsx",
+      "title": "自定义语义结构的样式和类",
+      "version": "6.0.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `classNames` 和 `styles` 传入对象/函数可以自定义 Result 的[语义化结构](#semantic-dom)样式。"
+    },
+    {
+      "id": "component-token",
+      "file": "result/demo/component-token.tsx",
+      "title": "组件 Token",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "Component Token Debug."
+    },
+    {
+      "id": "_semantic",
+      "file": "result/demo/_semantic.tsx",
+      "title": "",
+      "version": null,
+      "debug": false,
+      "simplify": true,
+      "rendered": true,
+      "visible": false,
+      "description": ""
+    }
+  ],
+  "files": {
+    "result/demo/403.md": "60d0837304b5e2cfdff1b5c6e38728a43a78f1372305c6bbd6c03c7e030c9057",
+    "result/demo/403.tsx": "77a133d605e0c7f89ae1143597ede45bcaa12de65d298c9ac2b22d1d6d5cec53",
+    "result/demo/404.md": "978d0b6a3ae44dd0823d8b6ce7edfdd6829ed89b2e82ab133fcbeafea69974bc",
+    "result/demo/404.tsx": "c74c7c53ca2f94d4bdb92d1bba4237e39227ca11628d56949ac3db6dbe18f27a",
+    "result/demo/500.md": "c86815c8f5c56d655c997e2f2343c506a9a2412dc978a64e3e246001a53e0341",
+    "result/demo/500.tsx": "6654fc7e0a4385efcebe139d708b578a47f8038ddcb5bf6e864d67524f3db477",
+    "result/demo/_semantic.tsx": "9222bd5aa46a3e0d044ef25c1c27f5c5424cfaa33db6352e9da1b8a9f612ef31",
+    "result/demo/component-token.md": "51d1296357852347d754e80bd627c5f4019a2c5384ae59f4862b78b391c76174",
+    "result/demo/component-token.tsx": "a454a30a40514275c5f02e44b133319db292c0d56e69dcdc02b99ae4fa3fbfb8",
+    "result/demo/customIcon.md": "ca844a49455bc1148041e83b8b0abe139f2ea38822c02424b5a61215b02bc36d",
+    "result/demo/customIcon.tsx": "513ab83b44b296c82f4f46797ed60c645b1193a2df06d4ce03a4def9a151ab95",
+    "result/demo/error.md": "e0af5b4ea8b7627ecc4374e92f7babf3b691d925eb2f0f066be42311a116d28e",
+    "result/demo/error.tsx": "f764b61bfb8c7c01b2bd70649e27ba79bd621b1e164911413b36be0e1e23c86a",
+    "result/demo/info.md": "f3b65c7c37af93fe3df33337a4a857336ed7468602db30e60f78f7593f6a6b65",
+    "result/demo/info.tsx": "43843989dad79bcb5ec65e764b3dc772d541fca66f176a5c27d6b2c892b22364",
+    "result/demo/style-class.md": "d0455eab5e2e250ac222845279171a68920f55abc09b2b8db158294617407891",
+    "result/demo/style-class.tsx": "23dec608654a31cf878b729cb03912d2b6e40597b0fa1eb385c74799124cda61",
+    "result/demo/success.md": "baa489b75408c36e83fcbf486c8b8651e0b9782c99a02a4d757e346147a14bf0",
+    "result/demo/success.tsx": "68071d9f3294c1625553ae14a05237cb7ace47fca31c17908cd875b81eb15fdd",
+    "result/demo/warning.md": "f7b6ee5c1ff45109be2095f4e85c83608e52a4e97ea759baf7ffded71396461c",
+    "result/demo/warning.tsx": "6e62291bee1b8c90f4106330333ac4f86d877385501ebae52f6a916f6e8674fd",
+    "result/docs/index.zh-CN.md": "86786045c7042f78b9ef7702ff6ec34e9a09d09069a2f21ae2df02108a4b0ab4"
+  }
+}

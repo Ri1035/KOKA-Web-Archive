@@ -403,77 +403,77 @@
     "group": "反馈",
     "batch": 8,
     "version": "v1.9",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "drawer",
     "group": "反馈",
     "batch": 8,
     "version": "v1.9",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "message",
     "group": "反馈",
     "batch": 8,
     "version": "v1.9",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "modal",
     "group": "反馈",
     "batch": 8,
     "version": "v1.9",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "notification",
     "group": "反馈",
     "batch": 8,
     "version": "v1.9",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "popconfirm",
     "group": "反馈",
     "batch": 8,
     "version": "v1.9",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "progress",
     "group": "反馈",
     "batch": 8,
     "version": "v1.9",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "result",
     "group": "反馈",
     "batch": 8,
     "version": "v1.9",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "skeleton",
     "group": "反馈",
     "batch": 8,
     "version": "v1.9",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "spin",
     "group": "反馈",
     "batch": 8,
     "version": "v1.9",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "watermark",
     "group": "反馈",
     "batch": 8,
     "version": "v1.9",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "affix",

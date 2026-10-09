@@ -1,0 +1,177 @@
+{
+  "name": "popconfirm",
+  "group": "反馈",
+  "meta": {
+    "title": "Popconfirm",
+    "subtitle": "气泡确认框",
+    "description": "点击元素，弹出气泡式的确认框。",
+    "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*a7tqQ6wrdeAAAAAAAAAAAAAADrJ8AQ/original"
+  },
+  "docUrl": "https://ant.design/components/popconfirm-cn",
+  "stats": {
+    "demosTotal": 12,
+    "demosVisible": 9,
+    "demosDebug": 2,
+    "files": 24
+  },
+  "demos": [
+    {
+      "id": "basic",
+      "file": "popconfirm/demo/basic.tsx",
+      "title": "基本",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "最简单的用法，支持确认标题和描述。\n\n> `description` 在 `5.1.0` 版本中支持。"
+    },
+    {
+      "id": "locale",
+      "file": "popconfirm/demo/locale.tsx",
+      "title": "国际化",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "使用 `okText` 和 `cancelText` 自定义按钮文字。"
+    },
+    {
+      "id": "placement",
+      "file": "popconfirm/demo/placement.tsx",
+      "title": "位置",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "位置有十二个方向。如需箭头指向目标元素中心，可以设置 `arrow: { pointAtCenter: true }`。"
+    },
+    {
+      "id": "shift",
+      "file": "popconfirm/demo/shift.tsx",
+      "title": "贴边偏移",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "当 Popconfirm 贴边时，自动偏移并且调整箭头位置。当超出过多时，则一同滚出屏幕。"
+    },
+    {
+      "id": "dynamic-trigger",
+      "file": "popconfirm/demo/dynamic-trigger.tsx",
+      "title": "条件触发",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "可以判断是否需要弹出。"
+    },
+    {
+      "id": "icon",
+      "file": "popconfirm/demo/icon.tsx",
+      "title": "自定义 Icon 图标",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "自定义提示 `icon`。"
+    },
+    {
+      "id": "async",
+      "file": "popconfirm/demo/async.tsx",
+      "title": "异步关闭",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "点击确定后异步关闭气泡确认框，例如提交表单。"
+    },
+    {
+      "id": "promise",
+      "file": "popconfirm/demo/promise.tsx",
+      "title": "基于 Promise 的异步关闭",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "点击确定后异步关闭 Popconfirm，例如提交表单。"
+    },
+    {
+      "id": "style-class",
+      "file": "popconfirm/demo/style-class.tsx",
+      "title": "自定义语义结构的样式和类",
+      "version": "6.0.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `classNames` 和 `styles` 传入对象/函数可以自定义 Popconfirm 的[语义化结构](#semantic-dom)样式。"
+    },
+    {
+      "id": "render-panel",
+      "file": "popconfirm/demo/render-panel.tsx",
+      "title": "_InternalPanelDoNotUseOrYouWillBeFired",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "调试用组件，请勿直接使用。"
+    },
+    {
+      "id": "wireframe",
+      "file": "popconfirm/demo/wireframe.tsx",
+      "title": "线框风格",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "线框风格。"
+    },
+    {
+      "id": "_semantic",
+      "file": "popconfirm/demo/_semantic.tsx",
+      "title": "",
+      "version": null,
+      "debug": false,
+      "simplify": true,
+      "rendered": true,
+      "visible": false,
+      "description": ""
+    }
+  ],
+  "files": {
+    "popconfirm/demo/_semantic.tsx": "53f6fefe672cb502e01aec539fee22094cb3ed45c4e2c4024a5790a926914c93",
+    "popconfirm/demo/async.md": "3230ca685af30a098680e2b0c2069b0eedca73e2ef8e718bb8764710f122dbb3",
+    "popconfirm/demo/async.tsx": "a93dd045f2fa4117f234d4604b5c5603f6e577bb4a560a268feab38f0dea015d",
+    "popconfirm/demo/basic.md": "6a74f53ea034bf95f9a7e95189870b0c996f839c21099651c458fcbf30520e23",
+    "popconfirm/demo/basic.tsx": "7e626067e6db8ddda90de268e962c5ff1c50130f85880f44d35c3ae9060d24cc",
+    "popconfirm/demo/dynamic-trigger.md": "4f96723d2c38882ade0126f081157185608d1af95fd283b1d8549b66bf8227c2",
+    "popconfirm/demo/dynamic-trigger.tsx": "b0ecb624722bac1f930afcaaa1dd7f3b759bbcec1d248fa8dd002350be521c3e",
+    "popconfirm/demo/icon.md": "c9f35e890c683594297200df5e739993f9cd1d54655f6c3f9b99d988a84a15a5",
+    "popconfirm/demo/icon.tsx": "7974af1bfc5507b9fba9b53db568a47bb697f7bad7bfd1dfa43327fcad762e38",
+    "popconfirm/demo/locale.md": "0ec5004e23a33854018fac1eb44d5331db9a3e9da48c561299e0f69b6566654e",
+    "popconfirm/demo/locale.tsx": "5a1efc63a4a7f17be5ee0f0df5a986ec0cd7172e6b2f86a5c1041f10b563d680",
+    "popconfirm/demo/placement.md": "4fda1d540512845c15c6c7ed93ec6a8b9de264d6a82541d90e270fde3dab73a8",
+    "popconfirm/demo/placement.tsx": "f82c93b6c3a8998bc9425946e56a096a118948b88eba3669ff622634411c5e8a",
+    "popconfirm/demo/promise.md": "f226aaec161a4d4a3c60fc3bf6b5ecd1ce42ddf0745b7c1a4f283932e9118568",
+    "popconfirm/demo/promise.tsx": "f640ae38c107c48a007ed8164d7af9a2ce5353a7183dec7c2908e00c33888e48",
+    "popconfirm/demo/render-panel.md": "15ff9baf4d8e387065fb2e3ac747a61b988bfa2db7f5b4cba6ce4c90dcc182dd",
+    "popconfirm/demo/render-panel.tsx": "fc465b8c0d755b9e6060ad3dd6bb48514f3c254c1f5da1f48143ba0f635070ed",
+    "popconfirm/demo/shift.md": "7c8db0437c2864b6ee3dd77c781cea859d234001bb7686a4c5370803046292ce",
+    "popconfirm/demo/shift.tsx": "08a91a0c0c21d34ac18b28d185d2d9fd55e9e40991a2201c5c3892b47a1d3f60",
+    "popconfirm/demo/style-class.md": "c7d77eb384a8902c9a4cc4f03146c48edda95825c51878548765bbf558da190c",
+    "popconfirm/demo/style-class.tsx": "d60be3e3eeaf72d6b819284687b6f6a27c6336e2635d3a0f9a1eb7d64a7982dc",
+    "popconfirm/demo/wireframe.md": "a2fda8e221c148decda2adaebe081da6da9cc20ad02f168db0b235947f10abec",
+    "popconfirm/demo/wireframe.tsx": "d16d5477c82f677a47e1d8c895f0589eecb62c0718ab3aed3bfb0880b9034547",
+    "popconfirm/docs/index.zh-CN.md": "53c3bc0ea61a7ea6213a2919d245ea246993908c2f1404f7ebcc803fd884e51c"
+  }
+}

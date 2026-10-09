@@ -1,0 +1,164 @@
+{
+  "name": "spin",
+  "group": "反馈",
+  "meta": {
+    "title": "Spin",
+    "subtitle": "加载中",
+    "description": "用于页面和区块的加载中状态。",
+    "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*5mC5TomY4B0AAAAAAAAAAAAADrJ8AQ/original"
+  },
+  "docUrl": "https://ant.design/components/spin-cn",
+  "stats": {
+    "demosTotal": 11,
+    "demosVisible": 9,
+    "demosDebug": 1,
+    "files": 22
+  },
+  "demos": [
+    {
+      "id": "basic",
+      "file": "spin/demo/basic.tsx",
+      "title": "基本用法",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "一个简单的 loading 状态。"
+    },
+    {
+      "id": "size",
+      "file": "spin/demo/size.tsx",
+      "title": "各种大小",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "小的用于文本加载，默认用于卡片容器级加载，大的用于**页面级**加载。"
+    },
+    {
+      "id": "nested",
+      "file": "spin/demo/nested.tsx",
+      "title": "卡片加载中",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "可以直接把内容内嵌到 `Spin` 中，将现有容器变为加载状态。"
+    },
+    {
+      "id": "tip",
+      "file": "spin/demo/tip.tsx",
+      "title": "自定义描述文案",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "自定义描述文案。"
+    },
+    {
+      "id": "delayAndDebounce",
+      "file": "spin/demo/delayAndDebounce.tsx",
+      "title": "延迟",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "延迟显示 loading 效果。当 spinning 状态在 `delay` 时间内结束，则不显示 loading 状态。"
+    },
+    {
+      "id": "custom-indicator",
+      "file": "spin/demo/custom-indicator.tsx",
+      "title": "自定义指示符",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "使用自定义指示符。"
+    },
+    {
+      "id": "percent",
+      "file": "spin/demo/percent.tsx",
+      "title": "进度",
+      "version": "5.18.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "展示进度，当设置 `percent=\"auto\"` 时会预估一个永远不会停止的进度条。"
+    },
+    {
+      "id": "style-class",
+      "file": "spin/demo/style-class.tsx",
+      "title": "自定义语义结构的样式和类",
+      "version": "6.0.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `classNames` 和 `styles` 传入对象/函数可以自定义 Spin 的[语义化结构](#semantic-dom)样式。"
+    },
+    {
+      "id": "fullscreen",
+      "file": "spin/demo/fullscreen.tsx",
+      "title": "全屏",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "`fullscreen` 属性非常适合创建流畅的页面加载器。它添加了半透明覆盖层，并在其中心放置了一个旋转加载符号。"
+    },
+    {
+      "id": "list-debug",
+      "file": "spin/demo/list-debug.tsx",
+      "title": "List 嵌套调试",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "在非加载状态的 Spin 容器（如 List）中嵌套独立 Spin 的调试示例。"
+    },
+    {
+      "id": "_semantic",
+      "file": "spin/demo/_semantic.tsx",
+      "title": "",
+      "version": null,
+      "debug": false,
+      "simplify": true,
+      "rendered": true,
+      "visible": false,
+      "description": ""
+    }
+  ],
+  "files": {
+    "spin/demo/_semantic.tsx": "726bbdbadd445d3350786d23a577e0ac71ed8bdf8dcc119d6de3be49410ae302",
+    "spin/demo/basic.md": "cdbddcfdc0c0b08a4faf0d8b07a3ff20a1acb3eeb125cc5b9961eeeea05d126d",
+    "spin/demo/basic.tsx": "2858fffd28cc7adb341b5d503e6cc8bbf6d7311848a88b6419dfd9dca79198f3",
+    "spin/demo/custom-indicator.md": "26cd0a5af9aa44ffc6cdb602de8d7788d65ee9d94dda1632e8917f5aad3d8a5c",
+    "spin/demo/custom-indicator.tsx": "7654112a2017ed8c98e67ac0d9570592de8c4800099c3347d11d3032b0b4abbc",
+    "spin/demo/delayAndDebounce.md": "023e37fef98cde33d9ee5538f45b6c702f7f6c4ba57c724e3ab82bfe8c1c3039",
+    "spin/demo/delayAndDebounce.tsx": "86ff147760a4163cf0abc39f675c3d2ccfd2d9d12958b336a911b0ab29177b10",
+    "spin/demo/fullscreen.md": "117f6f95e737580c728d3f356c27db039d84f9617b060b2addf8e56b6ef36dfd",
+    "spin/demo/fullscreen.tsx": "e1a1f5906817f3e2ea4e07fc297d500712db41c66dcf010d9411ff5065c082b1",
+    "spin/demo/list-debug.md": "b23694d4a1dde697203094a25c40b6ab9a52286ad94aea1c9ad9e68d8be80e1a",
+    "spin/demo/list-debug.tsx": "1de3901f8623a4c04ee697663bae3433f4f1c3e2d01f206b87e80e466bb2de18",
+    "spin/demo/nested.md": "06625ddbed804ce8ae1a1c154b39facff5369c2badfe1d5c62dd5a05cae79cd5",
+    "spin/demo/nested.tsx": "5f80c281bef428f00f2e4d94874954f8f4d56e55e9c97b946d4de9c0c8c2e094",
+    "spin/demo/percent.md": "cbf86c26af461bed3bab8787b3f1dfb6c2dabaa6d481aced72507a065c506496",
+    "spin/demo/percent.tsx": "47a40c237e777752da3e247ae62dfaffa960d196f62926d300cb931167a18134",
+    "spin/demo/size.md": "0f0dccab125b1c366b518284e507301030f48039673b8154de8790bcd6b2cc5b",
+    "spin/demo/size.tsx": "ffb23173098132843345e56cbbe097eda1831f6c25b237d29f53f860de0feecf",
+    "spin/demo/style-class.md": "bc41b45faca0e22becefc16d0300fc9eb1da2aa173d3bef903815e3dd25add71",
+    "spin/demo/style-class.tsx": "f313f0d6c3785d25fa7ec77283ca0688657513f0135e225e5e1565f25450b038",
+    "spin/demo/tip.md": "8b096e8fbfbf3d6da1210a9c369750df87aa837be6eebbf199a7f6291b4b45d6",
+    "spin/demo/tip.tsx": "cd6bb64c042b1715a2022eb62a680b44bf3ce08fa641f6fd6dfc294fcfb7fd4a",
+    "spin/docs/index.zh-CN.md": "69982f140d7ab067296367c8f51d6ff8be52191c8a0f80bed64f7610d59623c2"
+  }
+}

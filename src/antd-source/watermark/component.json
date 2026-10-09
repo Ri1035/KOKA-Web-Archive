@@ -1,0 +1,99 @@
+{
+  "name": "watermark",
+  "group": "反馈",
+  "meta": {
+    "title": "Watermark",
+    "subtitle": "水印",
+    "description": "给页面的某个区域加上水印。",
+    "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*wr1ISY50SyYAAAAAAAAAAAAADrJ8AQ/original"
+  },
+  "docUrl": "https://ant.design/components/watermark-cn",
+  "stats": {
+    "demosTotal": 6,
+    "demosVisible": 5,
+    "demosDebug": 1,
+    "files": 12
+  },
+  "demos": [
+    {
+      "id": "basic",
+      "file": "watermark/demo/basic.tsx",
+      "title": "基本",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "最简单的用法。"
+    },
+    {
+      "id": "multi-line",
+      "file": "watermark/demo/multi-line.tsx",
+      "title": "多行水印",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `content` 设置字符串和 `WatermarkText` 组成的数组指定多行文字水印内容，并可单独调整每行文字样式。"
+    },
+    {
+      "id": "image",
+      "file": "watermark/demo/image.tsx",
+      "title": "图片水印",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `image` 指定图片地址。为保证图片高清且不被拉伸，请设置 width 和 height, 并上传至少两倍的宽高的 logo 图片地址。"
+    },
+    {
+      "id": "custom",
+      "file": "watermark/demo/custom.tsx",
+      "title": "自定义配置",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过自定义参数配置预览水印效果。"
+    },
+    {
+      "id": "portal",
+      "file": "watermark/demo/portal.tsx",
+      "title": "Modal 与 Drawer",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "在 Modal 与 Drawer 中使用。"
+    },
+    {
+      "id": "debug",
+      "file": "watermark/demo/debug.tsx",
+      "title": "Table 固定列",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": ""
+    }
+  ],
+  "files": {
+    "watermark/demo/basic.md": "262b9548d4a666225814662090cb02e7d7a0c91597ce1a548307ae1bce4a285d",
+    "watermark/demo/basic.tsx": "f52b4f585c0a7466b5311388c3bda918f11cfbea34796eab4e9baed1b3c90256",
+    "watermark/demo/custom.md": "dcb63c1d7d6031f1d56f3092b608b49c7a10a4bf6d17dd0a8c3161f9911d6797",
+    "watermark/demo/custom.tsx": "6e5be4cf31fdd845d6d353a79f1c5b4aa08fbc5d927837b840bef6a161f45fa6",
+    "watermark/demo/debug.tsx": "c7261268b2af9fdea9607c258800fc3bb8784916dd4d57a16d7a18f27806081b",
+    "watermark/demo/image.md": "ffaa87b4faddef5034897278bb2f5730ae93ef24e614828934e20dc780e965c5",
+    "watermark/demo/image.tsx": "ee4d5e12b8fe20d570afdcb15cf11063f2b285ea09003297f40b32f7a4ef4f06",
+    "watermark/demo/multi-line.md": "5a733320938b24ec95efc0af2fc3e636c7a15e615277506a1a53f26c63cb866c",
+    "watermark/demo/multi-line.tsx": "d5cce648fb350d1b0ce98835d9dd7f92e827ca4bd40f0247af194251457c8523",
+    "watermark/demo/portal.md": "0a6fdb5c83b8b2c237fca21556a6fa41dda42c8ee5c75fc790dde7c770aea5c6",
+    "watermark/demo/portal.tsx": "a9ea2fcd11710d09059df33ed3e8a4486f06cb9f224a6ef269c56b2454108683",
+    "watermark/docs/index.zh-CN.md": "4217f204c13e70b76a67fe445dc775a2e00c9213f55078a380d51d68b75a6bac"
+  }
+}

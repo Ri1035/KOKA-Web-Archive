@@ -1,0 +1,150 @@
+{
+  "name": "skeleton",
+  "group": "反馈",
+  "meta": {
+    "title": "Skeleton",
+    "subtitle": "骨架屏",
+    "description": "在需要等待加载内容的位置提供一个占位图形组合。",
+    "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*uae3QbkNCm8AAAAAAAAAAAAADrJ8AQ/original"
+  },
+  "docUrl": "https://ant.design/components/skeleton-cn",
+  "stats": {
+    "demosTotal": 10,
+    "demosVisible": 7,
+    "demosDebug": 1,
+    "files": 19
+  },
+  "demos": [
+    {
+      "id": "basic",
+      "file": "skeleton/demo/basic.tsx",
+      "title": "基本",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "最简单的占位效果。"
+    },
+    {
+      "id": "complex",
+      "file": "skeleton/demo/complex.tsx",
+      "title": "复杂的组合",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "更复杂的组合。"
+    },
+    {
+      "id": "active",
+      "file": "skeleton/demo/active.tsx",
+      "title": "动画效果",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "显示动画效果。"
+    },
+    {
+      "id": "element",
+      "file": "skeleton/demo/element.tsx",
+      "title": "按钮/头像/输入框/图像/自定义节点",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "骨架按钮、头像、输入框、图像和自定义节点。"
+    },
+    {
+      "id": "children",
+      "file": "skeleton/demo/children.tsx",
+      "title": "包含子组件",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "加载占位图包含子组件。"
+    },
+    {
+      "id": "list",
+      "file": "skeleton/demo/list.tsx",
+      "title": "列表",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "在列表组件中使用加载占位符。"
+    },
+    {
+      "id": "style-class",
+      "file": "skeleton/demo/style-class.tsx",
+      "title": "自定义语义结构的样式和类",
+      "version": "6.0.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `classNames` 和 `styles` 传入对象或者函数可以自定义 Skeleton 组件的[语义化结构](#semantic-dom)样式。"
+    },
+    {
+      "id": "componentToken",
+      "file": "skeleton/demo/componentToken.tsx",
+      "title": "自定义组件 Token",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "自定义组件 Token。"
+    },
+    {
+      "id": "_semantic",
+      "file": "skeleton/demo/_semantic.tsx",
+      "title": "",
+      "version": null,
+      "debug": false,
+      "simplify": true,
+      "rendered": true,
+      "visible": false,
+      "description": ""
+    },
+    {
+      "id": "_semantic_element",
+      "file": "skeleton/demo/_semantic_element.tsx",
+      "title": "",
+      "version": null,
+      "debug": false,
+      "simplify": true,
+      "rendered": true,
+      "visible": false,
+      "description": ""
+    }
+  ],
+  "files": {
+    "skeleton/demo/_semantic.tsx": "e25007178f7fd1e1a430c42be458ea1adf3c4dde433fde18a2be30bb12357014",
+    "skeleton/demo/_semantic_element.tsx": "e354193a3a43aa7ad11de0918629c176e9a39f2884ee9d70dc3ac495510b4c47",
+    "skeleton/demo/active.md": "1f093fc6c9d7c574c65817dda5d12abbcc085c26e8876b75ea53ed52a1224402",
+    "skeleton/demo/active.tsx": "93f27e64e67649f038a8765fdaa004d088f1cb0bb7f0958e409b9dcb026a0f19",
+    "skeleton/demo/basic.md": "b3223cc86fccf4e3f31fdcfc3bfc26b65322aa07ef7a2f7892b7f8d57f7e95ea",
+    "skeleton/demo/basic.tsx": "f80a6114d69bc327fe84dbe91b93e07eb133df01ab62eca91c5948b5c9240ca2",
+    "skeleton/demo/children.md": "cc45535561f09b9de386950032ecef41653fbea1c1fc6414c5de3bec7ba8e8d9",
+    "skeleton/demo/children.tsx": "ae8c4cf98cad05fc957df877a171ab3b9d189a8b95772e0e6890103ed1e42877",
+    "skeleton/demo/complex.md": "1615f63d12e15d777d6833e6cd4d212f4ea590171dc795ed857e649a4d6749bb",
+    "skeleton/demo/complex.tsx": "ec0af769311291e04d5ea4931f541bf6a21ad9e80d027f079c85d400a8bc5765",
+    "skeleton/demo/componentToken.md": "87b09e47626a20d34db33ef71fb060394377315abc8b356ba8f07031c8327443",
+    "skeleton/demo/componentToken.tsx": "0b7b1ec0f6434a060463328f1896b526405ea8cb0233a48025013ea10a0c00a4",
+    "skeleton/demo/element.md": "3c757bfef13b1639d488475a36779e9118a82ee40cf5a0e430532b927475ae7a",
+    "skeleton/demo/element.tsx": "99b86df90bac9417c9b7a8665afffde2227cea43a09a8e737ff53a3b9fff2273",
+    "skeleton/demo/list.md": "23d21ab4e73859963d569a219dc969cdef3c33a2e13d8a95cf9c00da97fb7f78",
+    "skeleton/demo/list.tsx": "77992cdad5d7db27019c91206f455faab03fe2d4ed6c12472cad3b3eeefb73ad",
+    "skeleton/demo/style-class.md": "6944599e93e6755da5fed0bff43689ccdb748c526db02dab39cb0bdb17b4b1f9",
+    "skeleton/demo/style-class.tsx": "e4a6e4c3532696f653b50de75393ca65d7d2d6522b9f9328fefbefe64a48cdea",
+    "skeleton/docs/index.zh-CN.md": "83996ef9e76f18239b75f4ffdf07addc481ec89d0a3b116bccea5a4ef0256e18"
+  }
+}

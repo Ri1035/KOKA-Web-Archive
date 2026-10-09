@@ -1,0 +1,177 @@
+{
+  "name": "message",
+  "group": "反馈",
+  "meta": {
+    "title": "Message",
+    "subtitle": "全局提示",
+    "description": "全局展示操作反馈信息。",
+    "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*Xl5ORK7Iy44AAAAAAAAAAAAADrJ8AQ/original"
+  },
+  "docUrl": "https://ant.design/components/message-cn",
+  "stats": {
+    "demosTotal": 12,
+    "demosVisible": 9,
+    "demosDebug": 2,
+    "files": 24
+  },
+  "demos": [
+    {
+      "id": "hooks",
+      "file": "message/demo/hooks.tsx",
+      "title": "Hooks 调用（推荐）",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `message.useMessage` 创建支持读取 context 的 `contextHolder`。请注意，我们推荐通过顶层注册的方式代替 `message` 静态方法，因为静态方法无法消费上下文，因而 ConfigProvider 的数据也不会生效。"
+    },
+    {
+      "id": "other",
+      "file": "message/demo/other.tsx",
+      "title": "其他提示类型",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "包括成功、失败、警告。"
+    },
+    {
+      "id": "duration",
+      "file": "message/demo/duration.tsx",
+      "title": "修改延时",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "自定义时长 `10s`，默认时长为 `3s`。"
+    },
+    {
+      "id": "stack",
+      "file": "message/demo/stack.tsx",
+      "title": "堆叠",
+      "version": "6.4.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "堆叠配置，默认关闭。超过阈值后的消息会被自动收起，可以通过 `threshold` 设置触发堆叠的数量。折叠状态下仅展示最新的消息。"
+    },
+    {
+      "id": "loading",
+      "file": "message/demo/loading.tsx",
+      "title": "加载中",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "进行全局 loading，异步自行移除。"
+    },
+    {
+      "id": "thenable",
+      "file": "message/demo/thenable.tsx",
+      "title": "Promise 接口",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "可以通过 then 接口在关闭后运行 callback 。以上用例将在每个 message 将要结束时通过 then 显示新的 message 。"
+    },
+    {
+      "id": "style-class",
+      "file": "message/demo/style-class.tsx",
+      "title": "自定义语义结构样式",
+      "version": "6.0.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `classNames` 和 `styles` 可以自定义消息的[语义化结构](#semantic-dom)样式。"
+    },
+    {
+      "id": "update",
+      "file": "message/demo/update.tsx",
+      "title": "更新消息内容",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "可以通过唯一的 `key` 来更新内容。"
+    },
+    {
+      "id": "info",
+      "file": "message/demo/info.tsx",
+      "title": "静态方法（不推荐）",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "静态方法无法消费 Context，不能动态响应 ConfigProvider 提供的各项配置，启用 `layer` 时还可能导致样式异常。请优先使用 hooks 版本或者 App 组件提供的 `message` 实例。"
+    },
+    {
+      "id": "render-panel",
+      "file": "message/demo/render-panel.tsx",
+      "title": "_InternalPanelDoNotUseOrYouWillBeFired",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "调试用组件，请勿直接使用。"
+    },
+    {
+      "id": "component-token",
+      "file": "message/demo/component-token.tsx",
+      "title": "组件 Token",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "Component Token Debug."
+    },
+    {
+      "id": "_semantic",
+      "file": "message/demo/_semantic.tsx",
+      "title": "",
+      "version": null,
+      "debug": false,
+      "simplify": true,
+      "rendered": true,
+      "visible": false,
+      "description": ""
+    }
+  ],
+  "files": {
+    "message/demo/_semantic.tsx": "14d572e69df75bdf04fe7946c908aa1e2a49e88de32e110ae32f2948c67ae82a",
+    "message/demo/component-token.md": "dfbad8c18a53b0712bc59c470e82c370e91a26a76f05434ddbe51c550dd21143",
+    "message/demo/component-token.tsx": "fa06e90fb2442794196bb1f0c2b24878825e4210ef04f1e1114fdcf439808b9d",
+    "message/demo/duration.md": "5cd9597fcef5619b94824a491653a12fc5a31c09563cdb6d2db420a7db5a909b",
+    "message/demo/duration.tsx": "fd51f70c825fdbc58a86bc33ee10ace28dbeed61c0ff23c2d716fa569182c174",
+    "message/demo/hooks.md": "9ced68e92c42252f8ce26af4743109532712d06a9974b60f6b26c4fb6e09e177",
+    "message/demo/hooks.tsx": "08fbed19b9b278318ad8e9b4083e5a04a220c92fbab60aebdfef53bff425b928",
+    "message/demo/info.md": "8207b9e481bd1ed86a71ccdc17b377a5550eb42e25470ca6801951dc912a4f31",
+    "message/demo/info.tsx": "e0772ecbff19790eb391714193766cd5b02bdb0986ec526b3531ad51d120ade5",
+    "message/demo/loading.md": "b3f806232de98ab8466f30f7b5487881350cab5c4d31ea101031e68fc69b0d8e",
+    "message/demo/loading.tsx": "04de00ef75fd80dac8b9cbff466959206f5ead936d5f6738666febe32dbe3b94",
+    "message/demo/other.md": "834ffdea05437d4463081ac4cc2a322ce7e565fa6d53235b3d9a35ded8db266b",
+    "message/demo/other.tsx": "b2ce6da1efb128965e6a32dbeea982b8a45eab08de82bf11fba792ca3665cd0e",
+    "message/demo/render-panel.md": "15ff9baf4d8e387065fb2e3ac747a61b988bfa2db7f5b4cba6ce4c90dcc182dd",
+    "message/demo/render-panel.tsx": "b33d25f76cbaec4e4b13daeb451e55c278a3aeedf9095fa50781585b3425fa0d",
+    "message/demo/stack.md": "c7b9baf9de583026e40adaff19b5fe65e06d2bcb89a79ec20c12191ae7878428",
+    "message/demo/stack.tsx": "9bf19c0a4c6b5e10325764aef90106327fa69f83b3276a1afce79cd4ff49a097",
+    "message/demo/style-class.md": "9698afef4a1342c93491fe3bb3780b64741f93c611fea13a88111166692cedb7",
+    "message/demo/style-class.tsx": "3050d2076cd034a26662666df945c0cd1976ee23c29a492c1f7bfe98a0f0f251",
+    "message/demo/thenable.md": "9f8e2f56eef502c634a4eae1eb0d22c31c160334f239e907d5eb1962366758b7",
+    "message/demo/thenable.tsx": "41617fd665b3217601539e4bbd01b512385e607677e8d75582891eac1dccc3c2",
+    "message/demo/update.md": "f4aac13549beea1e4009f67305ea4a27825519c1a5ff3b92052b3f0d515c3598",
+    "message/demo/update.tsx": "1e42b272f3e5e6339850f6e4b27254414ed9272fbb6e831a91db93f4e73b7e84",
+    "message/docs/index.zh-CN.md": "e1bf58ca620c8c7c051d8b092ab206a17c231c6854f04c1697bde662bcebb06c"
+  }
+}

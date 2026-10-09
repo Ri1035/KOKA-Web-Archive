@@ -3,14 +3,14 @@
     "repo": "https://github.com/ant-design/ant-design",
     "docBase": "https://ant.design/components",
     "commit": "699e5b8b1a6a811e35f0cc1426c7f593b1f51a2a",
-    "syncedAt": "2026-10-09T11:12:33.531Z",
+    "syncedAt": "2026-10-09T11:37:22.104Z",
     "license": "MIT"
   },
   "stats": {
-    "components": 57,
-    "demosTotal": 964,
-    "demosVisible": 710,
-    "files": 1923
+    "components": 68,
+    "demosTotal": 1117,
+    "demosVisible": 829,
+    "files": 2230
   },
   "components": [
     {
@@ -753,6 +753,149 @@
       "docUrl": "https://ant.design/components/tree-cn",
       "demosTotal": 20,
       "demosVisible": 13
+    },
+    {
+      "name": "alert",
+      "group": "反馈",
+      "batch": 8,
+      "version": "v1.9",
+      "title": "Alert",
+      "subtitle": "警告提示",
+      "description": "警告提示，展现需要关注的信息。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*QsvtS41m45UAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/alert-cn",
+      "demosTotal": 16,
+      "demosVisible": 13
+    },
+    {
+      "name": "drawer",
+      "group": "反馈",
+      "batch": 8,
+      "version": "v1.9",
+      "title": "Drawer",
+      "subtitle": "抽屉",
+      "description": "屏幕边缘滑出的浮层面板。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*BD2JSKm8I-kAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/drawer-cn",
+      "demosTotal": 19,
+      "demosVisible": 13
+    },
+    {
+      "name": "message",
+      "group": "反馈",
+      "batch": 8,
+      "version": "v1.9",
+      "title": "Message",
+      "subtitle": "全局提示",
+      "description": "全局展示操作反馈信息。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*Xl5ORK7Iy44AAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/message-cn",
+      "demosTotal": 12,
+      "demosVisible": 9
+    },
+    {
+      "name": "modal",
+      "group": "反馈",
+      "batch": 8,
+      "version": "v1.9",
+      "title": "Modal",
+      "subtitle": "对话框",
+      "description": "展示一个对话框，提供标题、内容区、操作区。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*Z9vzQZAdJDQAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/modal-cn",
+      "demosTotal": 24,
+      "demosVisible": 17
+    },
+    {
+      "name": "notification",
+      "group": "反馈",
+      "batch": 8,
+      "version": "v1.9",
+      "title": "Notification",
+      "subtitle": "通知提醒框",
+      "description": "全局展示通知提醒信息。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*cRmqTY4nKPEAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/notification-cn",
+      "demosTotal": 15,
+      "demosVisible": 12
+    },
+    {
+      "name": "popconfirm",
+      "group": "反馈",
+      "batch": 8,
+      "version": "v1.9",
+      "title": "Popconfirm",
+      "subtitle": "气泡确认框",
+      "description": "点击元素，弹出气泡式的确认框。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*a7tqQ6wrdeAAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/popconfirm-cn",
+      "demosTotal": 12,
+      "demosVisible": 9
+    },
+    {
+      "name": "progress",
+      "group": "反馈",
+      "batch": 8,
+      "version": "v1.9",
+      "title": "Progress",
+      "subtitle": "进度条",
+      "description": "展示操作的当前进度。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*gK_4S6fDRfgAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/progress-cn",
+      "demosTotal": 17,
+      "demosVisible": 16
+    },
+    {
+      "name": "result",
+      "group": "反馈",
+      "batch": 8,
+      "version": "v1.9",
+      "title": "Result",
+      "subtitle": "结果",
+      "description": "用于反馈一系列操作任务的处理结果。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*-e2IRroDJyEAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/result-cn",
+      "demosTotal": 11,
+      "demosVisible": 9
+    },
+    {
+      "name": "skeleton",
+      "group": "反馈",
+      "batch": 8,
+      "version": "v1.9",
+      "title": "Skeleton",
+      "subtitle": "骨架屏",
+      "description": "在需要等待加载内容的位置提供一个占位图形组合。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*uae3QbkNCm8AAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/skeleton-cn",
+      "demosTotal": 10,
+      "demosVisible": 7
+    },
+    {
+      "name": "spin",
+      "group": "反馈",
+      "batch": 8,
+      "version": "v1.9",
+      "title": "Spin",
+      "subtitle": "加载中",
+      "description": "用于页面和区块的加载中状态。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*5mC5TomY4B0AAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/spin-cn",
+      "demosTotal": 11,
+      "demosVisible": 9
+    },
+    {
+      "name": "watermark",
+      "group": "反馈",
+      "batch": 8,
+      "version": "v1.9",
+      "title": "Watermark",
+      "subtitle": "水印",
+      "description": "给页面的某个区域加上水印。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*wr1ISY50SyYAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/watermark-cn",
+      "demosTotal": 6,
+      "demosVisible": 5
     }
   ]
 }
