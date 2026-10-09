@@ -137,7 +137,7 @@
     "group": "数据录入",
     "batch": 5,
     "version": "v1.6",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "checkbox",
@@ -158,14 +158,14 @@
     "group": "数据录入",
     "batch": 5,
     "version": "v1.6",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "form",
     "group": "数据录入",
     "batch": 5,
     "version": "v1.6",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "input",
@@ -186,7 +186,7 @@
     "group": "数据录入",
     "batch": 5,
     "version": "v1.6",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "radio",
@@ -207,7 +207,7 @@
     "group": "数据录入",
     "batch": 5,
     "version": "v1.6",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "slider",
@@ -228,28 +228,28 @@
     "group": "数据录入",
     "batch": 5,
     "version": "v1.6",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "transfer",
     "group": "数据录入",
     "batch": 5,
     "version": "v1.6",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "tree-select",
     "group": "数据录入",
     "batch": 5,
     "version": "v1.6",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "upload",
     "group": "数据录入",
     "batch": 5,
     "version": "v1.6",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "avatar",

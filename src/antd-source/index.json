@@ -3,14 +3,14 @@
     "repo": "https://github.com/ant-design/ant-design",
     "docBase": "https://ant.design/components",
     "commit": "699e5b8b1a6a811e35f0cc1426c7f593b1f51a2a",
-    "syncedAt": "2026-10-09T10:16:49.844Z",
+    "syncedAt": "2026-10-09T10:25:04.907Z",
     "license": "MIT"
   },
   "stats": {
-    "components": 27,
-    "demosTotal": 415,
-    "demosVisible": 295,
-    "files": 827
+    "components": 36,
+    "demosTotal": 642,
+    "demosVisible": 476,
+    "files": 1283
   },
   "components": [
     {
@@ -261,6 +261,19 @@
       "demosVisible": 10
     },
     {
+      "name": "cascader",
+      "group": "数据录入",
+      "batch": 5,
+      "version": "v1.6",
+      "title": "Cascader",
+      "subtitle": "级联选择",
+      "description": "级联选择框。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*ngTnQZNOcK0AAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/cascader-cn",
+      "demosTotal": 24,
+      "demosVisible": 20
+    },
+    {
       "name": "checkbox",
       "group": "数据录入",
       "batch": 4,
@@ -285,6 +298,32 @@
       "docUrl": "https://ant.design/components/color-picker-cn",
       "demosTotal": 17,
       "demosVisible": 14
+    },
+    {
+      "name": "date-picker",
+      "group": "数据录入",
+      "batch": 5,
+      "version": "v1.6",
+      "title": "DatePicker",
+      "subtitle": "日期选择框",
+      "description": "输入或选择日期的控件。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*qK9mRqFnBbAAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/date-picker-cn",
+      "demosTotal": 33,
+      "demosVisible": 25
+    },
+    {
+      "name": "form",
+      "group": "数据录入",
+      "batch": 5,
+      "version": "v1.6",
+      "title": "Form",
+      "subtitle": "表单",
+      "description": "高性能表单控件，自带数据域管理。包含数据录入、校验以及对应样式。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*-lcdS5Qm1bsAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/form-cn",
+      "demosTotal": 45,
+      "demosVisible": 37
     },
     {
       "name": "input",
@@ -313,6 +352,19 @@
       "demosVisible": 14
     },
     {
+      "name": "mentions",
+      "group": "数据录入",
+      "batch": 5,
+      "version": "v1.6",
+      "title": "Mentions",
+      "subtitle": "提及",
+      "description": "用于在输入中提及某人或某事。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*e4bXT7Uhi9YAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/mentions-cn",
+      "demosTotal": 17,
+      "demosVisible": 13
+    },
+    {
       "name": "radio",
       "group": "数据录入",
       "batch": 4,
@@ -339,6 +391,19 @@
       "demosVisible": 8
     },
     {
+      "name": "select",
+      "group": "数据录入",
+      "batch": 5,
+      "version": "v1.6",
+      "title": "Select",
+      "subtitle": "选择器",
+      "description": "下拉选择器。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*qGSbQJ0POEsAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/select-cn",
+      "demosTotal": 36,
+      "demosVisible": 27
+    },
+    {
       "name": "slider",
       "group": "数据录入",
       "batch": 4,
@@ -363,6 +428,58 @@
       "docUrl": "https://ant.design/components/switch-cn",
       "demosTotal": 8,
       "demosVisible": 6
+    },
+    {
+      "name": "time-picker",
+      "group": "数据录入",
+      "batch": 5,
+      "version": "v1.6",
+      "title": "TimePicker",
+      "subtitle": "时间选择框",
+      "description": "输入或选择时间的控件。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*kGmGSLk_1fwAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/time-picker-cn",
+      "demosTotal": 18,
+      "demosVisible": 15
+    },
+    {
+      "name": "transfer",
+      "group": "数据录入",
+      "batch": 5,
+      "version": "v1.6",
+      "title": "Transfer",
+      "subtitle": "穿梭框",
+      "description": "双栏穿梭选择框。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*fkfzT5BbwNIAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/transfer-cn",
+      "demosTotal": 14,
+      "demosVisible": 11
+    },
+    {
+      "name": "tree-select",
+      "group": "数据录入",
+      "batch": 5,
+      "version": "v1.6",
+      "title": "TreeSelect",
+      "subtitle": "树选择",
+      "description": "树型选择控件。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*1zcHQLltaJcAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/tree-select-cn",
+      "demosTotal": 15,
+      "demosVisible": 12
+    },
+    {
+      "name": "upload",
+      "group": "数据录入",
+      "batch": 5,
+      "version": "v1.6",
+      "title": "Upload",
+      "subtitle": "上传",
+      "description": "文件选择上传和拖拽上传控件。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*93ymR4RD4S0AAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/upload-cn",
+      "demosTotal": 25,
+      "demosVisible": 21
     }
   ]
 }

@@ -1,0 +1,203 @@
+{
+  "name": "transfer",
+  "group": "数据录入",
+  "meta": {
+    "title": "Transfer",
+    "subtitle": "穿梭框",
+    "description": "双栏穿梭选择框。",
+    "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*fkfzT5BbwNIAAAAAAAAAAAAADrJ8AQ/original"
+  },
+  "docUrl": "https://ant.design/components/transfer-cn",
+  "stats": {
+    "demosTotal": 14,
+    "demosVisible": 11,
+    "demosDebug": 2,
+    "files": 28
+  },
+  "demos": [
+    {
+      "id": "basic",
+      "file": "transfer/demo/basic.tsx",
+      "title": "基本用法",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "最基本的用法，展示了 `dataSource`、`targetKeys`、每行的渲染函数 `render` 以及回调函数 `onChange` `onSelectChange` `onScroll` 的用法。"
+    },
+    {
+      "id": "oneWay",
+      "file": "transfer/demo/oneWay.tsx",
+      "title": "单向样式",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `oneWay` 将 Transfer 转为单向样式。"
+    },
+    {
+      "id": "search",
+      "file": "transfer/demo/search.tsx",
+      "title": "带搜索框",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "带搜索框的穿梭框，可以自定义搜索函数。"
+    },
+    {
+      "id": "advanced",
+      "file": "transfer/demo/advanced.tsx",
+      "title": "高级用法",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "穿梭框高级用法，可配置操作文案，可定制宽高，可对底部进行自定义渲染。"
+    },
+    {
+      "id": "custom-item",
+      "file": "transfer/demo/custom-item.tsx",
+      "title": "自定义渲染行数据",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "自定义渲染每一个 Transfer Item，可用于渲染复杂数据。"
+    },
+    {
+      "id": "actions",
+      "file": "transfer/demo/actions.tsx",
+      "title": "自定义操作按钮",
+      "version": "6.0.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "使用 `actions` 属性可以自定义操作按钮。\n\n当 `actions` 传入字符串数组时，会使用默认的 Button 组件，并将字符串作为按钮文本。\n\n当 `actions` 传入 React 元素数组时，会直接使用这些元素作为操作按钮，这样你可以使用自定义的按钮组件，如本例中的带有加载状态的按钮。\n\n注意：\n\n1. 当使用自定义按钮时，Transfer 组件会自动处理按钮的禁用状态和点击事件。\n2. 你可以在自定义按钮上添加 `disabled` 属性来控制按钮的禁用状态。\n3. 你可以在自定义按钮上添加 `onClick` 事件处理函数，它会与 Transfer 组件的内部处理函数合并执行。"
+    },
+    {
+      "id": "large-data",
+      "file": "transfer/demo/large-data.tsx",
+      "title": "分页",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "大数据下使用分页。"
+    },
+    {
+      "id": "table-transfer",
+      "file": "transfer/demo/table-transfer.tsx",
+      "title": "表格穿梭框",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "使用 Table 组件作为自定义渲染列表。"
+    },
+    {
+      "id": "tree-transfer",
+      "file": "transfer/demo/tree-transfer.tsx",
+      "title": "树穿梭框",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "使用 Tree 组件作为自定义渲染列表。"
+    },
+    {
+      "id": "status",
+      "file": "transfer/demo/status.tsx",
+      "title": "自定义状态",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "使用 `status` 为 Transfer 添加状态，可选 `error` 或者 `warning`。"
+    },
+    {
+      "id": "style-class",
+      "file": "transfer/demo/style-class.tsx",
+      "title": "自定义语义结构的样式和类",
+      "version": "6.0.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `classNames` 和 `styles` 传入对象/函数可以自定义 Transfers 的[语义化结构](#semantic-dom)样式。"
+    },
+    {
+      "id": "custom-select-all-labels",
+      "file": "transfer/demo/custom-select-all-labels.tsx",
+      "title": "自定义全选文字",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "自定义穿梭框全选按钮的文字。"
+    },
+    {
+      "id": "component-token",
+      "file": "transfer/demo/component-token.tsx",
+      "title": "组件 Token",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "Component Token Debug."
+    },
+    {
+      "id": "_semantic",
+      "file": "transfer/demo/_semantic.tsx",
+      "title": "",
+      "version": null,
+      "debug": false,
+      "simplify": true,
+      "rendered": true,
+      "visible": false,
+      "description": ""
+    }
+  ],
+  "files": {
+    "transfer/demo/_semantic.tsx": "1af9ef4c82a2ec2886c5fb4d215d692eadb2f48b1cd72c4c1565a078bbe0cfed",
+    "transfer/demo/actions.md": "42647a992bae488285031cda8bb80e368e0ed45e0ed048116f8698a22f12bf28",
+    "transfer/demo/actions.tsx": "e093837d0941e076393cb12476a7ae990788115bdb766a29ff7991770feb3e51",
+    "transfer/demo/advanced.md": "e0467d51f9b047b12445f5ca366fec655353204ca20dda2f1a621deda26dd2fb",
+    "transfer/demo/advanced.tsx": "06efb34808807f6bc34ae08142c7ffee829c7df451b76ccb91d52b7364341c0a",
+    "transfer/demo/basic.md": "7288fa81186739a12bdbff80d1809e6a07656d9ee8529d69b79faaa2c257172b",
+    "transfer/demo/basic.tsx": "1b8b471be7a798b930e6ce9e6c1907b69067331b42b52f8c5cb0ea348327a517",
+    "transfer/demo/component-token.md": "51d1296357852347d754e80bd627c5f4019a2c5384ae59f4862b78b391c76174",
+    "transfer/demo/component-token.tsx": "9ea2b5b50219babe28178ab0552b789dc1fe712fbad64184aa606ad3765f9d86",
+    "transfer/demo/custom-item.md": "feb9cea3cfd2e238d2e88b00bdaadfa4e4ee4f40db5cdef982c2ef09534794b3",
+    "transfer/demo/custom-item.tsx": "58f8265409ae16386448a50c95aaf07956eb700f62be5f35fd2abcd9b17d209f",
+    "transfer/demo/custom-select-all-labels.md": "7bf5f25d8ddd99e30443e8cf8ae7f4c140d82030e45108fd36f6184d5af5e721",
+    "transfer/demo/custom-select-all-labels.tsx": "f2435ab94311a5c56247dffc9a55c8ee02a1c9b3a4e1835e636ada32a9e787c3",
+    "transfer/demo/large-data.md": "d5718142705c262fe18a4c4544db18cb4c95f4306e17d78b33cb183dfb6a4a23",
+    "transfer/demo/large-data.tsx": "aa739ab4491c3220104d2d8997f16964ad7ef526a7990f351dee305586c5bc92",
+    "transfer/demo/oneWay.md": "5d0a126a80218e3aa9d78d7b799f9c980e4854e7e5762626d9d87bb54f6c8a63",
+    "transfer/demo/oneWay.tsx": "a9ec7a79656fab864202b9e4b986d81f5d190aaee698d7cb1806daa7d949a320",
+    "transfer/demo/search.md": "9914ca6a7965eda29be28261f6c8d7ab511591ac38164f05a18f7b68a10dc586",
+    "transfer/demo/search.tsx": "bfd40218c263c3911687c53ebdf1897382927411f4c31eab6506c88024bf1edf",
+    "transfer/demo/status.md": "da90f30f5054e9290b90e6cdfdedcaa4ae65bbf5e2740ca7f530b9c5599ea83f",
+    "transfer/demo/status.tsx": "fe9eaa035b8354d47924d047295e331e9293e2fcd164be924a8856907aca694f",
+    "transfer/demo/style-class.md": "7be51f3824b2b528c60c90dc5d8f22d8759603e80fa65e59738b45f6abf4ac8f",
+    "transfer/demo/style-class.tsx": "a311c98017f81cabc1a54c4f9eeafc745b7306a5371c95161b9f14ba70dbfb8e",
+    "transfer/demo/table-transfer.md": "a58e752bb805136130fd29a3d67ff0ab12520d9d47997b6129cb1b30a2dc0f53",
+    "transfer/demo/table-transfer.tsx": "a07e51a1cd67da5a1ad1802e153a25d95b46ed440305b1b62731e13655d9f024",
+    "transfer/demo/tree-transfer.md": "702fbc60927d48f4d33627222c8a6a27bf08e5797c4bced6b6591ce6b3e129b1",
+    "transfer/demo/tree-transfer.tsx": "9a082a231dbf0c9fba6dbfe615d54df78d94a026ecdc8ac2a02c1cfd640dc841",
+    "transfer/docs/index.zh-CN.md": "458aba61e79ab0bf9af57c6ac8b1bb9ee42aeac9297b718241dd905f6eb3613b"
+  }
+}
