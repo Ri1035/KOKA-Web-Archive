@@ -1,12 +1,7 @@
 import React, { useState } from 'react';
 import { Button, Tag, message } from 'antd';
 import type { DemoMeta } from './types';
-import { DemoRunner } from './DemoRunner';
-
-interface Props {
-  demo: DemoMeta;
-  source: Record<string, string>;
-}
+import { DemoRunner, getDemoSource } from './DemoRunner';
 
 /** 将 markdown 中的 `inline code` 渲染为 <code> */
 function renderInlineCode(text: string) {
@@ -22,9 +17,9 @@ function renderInlineCode(text: string) {
   );
 }
 
-export function DemoCard({ demo, source }: Props) {
+export function DemoCard({ demo }: { demo: DemoMeta }) {
   const [showCode, setShowCode] = useState(false);
-  const code = source[demo.file] ?? '';
+  const code = getDemoSource(demo.file);
 
   const copy = async () => {
     try {
