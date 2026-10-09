@@ -1,0 +1,4 @@
+[2026-10-09T07:28:11Z] sync ok commit=699e5b8b1a6a files=47 demos=23 rendered=16 debug=6
+[2026-10-09T07:40:00+08:00] build verify: `tsc --noEmit` + `vite build` PASS；产出 16 个 demo 独立 chunk
+[2026-10-09T07:41:00+08:00] runtime verify：渲染 16 张演示卡片、129 个 <button> 节点；查看代码/复制正常；控制台 0 错误
+[2026-10-09T07:42:00+08:00] special deps verify：@ant-design/happy-work-theme 波纹、antd-style 语义化样式、react-icons 图标均正常渲染
