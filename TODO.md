@@ -24,7 +24,7 @@
 - ✅ v1.7 数据展示·上：Avatar、Badge、Calendar、Card、Carousel、Collapse、Descriptions、Empty、Image、List、Listy（11）
 - ✅ v1.8 数据展示·下：Popover、QRCode、Segmented、Statistic、Table、Tag、Timeline、Tooltip、Tour、Tree（10）
 - ✅ v1.9 反馈：Alert、Drawer、Message、Modal、Notification、Popconfirm、Progress、Result、Skeleton、Spin、Watermark（11）
-- ⬜ v2.0 其他·收尾：Affix、App、BorderBeam、ConfigProvider（4）+ 整站回归
+- ✅ v2.0 其他·收尾：Affix、App、BorderBeam、ConfigProvider（4）+ 整站回归 —— 全量 72 组件完成
 
 ## 后续候选（未承诺）
 
@@ -34,7 +34,7 @@
 
 ## 已知边界
 
-- 全量目标 72 个组件；当前已收录 68 个，其余按上表分版本推进。
+- 全量目标 72 个组件；已全部收录完成（72/72），848 个可交互演示。后续为上游版本跟进与维护。
 - API 与 Token 表暂未页面化，原始中文文档已随各组件收录于 `src/antd-source/<name>/docs/`。
 - 个别依赖官方内部展台/实验能力的 demo 可能降级为「只收录源码」，会在对应版本 CHANGELOG 如实标注，不伪造通过。
 - Cloudflare 与 GitHub 的 Git 自动集成若需账号级授权，需在控制台一次性确认。

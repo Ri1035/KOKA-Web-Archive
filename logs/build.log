@@ -28,3 +28,6 @@
 [2026-10-09T19:49:44+0800] v1.9 build PASS zero warnings (antd-core shared chunk added; index 531kB -> 409kB, antd-core 471kB); deps react-draggable react-fast-marquee
 [2026-10-09T19:49:44+0800] v1.9 fix: shim react-fast-marquee CJS default (React #130 in alert loop-banner); modal react-draggable verified no interop issue
 [2026-10-09T19:49:44+0800] v1.9 verify all11: alert13/drawer13/message9/modal17/notification12/popconfirm9/progress16/result9/skeleton7/spin9/watermark5, err0 empty0 console clean; cumulative 68 comp / 829 visible / 2230 files
+[2026-10-09T19:57:09+0800] v2.0 build PASS zero warnings; dep @ant-design/cssinjs; final batch other group affix/app/border-beam/config-provider
+[2026-10-09T19:57:09+0800] v2.0 verify final4 affix3/app2/border-beam8/config-provider6; home links=72; cross-version regression button16/select27/form37; err0 empty0 console clean
+[2026-10-09T19:57:09+0800] v2.0 MILESTONE: all 72 valid components ingested (excludes overview/_util), 848 visible demos, 2286 source files; 10 releases v1.0->v2.0
