@@ -2,6 +2,22 @@
 
 版本号采用 `v主.次`、逢 10 进 1（见 AGENTS.md）。
 
+## v1.9 — 2026-10-09（反馈）
+
+### 新增
+- 收录反馈组 11 个组件：Alert、Drawer、Message、Modal、Notification、Popconfirm、Progress、Result、Skeleton、Spin、Watermark
+- 新增第三方依赖 `react-draggable`、`react-fast-marquee`
+
+### 修复 / 性能
+- 修复 Alert「轮播的公告」演示的 React #130：`react-fast-marquee` 默认导出互操作得到对象，通过 CJS 默认导出归一化 shim 处理；Modal 使用的 `react-draggable` 实测无此问题
+- 将随收录增长被大量懒加载 chunk 共享的 antd 运行时核心固定为独立 `antd-core` 块，index 由约 531kB 降至约 409kB（antd-core 约 471kB），保持构建零警告
+
+### 收录统计
+- 组件累计 68 个；新增常规演示 119 个，累计可交互演示 829 个、溯源文件 2230 个
+
+### 验证
+- 构建零警告；11 个组件详情页逐一实测全部渲染、0 错误卡片、0 空预览、控制台干净（含命令式 Message/Notification 与浮层 Modal/Drawer/Popconfirm）
+
 ## v1.8 — 2026-10-09（数据展示·下）
 
 ### 新增

@@ -25,3 +25,6 @@
 [2026-10-09T19:34:49+0800] v1.8 build PASS zero warnings; deps motion react-countup react-highlight-words; devDeps @types/node @types/react-highlight-words
 [2026-10-09T19:34:49+0800] v1.8 fix: add DemoErrorBoundary to isolate per-demo render errors (prevents full-page white screen); normalize react-countup CJS default export via vite alias shim (React #130 in statistic animated); injection props gains classNames
 [2026-10-09T19:34:49+0800] v1.8 verify all10: popover8/qr-code11/segmented13/statistic6/table42/tag9/timeline11/tooltip10/tour8/tree13, err0 empty0 console clean; cumulative 57 comp / 710 visible / 1923 files
+[2026-10-09T19:49:44+0800] v1.9 build PASS zero warnings (antd-core shared chunk added; index 531kB -> 409kB, antd-core 471kB); deps react-draggable react-fast-marquee
+[2026-10-09T19:49:44+0800] v1.9 fix: shim react-fast-marquee CJS default (React #130 in alert loop-banner); modal react-draggable verified no interop issue
+[2026-10-09T19:49:44+0800] v1.9 verify all11: alert13/drawer13/message9/modal17/notification12/popconfirm9/progress16/result9/skeleton7/spin9/watermark5, err0 empty0 console clean; cumulative 68 comp / 829 visible / 2230 files
