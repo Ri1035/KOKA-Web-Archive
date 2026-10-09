@@ -8,8 +8,8 @@ export default defineConfig({
     target: 'es2020',
     rollupOptions: {
       output: {
-        // 仅将稳定、跨页面共享的基础库固定分包；antd 及其 rc-* 依赖交回打包器，
-        // 由其按引用关系自动切分共享块，避免把整个 antd 聚成超大单文件。
+        // 仅固定跨页面共享的稳定基础库；antd 及其 rc-* 依赖由打包器按引用关系自动切分，
+        // 随各 demo 懒加载，避免人为聚合产生超大块或大量碎片。
         manualChunks(id: string) {
           if (!id.includes('node_modules')) return undefined;
           if (/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) {

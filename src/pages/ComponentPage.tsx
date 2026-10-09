@@ -1,11 +1,32 @@
-import { Alert, Empty } from 'antd';
-import { getComponentManifest, registry, shortCommit } from '../registry';
+import React, { useEffect, useState } from 'react';
+import { Alert, Empty, Spin } from 'antd';
+import { loadComponentManifest, registry, shortCommit } from '../registry';
+import type { ComponentManifest } from '../types';
 import { DemoCard } from '../DemoCard';
 
 export default function ComponentPage({ name }: { name: string }) {
-  const manifest = getComponentManifest(name);
+  const [manifest, setManifest] = useState<ComponentManifest | null | undefined>(undefined);
 
-  if (!manifest) {
+  useEffect(() => {
+    let active = true;
+    setManifest(undefined);
+    loadComponentManifest(name).then((m) => {
+      if (active) setManifest(m);
+    });
+    return () => {
+      active = false;
+    };
+  }, [name]);
+
+  if (manifest === undefined) {
+    return (
+      <div className="page" style={{ textAlign: 'center', paddingTop: 160 }}>
+        <Spin size="large" />
+      </div>
+    );
+  }
+
+  if (manifest === null) {
     return (
       <div className="page">
         <Empty description={`组件 ${name} 尚未收录`} style={{ marginTop: 120 }} />

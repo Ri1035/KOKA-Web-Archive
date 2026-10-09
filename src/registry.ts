@@ -3,18 +3,15 @@ import registryJson from './antd-source/index.json';
 
 export const registry = registryJson as unknown as Registry;
 
-// 各组件清单（仅元数据，体积小，构建期内联）
+// 各组件清单体积较大（含 demo 元数据与说明），按组件异步加载，避免全量内联进主包。
+// 详情页在渲染时才取对应 chunk。
 const manifestModules = import.meta.glob('./antd-source/*/component.json', {
-  eager: true,
   import: 'default',
-}) as Record<string, ComponentManifest>;
+}) as Record<string, () => Promise<ComponentManifest>>;
 
-const manifestByComponent = Object.fromEntries(
-  Object.entries(manifestModules).map(([key, value]) => [key.split('/')[2], value]),
-);
-
-export function getComponentManifest(name: string): ComponentManifest | null {
-  return manifestByComponent[name] ?? null;
+export function loadComponentManifest(name: string): Promise<ComponentManifest | null> {
+  const loader = manifestModules[`./antd-source/${name}/component.json`];
+  return loader ? loader() : Promise.resolve(null);
 }
 
 // 官方分组展示顺序
