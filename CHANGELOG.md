@@ -2,6 +2,23 @@
 
 版本号采用 `v主.次`、逢 10 进 1（见 AGENTS.md）。
 
+## v1.6 — 2026-10-09（数据录入·下）
+
+### 新增
+- 收录数据录入组后 9 个组件：Cascader、DatePicker、Form、Mentions、Select、TimePicker、Transfer、TreeSelect、Upload
+- 新增第三方依赖 `antd-img-crop`、`@dnd-kit/modifiers`、`lodash`、`@rc-component/mentions`（开发依赖 `@types/lodash`）
+- 新增 shim `TreeSelectSemanticTemplate`（TreeSelect 语义演示）
+
+### 性能
+- 各组件 `component.json` 清单由全量 eager 内联改为进入详情页时按组件异步加载，主块不再随收录组件数量增长
+- 主块由约 610kB 降至约 336kB，消除随收录规模复现的 chunk 体积警告；antd 交回打包器自动按引用切分
+
+### 收录统计
+- 组件累计 36 个；新增常规演示 181 个，累计可交互演示 476 个、溯源文件 1283 个
+
+### 验证
+- 构建零警告；9 个组件详情页逐一实测全部渲染、0 占位、0 空预览、控制台干净；首页 36 个组件入口正常
+
 ## v1.5 — 2026-10-09（数据录入·上）
 
 ### 新增
