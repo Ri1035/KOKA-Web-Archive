@@ -32,6 +32,7 @@ const COMPONENTS_SRC = join(VENDOR, 'components');
 const DEST_ROOT = join(ROOT, 'src', 'antd-source');
 const PLAN_FILE = join(ROOT, 'scripts', 'components.plan.json');
 const LOG_FILE = join(ROOT, 'logs', 'sync.log');
+const OVERLAY_DIR = join(ROOT, 'scripts', 'source-overlay');
 
 const REPO = 'https://github.com/ant-design/ant-design';
 const DOC_BASE = 'https://ant.design/components';
@@ -187,10 +188,23 @@ function main() {
   mkdirSync(DEST_ROOT, { recursive: true });
   cpSync(join(VENDOR, 'LICENSE'), join(DEST_ROOT, 'LICENSE'));
 
+  // 覆盖层：放置 antd 内部模块（如 theme/internal）的本地 shim，
+  // 在不改动官方 demo 源码的前提下满足其相对导入；随每次重建落位。
+  let overlayFileCount = 0;
+  if (existsSync(OVERLAY_DIR)) {
+    cpSync(OVERLAY_DIR, DEST_ROOT, { recursive: true });
+    const countFiles = (dir) =>
+      readdirSync(dir, { withFileTypes: true }).reduce((sum, ent) => {
+        const p = join(dir, ent.name);
+        return sum + (ent.isDirectory() ? countFiles(p) : 1);
+      }, 0);
+    overlayFileCount = countFiles(OVERLAY_DIR);
+  }
+
   const components = [];
   let demoTotal = 0;
   let demoVisible = 0;
-  let fileTotal = 1; // LICENSE
+  let fileTotal = 1 + overlayFileCount; // LICENSE + 覆盖层 shim
   for (const item of enabled) {
     const manifest = syncComponent(item.name);
     manifest.group = item.group;
