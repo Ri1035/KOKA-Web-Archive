@@ -5,3 +5,5 @@
 [2026-10-09T16:00:00+08:00] fix build warning: add "type":"module" to package.json, vite config native-loader warning cleared
 [2026-10-09T16:00:35+08:00] sync pipeline re-verified after ESM declaration: 47 files / 23 demos / 16 rendered, unchanged
 [2026-10-09T16:01:00+08:00] release v1.0: build passes with zero warnings, tsc --noEmit clean
+[2026-10-09T17:43:17+0800] v1.1 multi-component architecture: tsc + vite build PASS, zero warnings
+[2026-10-09T17:43:17+0800] v1.1 verify: hash router home<->detail works; home 1 comp card; detail 16 demos/129 buttons/0 empty/0 console errors; favicon 200

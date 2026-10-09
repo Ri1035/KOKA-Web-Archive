@@ -2,6 +2,24 @@
 
 版本号采用 `v主.次`、逢 10 进 1（见 AGENTS.md）。
 
+## v1.1 — 2026-10-09
+
+面向全组件收录的架构版本，Button 的页面行为对 v1.0 不产生回归。
+
+### 新增
+- 同步管线多组件化：`scripts/sync-source.mjs` 改为由 `scripts/components.plan.json` 白名单驱动，支持 `--enable=a,b`；递归收录整个 `demo/` 目录（含共享源码、子目录、静态资源）
+- 收录清单分层：每组件生成 `component.json`（演示元信息 + 文件 sha256），根 `index.json` 汇总来源 commit、分组与全局统计
+- 新增全量分批计划 `scripts/components.plan.json`（72 个有效组件 / 10 个版本）与 `docs/ROADMAP.md` 分阶段路线
+- 站点多组件化：新增组件索引首页（按官方分组展示）与组件详情页，采用免刷新配置的 hash 路由（`#/`、`#/components/<name>`）
+- demo 装载 glob 升级为 `*/demo/**/*.tsx`，兼容嵌套 `index.tsx` 与多级 demo 目录；dumi 适配层迁至 `src/.dumi` 以匹配新目录深度
+- 新增站点 favicon，消除 favicon 404
+
+### 变更
+- Button 从单组件结构迁移到 `src/antd-source/button/`，渲染与交互保持一致（16 个常规演示）
+
+### 验证
+- 构建与类型检查通过、零警告；浏览器实测首页与详情页路由往返正常，详情页 16 演示 / 129 按钮 / 0 空预览 / 0 控制台错误，favicon 200
+
 ## v1.0 — 2026-10-09
 
 ### 新增
