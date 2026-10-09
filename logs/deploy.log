@@ -1,0 +1,4 @@
+[2026-10-09T16:07:01+0800] github: created public repo Ri1035/antd-button-mirror, pushed main + tag v1.0 (credentials via env, not stored in .git/config)
+[2026-10-09T16:07:01+0800] cloudflare: pages project 'antd-button-mirror' created, production branch main
+[2026-10-09T16:07:01+0800] cloudflare: wrangler pages deploy dist -> 49 files uploaded; alias https://bcfd5d2f.antd-button-mirror.pages.dev
+[2026-10-09T16:07:01+0800] verify: https://antd-button-mirror.pages.dev HTTP 200; 16 demo cards, 129 buttons, 0 empty previews, 0 console errors
