@@ -1,0 +1,125 @@
+{
+  "name": "statistic",
+  "group": "数据展示",
+  "meta": {
+    "title": "Statistic",
+    "subtitle": "统计数值",
+    "description": "展示统计数值。",
+    "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*YL7PRYNtH-4AAAAAAAAAAAAADrJ8AQ/original"
+  },
+  "docUrl": "https://ant.design/components/statistic-cn",
+  "stats": {
+    "demosTotal": 8,
+    "demosVisible": 6,
+    "demosDebug": 1,
+    "files": 16
+  },
+  "demos": [
+    {
+      "id": "basic",
+      "file": "statistic/demo/basic.tsx",
+      "title": "基本",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "简单的展示。"
+    },
+    {
+      "id": "unit",
+      "file": "statistic/demo/unit.tsx",
+      "title": "单位",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过前缀和后缀添加单位。"
+    },
+    {
+      "id": "animated",
+      "file": "statistic/demo/animated.tsx",
+      "title": "动画效果",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "给数值添加动画进入效果，需要配合 [react-countup](https://www.npmjs.com/package/react-countup)。"
+    },
+    {
+      "id": "card",
+      "file": "statistic/demo/card.tsx",
+      "title": "在卡片中使用",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "在卡片中展示统计数值。"
+    },
+    {
+      "id": "timer",
+      "file": "statistic/demo/timer.tsx",
+      "title": "计时器",
+      "version": "5.25.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "计时器组件。"
+    },
+    {
+      "id": "style-class",
+      "file": "statistic/demo/style-class.tsx",
+      "title": "自定义语义结构的样式和类",
+      "version": "6.0.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `classNames` 和 `styles` 传入对象/函数可以自定义 Statistic 的[语义化结构](#semantic-dom)样式。"
+    },
+    {
+      "id": "component-token",
+      "file": "statistic/demo/component-token.tsx",
+      "title": "组件 Token",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "Component Token Debug."
+    },
+    {
+      "id": "_semantic",
+      "file": "statistic/demo/_semantic.tsx",
+      "title": "",
+      "version": null,
+      "debug": false,
+      "simplify": true,
+      "rendered": true,
+      "visible": false,
+      "description": ""
+    }
+  ],
+  "files": {
+    "statistic/demo/_semantic.tsx": "2c44a1232de9c56a47850a79980dd017c2aafbf5070a26358619e8480b560e1d",
+    "statistic/demo/animated.md": "d170efbe400bcc2d953530180e3f04c541aff3e641f79f4aebacd524d2ffcda5",
+    "statistic/demo/animated.tsx": "45df76d417daccd8b4d2623ba0e136bc152fd26abc418eb378ad0f7e00c35e16",
+    "statistic/demo/basic.md": "eae1b90f8e98240858786258f87238b2ee678bdff303903ce098c1cf08ac45a6",
+    "statistic/demo/basic.tsx": "85ea8528d2bbde6847fcb0f6e83b853e34bcc9aa8bbecf69b8224ff7dcfefbc2",
+    "statistic/demo/card.md": "988c94d30878bd0d0af31b12d061945e35571e9116266c790267b81d3b06283f",
+    "statistic/demo/card.tsx": "571ed7c959603aa8da5380b6e975e25213a7b0bd9728140d231a313b0f84f563",
+    "statistic/demo/component-token.md": "51d1296357852347d754e80bd627c5f4019a2c5384ae59f4862b78b391c76174",
+    "statistic/demo/component-token.tsx": "1ef5f61862a325f391b1227b08d189a5b628878ca5a4f9809aa3f5cf5e7e15d0",
+    "statistic/demo/style-class.md": "b4ee617b2ced53378fea5dce3cb3adf32cba0837705bcdcd30d5f98f90ea2059",
+    "statistic/demo/style-class.tsx": "a928e45aba8b74d63c16cf33430e768d559767316e62f9a7b64405085a26fa42",
+    "statistic/demo/timer.md": "6dfe790fb7b53aec3974715efa42c5c519302e40c8fb77c5fcbee78843ac09d5",
+    "statistic/demo/timer.tsx": "60771abca26fab78f74d1641407df4ac063ff857dfc598c369a89bd89e4f1336",
+    "statistic/demo/unit.md": "3a54e4686f1de3544508dea93001082dde5de2c6ec1dbff1eee92f6987f4c83f",
+    "statistic/demo/unit.tsx": "d257bd7d38d3cc15f926d9f66caddf53e243889ac070c9a850e9500f0c789357",
+    "statistic/docs/index.zh-CN.md": "3a07e9a93c6afe749f6e1a0677e7b952c207f41fbbdd4e48469af3862939847c"
+  }
+}

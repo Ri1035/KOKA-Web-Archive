@@ -1,0 +1,190 @@
+{
+  "name": "popover",
+  "group": "数据展示",
+  "meta": {
+    "title": "Popover",
+    "subtitle": "气泡卡片",
+    "description": "点击/鼠标移入元素，弹出气泡式的卡片浮层。",
+    "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*kfW5RrfF4L8AAAAAAAAAAAAADrJ8AQ/original"
+  },
+  "docUrl": "https://ant.design/components/popover-cn",
+  "stats": {
+    "demosTotal": 13,
+    "demosVisible": 8,
+    "demosDebug": 4,
+    "files": 26
+  },
+  "demos": [
+    {
+      "id": "basic",
+      "file": "popover/demo/basic.tsx",
+      "title": "基本",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "最简单的用法，浮层的大小由内容区域决定。"
+    },
+    {
+      "id": "triggerType",
+      "file": "popover/demo/triggerType.tsx",
+      "title": "三种触发方式",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "鼠标移入、聚集、点击。"
+    },
+    {
+      "id": "placement",
+      "file": "popover/demo/placement.tsx",
+      "title": "位置",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "位置有十二个方向。"
+    },
+    {
+      "id": "arrow",
+      "file": "popover/demo/arrow.tsx",
+      "title": "箭头展示",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `arrow` 属性隐藏箭头。"
+    },
+    {
+      "id": "arrow-point-at-center",
+      "file": "popover/demo/arrow-point-at-center.tsx",
+      "title": "Arrow.pointAtCenter",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "`arrow={{ pointAtCenter: true }}` 属性可以让箭头指向目标元素的中心。"
+    },
+    {
+      "id": "shift",
+      "file": "popover/demo/shift.tsx",
+      "title": "贴边偏移",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "当 Popover 贴边时，自动偏移并且调整箭头位置。当超出过多时，则一同滚出屏幕。"
+    },
+    {
+      "id": "control",
+      "file": "popover/demo/control.tsx",
+      "title": "从浮层内关闭",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "使用 `open` 属性控制浮层显示。"
+    },
+    {
+      "id": "hover-with-click",
+      "file": "popover/demo/hover-with-click.tsx",
+      "title": "悬停点击弹出窗口",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "以下示例显示如何创建可悬停和单击的弹出窗口。"
+    },
+    {
+      "id": "style-class",
+      "file": "popover/demo/style-class.tsx",
+      "title": "自定义语义结构的样式和类",
+      "version": "6.0.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `classNames` 和 `styles` 传入对象/函数可以自定义 Popover 的[语义化结构](#semantic-dom)样式。"
+    },
+    {
+      "id": "render-panel",
+      "file": "popover/demo/render-panel.tsx",
+      "title": "_InternalPanelDoNotUseOrYouWillBeFired",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "调试用组件，请勿直接使用。"
+    },
+    {
+      "id": "wireframe",
+      "file": "popover/demo/wireframe.tsx",
+      "title": "线框风格",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "线框样式。"
+    },
+    {
+      "id": "component-token",
+      "file": "popover/demo/component-token.tsx",
+      "title": "组件 Token",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "Component Token Debug."
+    },
+    {
+      "id": "_semantic",
+      "file": "popover/demo/_semantic.tsx",
+      "title": "",
+      "version": null,
+      "debug": false,
+      "simplify": true,
+      "rendered": true,
+      "visible": false,
+      "description": ""
+    }
+  ],
+  "files": {
+    "popover/demo/_semantic.tsx": "a307b2c43834b059b4c9084eb4b5cd298fd6d00de68d345a6c0e34e4191f1545",
+    "popover/demo/arrow-point-at-center.md": "bf2bc88755ff2a39fd8fc7c0bb9b3eb6d55b5c22ef2997462e8d2a26e3d3d437",
+    "popover/demo/arrow-point-at-center.tsx": "17837c9d66270242ed8cdf8c344494c8363b54a72314fac0617a1c72168f46ce",
+    "popover/demo/arrow.md": "452b865093e0472474527023e8fe02187b6b1951c81a25acab3b3bfe1dfeb423",
+    "popover/demo/arrow.tsx": "2695bbd00ef0b3809f727d443645cf2576ae96b396729226a30e1db93891e1f2",
+    "popover/demo/basic.md": "48e6f227f17ae5f1a9201c5d47c52726c27ef24a3b39f0b683b9fe1a36c183b5",
+    "popover/demo/basic.tsx": "d78bfa2d7c927a444238002483575ce029c7849e399f52ce4e3b39603e457415",
+    "popover/demo/component-token.md": "51d1296357852347d754e80bd627c5f4019a2c5384ae59f4862b78b391c76174",
+    "popover/demo/component-token.tsx": "98de134bbfae9fa1cae225f894ee4f962d728cf6045288309f390fb4d1935bca",
+    "popover/demo/control.md": "0ef9c07d2adbdecf02830a26507b466e5f7561a1ab0f4144b93724eb5290d51f",
+    "popover/demo/control.tsx": "8eeaff307192f070c4247b850b3f663fd19215a0adcace5f384593cd7cdeecb7",
+    "popover/demo/hover-with-click.md": "960616a6234598e5594aee9949d5e4fe825770aa75266214e6a3e964fdd4450d",
+    "popover/demo/hover-with-click.tsx": "e915952dc40566cfbf3e635aa88e5496c4da3befbb03181064076f7d1fdacea9",
+    "popover/demo/placement.md": "1ac53d243f30115e66c5791148e581fd289b6af8fea0f404ce549afc2132240d",
+    "popover/demo/placement.tsx": "85288efc3b92225cbeb4217eafdea8f2b729f5c1da12a0cdbb332509cb164476",
+    "popover/demo/render-panel.md": "15ff9baf4d8e387065fb2e3ac747a61b988bfa2db7f5b4cba6ce4c90dcc182dd",
+    "popover/demo/render-panel.tsx": "166d4284ae4f4d43f76484d8545c0bce88b12eb2ed52bae93f792210efce92e0",
+    "popover/demo/shift.md": "2add9bc34092bac20f02d4097ae6c54fe3a218c16e97d666a31c35d93aa6bfb7",
+    "popover/demo/shift.tsx": "0a05c176da7ca4d8f20bdb42a22918d2639c12c3bcc02ed4937ac0b390f9d384",
+    "popover/demo/style-class.md": "712a2744749fd2f2b5db4d1348ac82c633952b165f1c7e80767fc1d803fee2c9",
+    "popover/demo/style-class.tsx": "988a4a6e46bbcc4e09343e0327f9320593c691148b56b67c5b752f2017ce322e",
+    "popover/demo/triggerType.md": "63ed908540a3d0e3c6fafc28de9af362213f160076859b7ff7b5c13493e5285c",
+    "popover/demo/triggerType.tsx": "7633bf8f0b70685ea2d5fd984aebe1d81aadfa989984bad8bd1956fef9c20d8d",
+    "popover/demo/wireframe.md": "d2975afdded667ca452f1a3c20b6fb3b2d6cff96e0d8183b07a722e561cb9091",
+    "popover/demo/wireframe.tsx": "2ccba73e51251251c8f41cb0b51d36e278bf126f3406b0497c478a52cf090c5b",
+    "popover/docs/index.zh-CN.md": "205f68b9a76d20509c23afcd7d15668095e3a11927667ddea4052479e34e8826"
+  }
+}

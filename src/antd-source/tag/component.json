@@ -1,0 +1,202 @@
+{
+  "name": "tag",
+  "group": "数据展示",
+  "meta": {
+    "title": "Tag",
+    "subtitle": "标签",
+    "description": "进行标记和分类的小标签。",
+    "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*_SBsSrKLg00AAAAAAAAAAAAADrJ8AQ/original"
+  },
+  "docUrl": "https://ant.design/components/tag-cn",
+  "stats": {
+    "demosTotal": 14,
+    "demosVisible": 9,
+    "demosDebug": 3,
+    "files": 27
+  },
+  "demos": [
+    {
+      "id": "basic",
+      "file": "tag/demo/basic.tsx",
+      "title": "基本",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "基本标签的用法，可以通过设置 `closeIcon` 变为可关闭标签并自定义关闭按钮，设置为 `true` 时将使用默认关闭按钮。可关闭标签具有 `onClose` 事件。"
+    },
+    {
+      "id": "colorful",
+      "file": "tag/demo/colorful.tsx",
+      "title": "多彩标签",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "我们添加了多种预设色彩的标签样式，用作不同场景使用。如果预设值不能满足你的需求，可以设置为具体的色值。"
+    },
+    {
+      "id": "control",
+      "file": "tag/demo/control.tsx",
+      "title": "动态添加和删除",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "用数组生成一组标签，可以动态添加和删除。"
+    },
+    {
+      "id": "checkable",
+      "file": "tag/demo/checkable.tsx",
+      "title": "可选择标签",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "可通过 `CheckableTag` 实现类似 Checkbox 的效果，点击切换选中效果。而 `CheckableTagGroup` 则提供了类似 `CheckboxGroup` 或 `RadioGroup` 的功能。\n\n> `CheckableTag` 为完全受控组件，不支持非受控用法。"
+    },
+    {
+      "id": "animation",
+      "file": "tag/demo/animation.tsx",
+      "title": "添加动画",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "使用 [motion](https://motion.dev/) 给标签增加添加或删除动画。"
+    },
+    {
+      "id": "icon",
+      "file": "tag/demo/icon.tsx",
+      "title": "图标按钮",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "你可以通过 `icon` 属性为标签添加自定义图标。注意，CheckableTag 的 `icon` 属性在 `>=5.27.0` 版本支持。\n\n若需要控制图标的位置，请在 `children` 中直接使用 `<XXXIcon />` 组件，而非通过 `icon` 属性实现。\n\n`icon` 也支持第三方图标库的裸 `<svg>` 元素，无论其尺寸以 `em` 还是 `px` 设置，都会自动与文字居中对齐。"
+    },
+    {
+      "id": "status",
+      "file": "tag/demo/status.tsx",
+      "title": "预设状态的标签",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "预设五种状态颜色，可以通过设置 `color` 为 `success`、 `processing`、`error`、`default`、`warning` 来代表不同的状态。"
+    },
+    {
+      "id": "customize",
+      "file": "tag/demo/customize.tsx",
+      "title": "自定义关闭按钮",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "可用 `closeIcon` 自定义关闭按钮。"
+    },
+    {
+      "id": "draggable",
+      "file": "tag/demo/draggable.tsx",
+      "title": "可拖拽标签",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "使用 [dnd kit](https://dndkit.com) 实现的可拖拽标签。"
+    },
+    {
+      "id": "component-token",
+      "file": "tag/demo/component-token.tsx",
+      "title": "组件 Token",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "组件 Token 调试使用。"
+    },
+    {
+      "id": "disabled",
+      "file": "tag/demo/disabled.tsx",
+      "title": "禁用标签",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "设置 `disabled` 属性后，标签将不可用。"
+    },
+    {
+      "id": "style-class",
+      "file": "tag/demo/style-class.tsx",
+      "title": "自定义语义结构的样式和类",
+      "version": "6.0.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `classNames` 和 `styles` 传入对象/函数可以自定义 Tag 的[语义化结构](#semantic-dom)样式。"
+    },
+    {
+      "id": "_semantic",
+      "file": "tag/demo/_semantic.tsx",
+      "title": "",
+      "version": null,
+      "debug": false,
+      "simplify": true,
+      "rendered": true,
+      "visible": false,
+      "description": ""
+    },
+    {
+      "id": "_semantic_group",
+      "file": "tag/demo/_semantic_group.tsx",
+      "title": "",
+      "version": null,
+      "debug": false,
+      "simplify": true,
+      "rendered": true,
+      "visible": false,
+      "description": ""
+    }
+  ],
+  "files": {
+    "tag/demo/_semantic.tsx": "acff52ee1af2da420befa8ac9dbdf3777876085f660eb538bed38a751f8ad6fc",
+    "tag/demo/_semantic_group.tsx": "cdb15edae489ced4f2af18fc2624bf5599a027dfc314e4a1c3227197986a4f8e",
+    "tag/demo/animation.md": "619e72bd1e9b11524b89093762584e3ed407b926d6d7fafb1fb05fcbcec1cb73",
+    "tag/demo/animation.tsx": "3bc2423606a7a89b0c04d1ba47c303da8fc8f87dc685843813a9bfe7423a398c",
+    "tag/demo/basic.md": "e532855d38c0382f5c81cf412819d8086a77c8706554add73cc070603595e607",
+    "tag/demo/basic.tsx": "d24e58d19ab6a9b28b5ff1224fe390668b7e0ffca7761fcb66b7b32c41573c8f",
+    "tag/demo/checkable.md": "e3df5840c60b0beb3be56fa754957d304c34b801ae732e9ae6d78224e7932bd1",
+    "tag/demo/checkable.tsx": "af65543a73a26c550a2325f8e8261633ea4722681d67b4a54f260aab15f72fd2",
+    "tag/demo/colorful.md": "682460ff1e0c4d676873bd0d690914aa059a1bad8b4f6408f9f0f50f8e4b996d",
+    "tag/demo/colorful.tsx": "2b68ec571320602adb1d61a5f41570de99521a3dcd80416292bfb011444aa2f3",
+    "tag/demo/component-token.md": "3f3e62dd5ee033838e2de5755379c1a11b14ec516b566ceeada2cfa12262d259",
+    "tag/demo/component-token.tsx": "14e889a96565c17a7bb247f3858b263b8a5f819fe938aad31bd3b04c6db8d8a2",
+    "tag/demo/control.md": "fee15d9df1d763f559717c8e50c23e19dd6d6162e9eeba1e531ca0befd6fe626",
+    "tag/demo/control.tsx": "45d4e7358987003df97e013ab3e1d797ba1477a008de48a7735693ae212ec081",
+    "tag/demo/customize.md": "c9657c11832fffefd30d495d11d404b822789b3b9cc43299497f3273b72f7f23",
+    "tag/demo/customize.tsx": "fa534e4af01834a67db435f2e99e5d66be29c179ca22e67a5ef4164dbab603ac",
+    "tag/demo/disabled.md": "aa19dc7837a1c9ed5554158995131017cf5b8588ed8e7c4c52a587cc6ed98b91",
+    "tag/demo/disabled.tsx": "4e0658dae4b0c835562dfa555969091899709f996cf4b0f405c53236d7b34148",
+    "tag/demo/draggable.md": "96414a040380fac04d322b0ef685d2690c73b7e0eb220ec85407c36b83bcf703",
+    "tag/demo/draggable.tsx": "0d53ba226fe4acfa0813c2361e6dd1dbf0dee77da26d5c51ebe06bae5937c831",
+    "tag/demo/icon.md": "5463a5170a77bee1644f4aeafdc0f1e0c5265ee80dd6df660fa05e3a2fb6c8e2",
+    "tag/demo/icon.tsx": "c7726b28f324d7f98ca5069dff8035560e17f9f6d5e3b6420b37fdf173fda9e4",
+    "tag/demo/status.md": "e77be2e728946b06437c33d10e72e5d9edd735dadb80d40e9368ab5c204e657e",
+    "tag/demo/status.tsx": "433ff58e20a7c32754cd1e1014edc4295de25c21f1fc2f7962322579be3119c7",
+    "tag/demo/style-class.md": "ddd10c4c93d0d239b7b0113e4522ed8f56405af54dc3cb42d8ecdc8e65b933a9",
+    "tag/demo/style-class.tsx": "9ebecff5c54bc6c1d6f9723deb7fc95371fb0514418a718bea3d561dab07f5c2",
+    "tag/docs/index.zh-CN.md": "25f4afd2b92b3e7428fffd2e36302460dd2a1b66344162ff323a751bf60cf5ea"
+  }
+}

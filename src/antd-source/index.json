@@ -3,14 +3,14 @@
     "repo": "https://github.com/ant-design/ant-design",
     "docBase": "https://ant.design/components",
     "commit": "699e5b8b1a6a811e35f0cc1426c7f593b1f51a2a",
-    "syncedAt": "2026-10-09T10:51:20.565Z",
+    "syncedAt": "2026-10-09T11:12:33.531Z",
     "license": "MIT"
   },
   "stats": {
-    "components": 47,
-    "demosTotal": 784,
-    "demosVisible": 579,
-    "files": 1566
+    "components": 57,
+    "demosTotal": 964,
+    "demosVisible": 710,
+    "files": 1923
   },
   "components": [
     {
@@ -623,6 +623,136 @@
       "docUrl": "https://ant.design/components/listy-cn",
       "demosTotal": 9,
       "demosVisible": 7
+    },
+    {
+      "name": "popover",
+      "group": "数据展示",
+      "batch": 7,
+      "version": "v1.8",
+      "title": "Popover",
+      "subtitle": "气泡卡片",
+      "description": "点击/鼠标移入元素，弹出气泡式的卡片浮层。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*kfW5RrfF4L8AAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/popover-cn",
+      "demosTotal": 13,
+      "demosVisible": 8
+    },
+    {
+      "name": "qr-code",
+      "group": "数据展示",
+      "batch": 7,
+      "version": "v1.8",
+      "title": "QRCode",
+      "subtitle": "二维码",
+      "description": "能够将文本转换生成二维码的组件，支持自定义配色和 Logo 配置。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*cJopQrf0ncwAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/qr-code-cn",
+      "demosTotal": 12,
+      "demosVisible": 11
+    },
+    {
+      "name": "segmented",
+      "group": "数据展示",
+      "batch": 7,
+      "version": "v1.8",
+      "title": "Segmented",
+      "subtitle": "分段控制器",
+      "description": "用于展示多个选项并允许用户选择其中单个选项。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*XJR2TbS1aaQAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/segmented-cn",
+      "demosTotal": 17,
+      "demosVisible": 13
+    },
+    {
+      "name": "statistic",
+      "group": "数据展示",
+      "batch": 7,
+      "version": "v1.8",
+      "title": "Statistic",
+      "subtitle": "统计数值",
+      "description": "展示统计数值。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*YL7PRYNtH-4AAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/statistic-cn",
+      "demosTotal": 8,
+      "demosVisible": 6
+    },
+    {
+      "name": "table",
+      "group": "数据展示",
+      "batch": 7,
+      "version": "v1.8",
+      "title": "Table",
+      "subtitle": "表格",
+      "description": "展示行列数据。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*3yz3QqMlShYAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/table-cn",
+      "demosTotal": 54,
+      "demosVisible": 42
+    },
+    {
+      "name": "tag",
+      "group": "数据展示",
+      "batch": 7,
+      "version": "v1.8",
+      "title": "Tag",
+      "subtitle": "标签",
+      "description": "进行标记和分类的小标签。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*_SBsSrKLg00AAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/tag-cn",
+      "demosTotal": 14,
+      "demosVisible": 9
+    },
+    {
+      "name": "timeline",
+      "group": "数据展示",
+      "batch": 7,
+      "version": "v1.8",
+      "title": "Timeline",
+      "subtitle": "时间轴",
+      "description": "垂直展示的时间流信息。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*FkTySqNt3sYAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/timeline-cn",
+      "demosTotal": 16,
+      "demosVisible": 11
+    },
+    {
+      "name": "tooltip",
+      "group": "数据展示",
+      "batch": 7,
+      "version": "v1.8",
+      "title": "Tooltip",
+      "subtitle": "文字提示",
+      "description": "简单的文字提示气泡框。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*9LKlRbWytugAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/tooltip-cn",
+      "demosTotal": 16,
+      "demosVisible": 10
+    },
+    {
+      "name": "tour",
+      "group": "数据展示",
+      "batch": 7,
+      "version": "v1.8",
+      "title": "Tour",
+      "subtitle": "漫游式引导",
+      "description": "用于分步引导用户了解产品功能的气泡组件。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*NMvqRZpuJfQAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/tour-cn",
+      "demosTotal": 10,
+      "demosVisible": 8
+    },
+    {
+      "name": "tree",
+      "group": "数据展示",
+      "batch": 7,
+      "version": "v1.8",
+      "title": "Tree",
+      "subtitle": "树形控件",
+      "description": "多层次的结构列表。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*zYIWT52S4UMAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/tree-cn",
+      "demosTotal": 20,
+      "demosVisible": 13
     }
   ]
 }

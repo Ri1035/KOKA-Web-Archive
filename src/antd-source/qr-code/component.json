@@ -1,0 +1,177 @@
+{
+  "name": "qr-code",
+  "group": "数据展示",
+  "meta": {
+    "title": "QRCode",
+    "subtitle": "二维码",
+    "description": "能够将文本转换生成二维码的组件，支持自定义配色和 Logo 配置。",
+    "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*cJopQrf0ncwAAAAAAAAAAAAADrJ8AQ/original"
+  },
+  "docUrl": "https://ant.design/components/qr-code-cn",
+  "stats": {
+    "demosTotal": 12,
+    "demosVisible": 11,
+    "demosDebug": 0,
+    "files": 24
+  },
+  "demos": [
+    {
+      "id": "base",
+      "file": "qr-code/demo/base.tsx",
+      "title": "基本使用",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "基本用法。"
+    },
+    {
+      "id": "icon",
+      "file": "qr-code/demo/icon.tsx",
+      "title": "带 Icon 的例子",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "带 Icon 的二维码。"
+    },
+    {
+      "id": "status",
+      "file": "qr-code/demo/status.tsx",
+      "title": "不同的状态",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "可以通过 `status` 的值控制二维码的状态，提供了 `active`、`expired`、`loading`、`scanned` 四个值。"
+    },
+    {
+      "id": "customStatusRender",
+      "file": "qr-code/demo/customStatusRender.tsx",
+      "title": "自定义状态渲染器",
+      "version": "5.20.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "可以通过 `statusRender` 的值控制二维码不同状态的渲染逻辑。"
+    },
+    {
+      "id": "type",
+      "file": "qr-code/demo/type.tsx",
+      "title": "自定义渲染类型",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过设置 `type` 自定义渲染结果，提供 `canvas` 和 `svg` 两个选项。"
+    },
+    {
+      "id": "customSize",
+      "file": "qr-code/demo/customSize.tsx",
+      "title": "自定义尺寸",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "自定义尺寸"
+    },
+    {
+      "id": "customColor",
+      "file": "qr-code/demo/customColor.tsx",
+      "title": "自定义颜色",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过设置 `color` 自定义二维码颜色，通过设置 `bgColor` 自定义背景颜色。"
+    },
+    {
+      "id": "download",
+      "file": "qr-code/demo/download.tsx",
+      "title": "下载二维码",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "下载二维码的简单实现。"
+    },
+    {
+      "id": "errorlevel",
+      "file": "qr-code/demo/errorlevel.tsx",
+      "title": "纠错比例",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过设置 errorLevel 调整不同的容错等级。"
+    },
+    {
+      "id": "Popover",
+      "file": "qr-code/demo/Popover.tsx",
+      "title": "高级用法",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "带气泡卡片的例子。"
+    },
+    {
+      "id": "style-class",
+      "file": "qr-code/demo/style-class.tsx",
+      "title": "自定义语义结构的样式和类",
+      "version": "6.0.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `classNames` 和 `styles` 传入对象/函数可以自定义 QRCode 的[语义化结构](#semantic-dom)样式。"
+    },
+    {
+      "id": "_semantic",
+      "file": "qr-code/demo/_semantic.tsx",
+      "title": "",
+      "version": null,
+      "debug": false,
+      "simplify": true,
+      "rendered": true,
+      "visible": false,
+      "description": ""
+    }
+  ],
+  "files": {
+    "qr-code/demo/Popover.md": "955d23fc83f25368ec298dafe92ae688b9b79f5f8ef1e41f093333e573e9c17b",
+    "qr-code/demo/Popover.tsx": "fa6093cd4271280ae5a5762d6797125f4f8e4771f77c177976703aadff8854f1",
+    "qr-code/demo/_semantic.tsx": "20cff05ffebd33d73917e578c915c53095314afd153cc61c202c58507cbce863",
+    "qr-code/demo/base.md": "25762a344f1def633009e2a2b07a45f37ce503346075bd2ed9bedaae345a7524",
+    "qr-code/demo/base.tsx": "9f67e339f0c4fa521bd49250ed8d78a10c90262e25689d3da862c95d4b2aae8a",
+    "qr-code/demo/customColor.md": "4b273c962cdeb41a85b36ca4b96ae320dbd2463db297c9532d797b6b116fd736",
+    "qr-code/demo/customColor.tsx": "a5b612d678bfd5b5cac96e39cc60ec92f8263276d25205da7520cc49fc76d217",
+    "qr-code/demo/customSize.md": "8b214550be44e8af74a5b405e6b2c2fd88a68606bc30765bbddfc1961d63ca18",
+    "qr-code/demo/customSize.tsx": "e80dba8c716fb7a3b8e4d2e1181169aa876844dcbb029164b0ebd0b24fe44cb9",
+    "qr-code/demo/customStatusRender.md": "19fcd731c241f4493ebe999f5e19bc284e6957f709fb32aa2955b2bc96e02226",
+    "qr-code/demo/customStatusRender.tsx": "51ce10488da0e93a1189259ce5496f2753d5cbff9345d0049f607c59064bcf34",
+    "qr-code/demo/download.md": "a5de895d173c6fb8438ae5de16f39e43e443736794b7ea384850cd0590fc9836",
+    "qr-code/demo/download.tsx": "c0553005c0c98a2d29d24baeff7f40e5be2eddf7fb980ed3659ba68d7c6a566c",
+    "qr-code/demo/errorlevel.md": "9cbf294546860c5baec7232dcfbaa836270dd3b07ec77dabab16d767ccaaf271",
+    "qr-code/demo/errorlevel.tsx": "a90b7b1de6307ea73dc6d273c0c1974641c31adc1910ecb8f4e79a0cbf09dbce",
+    "qr-code/demo/icon.md": "6c20653b40801283bcad5ab653f2df655f61caf695f6f5a7a828353a289d8a26",
+    "qr-code/demo/icon.tsx": "b80022cc6200015d6cd8e336eb3f6dfe92e233e0c032e76bdc06ccb55f1fdaa0",
+    "qr-code/demo/status.md": "fba7e6ac8efefaff169eaf061330a2c822c3a6d37c1c6d931af821e53494e829",
+    "qr-code/demo/status.tsx": "01a5ee21b7c90d5cb6e4b86d9bab2084f8e9ccdec749eae3326878a72e3be823",
+    "qr-code/demo/style-class.md": "061030ae0931207564a2c31d008906470b0793cb6846582670cf3e4b81963a72",
+    "qr-code/demo/style-class.tsx": "f36521be2e04376ae43b052c5170c6d5413ab95652fa0df510a08b2787f3f425",
+    "qr-code/demo/type.md": "f0d359bfd0091703b34d069a14c706526dec61c146f284a3aa4616ca57db5d24",
+    "qr-code/demo/type.tsx": "74d620d767a122b4aef42434ff2c7556986701feadc365411a2a39444c75dec5",
+    "qr-code/docs/index.zh-CN.md": "fa842c51ea2098d0acd577ddd5ec01eb3736a98fe473bc0e21d690c8c879255d"
+  }
+}

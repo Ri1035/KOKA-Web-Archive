@@ -1,0 +1,151 @@
+{
+  "name": "tour",
+  "group": "数据展示",
+  "meta": {
+    "title": "Tour",
+    "subtitle": "漫游式引导",
+    "description": "用于分步引导用户了解产品功能的气泡组件。",
+    "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*NMvqRZpuJfQAAAAAAAAAAAAADrJ8AQ/original"
+  },
+  "docUrl": "https://ant.design/components/tour-cn",
+  "stats": {
+    "demosTotal": 10,
+    "demosVisible": 8,
+    "demosDebug": 1,
+    "files": 20
+  },
+  "demos": [
+    {
+      "id": "basic",
+      "file": "tour/demo/basic.tsx",
+      "title": "基本",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "最简单的用法。"
+    },
+    {
+      "id": "non-modal",
+      "file": "tour/demo/non-modal.tsx",
+      "title": "非模态",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "使用 `mask={false}` 可以将引导变为非模态，同时为了强调引导本身，建议与 `type=\"primary\"` 组合使用。"
+    },
+    {
+      "id": "placement",
+      "file": "tour/demo/placement.tsx",
+      "title": "位置",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "改变引导相对于目标的位置，共有 12 种位置可供选择。当 `target={null}` 时引导将会展示在正中央。"
+    },
+    {
+      "id": "mask",
+      "file": "tour/demo/mask.tsx",
+      "title": "自定义遮罩样式",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "自定义遮罩样式。"
+    },
+    {
+      "id": "indicator",
+      "file": "tour/demo/indicator.tsx",
+      "title": "自定义指示器",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "自定义指示器。"
+    },
+    {
+      "id": "actions-render",
+      "file": "tour/demo/actions-render.tsx",
+      "title": "自定义操作按钮",
+      "version": "5.25.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "自定义操作按钮。"
+    },
+    {
+      "id": "gap",
+      "file": "tour/demo/gap.tsx",
+      "title": "自定义高亮区域的样式",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "使用 `gap` 参数来控制高亮区域的边距和圆角。\n\n- `5.9.0` 之前不支持单独设置两个方向上的边距和数组类型的 `offset` 参数。"
+    },
+    {
+      "id": "style-class",
+      "file": "tour/demo/style-class.tsx",
+      "title": "自定义语义结构的样式和类",
+      "version": "6.0.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `classNames` 和 `styles` 传入对象/函数可以自定义 Tour 的[语义化结构](#semantic-dom)样式。"
+    },
+    {
+      "id": "render-panel",
+      "file": "tour/demo/render-panel.tsx",
+      "title": "\\_InternalPanelDoNotUseOrYouWillBeFired",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "调试用组件，请勿直接使用。"
+    },
+    {
+      "id": "_semantic",
+      "file": "tour/demo/_semantic.tsx",
+      "title": "",
+      "version": null,
+      "debug": false,
+      "simplify": true,
+      "rendered": true,
+      "visible": false,
+      "description": ""
+    }
+  ],
+  "files": {
+    "tour/demo/_semantic.tsx": "a8eac255ab7318a6d9723c3ef4c27b2b78ce31894acbf9cdfae021331a605af5",
+    "tour/demo/actions-render.md": "8eadecbbf7da56dead397e8d04db918fb59b6783f9931d56bf03c6af87f7f80b",
+    "tour/demo/actions-render.tsx": "c7ec511f4be4d61e457156a7c628932602ff2b903d8fb705a3a93dca5fd5f6d1",
+    "tour/demo/basic.md": "262b9548d4a666225814662090cb02e7d7a0c91597ce1a548307ae1bce4a285d",
+    "tour/demo/basic.tsx": "ac3fd7fe92424197cda8e60c4f9f1aacdecc5bba0906adeb518bfdf84d06c82d",
+    "tour/demo/gap.md": "559c029cfcb133af546eb7af4307f1c8346269a4accb1a846e27dd499c403d15",
+    "tour/demo/gap.tsx": "ff35df218e4c80c7d9b0d9aed929b85bc2d786cc486872f632553959b9666b5d",
+    "tour/demo/indicator.md": "f365d2809f5202e47491502092096051ea61fe03f553b8f060142777c2cbdf41",
+    "tour/demo/indicator.tsx": "bac45f7f353f3dd00dffb6102672cbad19a318e21ac311c33f78000a0175e204",
+    "tour/demo/mask.md": "bc28c1bc25cd7a1927b12f75535630876b345164ff34e08254197d82b46e31d3",
+    "tour/demo/mask.tsx": "150cb90f70ec3c4878324d961cee2b0b202fe8b5551510bd80e6261c39184077",
+    "tour/demo/non-modal.md": "6d0c6f623edfc7a487d825f91e1337d502f69bc9459da8e9fac8cd2df5101431",
+    "tour/demo/non-modal.tsx": "d1641517e8f1354a9d24c6173a6df13f53f4088382768ad33692565bc7d77a36",
+    "tour/demo/placement.md": "723ce4aa8b8eee0adb4bfd1119e50c6b5841a0352574c461e5e88a8f7c899087",
+    "tour/demo/placement.tsx": "ff322b85befba2d04f2a5530e4dcc270ea5725bf1cd2ecf2fbc5c5cf0dccb2a9",
+    "tour/demo/render-panel.md": "15ff9baf4d8e387065fb2e3ac747a61b988bfa2db7f5b4cba6ce4c90dcc182dd",
+    "tour/demo/render-panel.tsx": "2a19e5539055bd220c34e348b16b4e668bec82144e0f9c4b7c2d86aad022ee05",
+    "tour/demo/style-class.md": "2950bc936ba0dc9e2453933a26ccdc70530533e48f2d434e37bb0a6c20029484",
+    "tour/demo/style-class.tsx": "f072815fda0e7d09377df6b341a5ba9a3d0c76b01fd00ee6b433c1b6930c006b",
+    "tour/docs/index.zh-CN.md": "f6aa5ae7c0e471248012a610be60db449241a1e756efe51f764b35c99a15acf5"
+  }
+}

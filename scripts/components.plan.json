@@ -333,70 +333,70 @@
     "group": "数据展示",
     "batch": 7,
     "version": "v1.8",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "qr-code",
     "group": "数据展示",
     "batch": 7,
     "version": "v1.8",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "segmented",
     "group": "数据展示",
     "batch": 7,
     "version": "v1.8",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "statistic",
     "group": "数据展示",
     "batch": 7,
     "version": "v1.8",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "table",
     "group": "数据展示",
     "batch": 7,
     "version": "v1.8",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "tag",
     "group": "数据展示",
     "batch": 7,
     "version": "v1.8",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "timeline",
     "group": "数据展示",
     "batch": 7,
     "version": "v1.8",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "tooltip",
     "group": "数据展示",
     "batch": 7,
     "version": "v1.8",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "tour",
     "group": "数据展示",
     "batch": 7,
     "version": "v1.8",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "tree",
     "group": "数据展示",
     "batch": 7,
     "version": "v1.8",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "alert",
