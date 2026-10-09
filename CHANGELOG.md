@@ -2,6 +2,23 @@
 
 版本号采用 `v主.次`、逢 10 进 1（见 AGENTS.md）。
 
+## v1.8 — 2026-10-09（数据展示·下）
+
+### 新增
+- 收录数据展示组后 10 个组件：Popover、QRCode、Segmented、Statistic、Table、Tag、Timeline、Tooltip、Tour、Tree
+- 新增第三方依赖 `motion`、`react-countup`、`react-highlight-words`（开发依赖 `@types/node`、`@types/react-highlight-words`）
+
+### 修复 / 健壮性
+- 新增 `DemoErrorBoundary`：单个官方演示渲染抛错时只在该卡片内提示，不再冒泡导致整页白屏，并在控制台保留原始错误堆栈
+- 修复 Statistic「动画数字」演示的 React #130：`react-countup` 为未标记 `__esModule` 的 CJS，默认导入被解析成对象；通过仅 Vite 生效的别名 shim（`src/.dumi/vendor/react-countup.tsx`）归一化默认导出，TypeScript 仍用包自带类型，且不改动官方 demo
+- `SemanticPreviewInjectionProps` 增加 `classNames`，覆盖 Timeline 语义演示
+
+### 收录统计
+- 组件累计 57 个；新增常规演示 131 个，累计可交互演示 710 个、溯源文件 1923 个
+
+### 验证
+- 构建零警告；10 个组件详情页逐一实测全部渲染、0 错误卡片、0 空预览、控制台干净（含重组件 Table 42 个演示）
+
 ## v1.7 — 2026-10-09（数据展示·上）
 
 ### 新增

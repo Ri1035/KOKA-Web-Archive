@@ -22,3 +22,6 @@
 [2026-10-09T19:09:03+0800] v1.7 build PASS zero warnings; deps lunar-typescript @rc-component/image @rc-component/util @rc-component/virtual-list react-infinite-scroll-component
 [2026-10-09T19:09:03+0800] v1.7 infra: theme/internal shim moved to scripts/source-overlay (copied into antd-source on each sync, since dir is rebuilt); sync counts overlay files
 [2026-10-09T19:09:03+0800] v1.7 verify all11: avatar7/badge12/calendar9/card11/carousel6/collapse12/descriptions8/empty6/image12/list13/listy7, ph0 empty0 console clean; cumulative 47 comp / 579 visible / 1566 files
+[2026-10-09T19:34:49+0800] v1.8 build PASS zero warnings; deps motion react-countup react-highlight-words; devDeps @types/node @types/react-highlight-words
+[2026-10-09T19:34:49+0800] v1.8 fix: add DemoErrorBoundary to isolate per-demo render errors (prevents full-page white screen); normalize react-countup CJS default export via vite alias shim (React #130 in statistic animated); injection props gains classNames
+[2026-10-09T19:34:49+0800] v1.8 verify all10: popover8/qr-code11/segmented13/statistic6/table42/tag9/timeline11/tooltip10/tour8/tree13, err0 empty0 console clean; cumulative 57 comp / 710 visible / 1923 files

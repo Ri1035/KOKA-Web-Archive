@@ -22,7 +22,7 @@
 - ✅ v1.5 数据录入·上：AutoComplete、Checkbox、ColorPicker、Input、InputNumber、Radio、Rate、Slider、Switch（9）
 - ✅ v1.6 数据录入·下：Cascader、DatePicker、Form、Mentions、Select、TimePicker、Transfer、TreeSelect、Upload（9）
 - ✅ v1.7 数据展示·上：Avatar、Badge、Calendar、Card、Carousel、Collapse、Descriptions、Empty、Image、List、Listy（11）
-- ⬜ v1.8 数据展示·下：Popover、QRCode、Segmented、Statistic、Table、Tag、Timeline、Tooltip、Tour、Tree（10）
+- ✅ v1.8 数据展示·下：Popover、QRCode、Segmented、Statistic、Table、Tag、Timeline、Tooltip、Tour、Tree（10）
 - ⬜ v1.9 反馈：Alert、Drawer、Message、Modal、Notification、Popconfirm、Progress、Result、Skeleton、Spin、Watermark（11）
 - ⬜ v2.0 其他·收尾：Affix、App、BorderBeam、ConfigProvider（4）+ 整站回归
 
@@ -34,7 +34,7 @@
 
 ## 已知边界
 
-- 全量目标 72 个组件；当前已收录 47 个，其余按上表分版本推进。
+- 全量目标 72 个组件；当前已收录 57 个，其余按上表分版本推进。
 - API 与 Token 表暂未页面化，原始中文文档已随各组件收录于 `src/antd-source/<name>/docs/`。
 - 个别依赖官方内部展台/实验能力的 demo 可能降级为「只收录源码」，会在对应版本 CHANGELOG 如实标注，不伪造通过。
 - Cloudflare 与 GitHub 的 Git 自动集成若需账号级授权，需在控制台一次性确认。
