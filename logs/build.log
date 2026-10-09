@@ -9,3 +9,5 @@
 [2026-10-09T17:43:17+0800] v1.1 verify: hash router home<->detail works; home 1 comp card; detail 16 demos/129 buttons/0 empty/0 console errors; favicon 200
 [2026-10-09T17:52:38+0800] v1.2 build PASS zero warnings; deps added @dnd-kit/core @dnd-kit/utilities; SemanticPreview shim accepts style
 [2026-10-09T17:52:38+0800] v1.2 verify: float-button 14 / icon 5 / typography 10 demos, placeholders 0, net404 0, console clean; home shows 4 components
+[2026-10-09T18:00:00+0800] v1.3 build PASS zero warnings; no new external deps
+[2026-10-09T18:00:00+0800] v1.3 verify: divider7/flex5/grid13/layout10/masonry5/space10/splitter11, placeholders 0, empty 0, net404 0; cumulative 11 components / 106 visible demos / 284 files
