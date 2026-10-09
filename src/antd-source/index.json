@@ -1,0 +1,30 @@
+{
+  "source": {
+    "repo": "https://github.com/ant-design/ant-design",
+    "docBase": "https://ant.design/components",
+    "commit": "699e5b8b1a6a811e35f0cc1426c7f593b1f51a2a",
+    "syncedAt": "2026-10-09T09:33:18.919Z",
+    "license": "MIT"
+  },
+  "stats": {
+    "components": 1,
+    "demosTotal": 23,
+    "demosVisible": 16,
+    "files": 47
+  },
+  "components": [
+    {
+      "name": "button",
+      "group": "通用",
+      "batch": 0,
+      "version": "v1.1",
+      "title": "Button",
+      "subtitle": "按钮",
+      "description": "按钮用于开始一个即时操作。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*7va7RKs3YzIAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/button-cn",
+      "demosTotal": 23,
+      "demosVisible": 16
+    }
+  ]
+}

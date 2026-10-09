@@ -1,0 +1,506 @@
+[
+  {
+    "name": "button",
+    "group": "通用",
+    "batch": 0,
+    "version": "v1.1",
+    "enabled": true
+  },
+  {
+    "name": "float-button",
+    "group": "通用",
+    "batch": 1,
+    "version": "v1.2",
+    "enabled": false
+  },
+  {
+    "name": "icon",
+    "group": "通用",
+    "batch": 1,
+    "version": "v1.2",
+    "enabled": false
+  },
+  {
+    "name": "typography",
+    "group": "通用",
+    "batch": 1,
+    "version": "v1.2",
+    "enabled": false
+  },
+  {
+    "name": "divider",
+    "group": "布局",
+    "batch": 2,
+    "version": "v1.3",
+    "enabled": false
+  },
+  {
+    "name": "flex",
+    "group": "布局",
+    "batch": 2,
+    "version": "v1.3",
+    "enabled": false
+  },
+  {
+    "name": "grid",
+    "group": "布局",
+    "batch": 2,
+    "version": "v1.3",
+    "enabled": false
+  },
+  {
+    "name": "layout",
+    "group": "布局",
+    "batch": 2,
+    "version": "v1.3",
+    "enabled": false
+  },
+  {
+    "name": "masonry",
+    "group": "布局",
+    "batch": 2,
+    "version": "v1.3",
+    "enabled": false
+  },
+  {
+    "name": "space",
+    "group": "布局",
+    "batch": 2,
+    "version": "v1.3",
+    "enabled": false
+  },
+  {
+    "name": "splitter",
+    "group": "布局",
+    "batch": 2,
+    "version": "v1.3",
+    "enabled": false
+  },
+  {
+    "name": "anchor",
+    "group": "导航",
+    "batch": 3,
+    "version": "v1.4",
+    "enabled": false
+  },
+  {
+    "name": "breadcrumb",
+    "group": "导航",
+    "batch": 3,
+    "version": "v1.4",
+    "enabled": false
+  },
+  {
+    "name": "dropdown",
+    "group": "导航",
+    "batch": 3,
+    "version": "v1.4",
+    "enabled": false
+  },
+  {
+    "name": "menu",
+    "group": "导航",
+    "batch": 3,
+    "version": "v1.4",
+    "enabled": false
+  },
+  {
+    "name": "pagination",
+    "group": "导航",
+    "batch": 3,
+    "version": "v1.4",
+    "enabled": false
+  },
+  {
+    "name": "steps",
+    "group": "导航",
+    "batch": 3,
+    "version": "v1.4",
+    "enabled": false
+  },
+  {
+    "name": "tabs",
+    "group": "导航",
+    "batch": 3,
+    "version": "v1.4",
+    "enabled": false
+  },
+  {
+    "name": "auto-complete",
+    "group": "数据录入",
+    "batch": 4,
+    "version": "v1.5",
+    "enabled": false
+  },
+  {
+    "name": "cascader",
+    "group": "数据录入",
+    "batch": 5,
+    "version": "v1.6",
+    "enabled": false
+  },
+  {
+    "name": "checkbox",
+    "group": "数据录入",
+    "batch": 4,
+    "version": "v1.5",
+    "enabled": false
+  },
+  {
+    "name": "color-picker",
+    "group": "数据录入",
+    "batch": 4,
+    "version": "v1.5",
+    "enabled": false
+  },
+  {
+    "name": "date-picker",
+    "group": "数据录入",
+    "batch": 5,
+    "version": "v1.6",
+    "enabled": false
+  },
+  {
+    "name": "form",
+    "group": "数据录入",
+    "batch": 5,
+    "version": "v1.6",
+    "enabled": false
+  },
+  {
+    "name": "input",
+    "group": "数据录入",
+    "batch": 4,
+    "version": "v1.5",
+    "enabled": false
+  },
+  {
+    "name": "input-number",
+    "group": "数据录入",
+    "batch": 4,
+    "version": "v1.5",
+    "enabled": false
+  },
+  {
+    "name": "mentions",
+    "group": "数据录入",
+    "batch": 5,
+    "version": "v1.6",
+    "enabled": false
+  },
+  {
+    "name": "radio",
+    "group": "数据录入",
+    "batch": 4,
+    "version": "v1.5",
+    "enabled": false
+  },
+  {
+    "name": "rate",
+    "group": "数据录入",
+    "batch": 4,
+    "version": "v1.5",
+    "enabled": false
+  },
+  {
+    "name": "select",
+    "group": "数据录入",
+    "batch": 5,
+    "version": "v1.6",
+    "enabled": false
+  },
+  {
+    "name": "slider",
+    "group": "数据录入",
+    "batch": 4,
+    "version": "v1.5",
+    "enabled": false
+  },
+  {
+    "name": "switch",
+    "group": "数据录入",
+    "batch": 4,
+    "version": "v1.5",
+    "enabled": false
+  },
+  {
+    "name": "time-picker",
+    "group": "数据录入",
+    "batch": 5,
+    "version": "v1.6",
+    "enabled": false
+  },
+  {
+    "name": "transfer",
+    "group": "数据录入",
+    "batch": 5,
+    "version": "v1.6",
+    "enabled": false
+  },
+  {
+    "name": "tree-select",
+    "group": "数据录入",
+    "batch": 5,
+    "version": "v1.6",
+    "enabled": false
+  },
+  {
+    "name": "upload",
+    "group": "数据录入",
+    "batch": 5,
+    "version": "v1.6",
+    "enabled": false
+  },
+  {
+    "name": "avatar",
+    "group": "数据展示",
+    "batch": 6,
+    "version": "v1.7",
+    "enabled": false
+  },
+  {
+    "name": "badge",
+    "group": "数据展示",
+    "batch": 6,
+    "version": "v1.7",
+    "enabled": false
+  },
+  {
+    "name": "calendar",
+    "group": "数据展示",
+    "batch": 6,
+    "version": "v1.7",
+    "enabled": false
+  },
+  {
+    "name": "card",
+    "group": "数据展示",
+    "batch": 6,
+    "version": "v1.7",
+    "enabled": false
+  },
+  {
+    "name": "carousel",
+    "group": "数据展示",
+    "batch": 6,
+    "version": "v1.7",
+    "enabled": false
+  },
+  {
+    "name": "collapse",
+    "group": "数据展示",
+    "batch": 6,
+    "version": "v1.7",
+    "enabled": false
+  },
+  {
+    "name": "descriptions",
+    "group": "数据展示",
+    "batch": 6,
+    "version": "v1.7",
+    "enabled": false
+  },
+  {
+    "name": "empty",
+    "group": "数据展示",
+    "batch": 6,
+    "version": "v1.7",
+    "enabled": false
+  },
+  {
+    "name": "image",
+    "group": "数据展示",
+    "batch": 6,
+    "version": "v1.7",
+    "enabled": false
+  },
+  {
+    "name": "list",
+    "group": "数据展示",
+    "batch": 6,
+    "version": "v1.7",
+    "enabled": false
+  },
+  {
+    "name": "listy",
+    "group": "数据展示",
+    "batch": 6,
+    "version": "v1.7",
+    "enabled": false
+  },
+  {
+    "name": "popover",
+    "group": "数据展示",
+    "batch": 7,
+    "version": "v1.8",
+    "enabled": false
+  },
+  {
+    "name": "qr-code",
+    "group": "数据展示",
+    "batch": 7,
+    "version": "v1.8",
+    "enabled": false
+  },
+  {
+    "name": "segmented",
+    "group": "数据展示",
+    "batch": 7,
+    "version": "v1.8",
+    "enabled": false
+  },
+  {
+    "name": "statistic",
+    "group": "数据展示",
+    "batch": 7,
+    "version": "v1.8",
+    "enabled": false
+  },
+  {
+    "name": "table",
+    "group": "数据展示",
+    "batch": 7,
+    "version": "v1.8",
+    "enabled": false
+  },
+  {
+    "name": "tag",
+    "group": "数据展示",
+    "batch": 7,
+    "version": "v1.8",
+    "enabled": false
+  },
+  {
+    "name": "timeline",
+    "group": "数据展示",
+    "batch": 7,
+    "version": "v1.8",
+    "enabled": false
+  },
+  {
+    "name": "tooltip",
+    "group": "数据展示",
+    "batch": 7,
+    "version": "v1.8",
+    "enabled": false
+  },
+  {
+    "name": "tour",
+    "group": "数据展示",
+    "batch": 7,
+    "version": "v1.8",
+    "enabled": false
+  },
+  {
+    "name": "tree",
+    "group": "数据展示",
+    "batch": 7,
+    "version": "v1.8",
+    "enabled": false
+  },
+  {
+    "name": "alert",
+    "group": "反馈",
+    "batch": 8,
+    "version": "v1.9",
+    "enabled": false
+  },
+  {
+    "name": "drawer",
+    "group": "反馈",
+    "batch": 8,
+    "version": "v1.9",
+    "enabled": false
+  },
+  {
+    "name": "message",
+    "group": "反馈",
+    "batch": 8,
+    "version": "v1.9",
+    "enabled": false
+  },
+  {
+    "name": "modal",
+    "group": "反馈",
+    "batch": 8,
+    "version": "v1.9",
+    "enabled": false
+  },
+  {
+    "name": "notification",
+    "group": "反馈",
+    "batch": 8,
+    "version": "v1.9",
+    "enabled": false
+  },
+  {
+    "name": "popconfirm",
+    "group": "反馈",
+    "batch": 8,
+    "version": "v1.9",
+    "enabled": false
+  },
+  {
+    "name": "progress",
+    "group": "反馈",
+    "batch": 8,
+    "version": "v1.9",
+    "enabled": false
+  },
+  {
+    "name": "result",
+    "group": "反馈",
+    "batch": 8,
+    "version": "v1.9",
+    "enabled": false
+  },
+  {
+    "name": "skeleton",
+    "group": "反馈",
+    "batch": 8,
+    "version": "v1.9",
+    "enabled": false
+  },
+  {
+    "name": "spin",
+    "group": "反馈",
+    "batch": 8,
+    "version": "v1.9",
+    "enabled": false
+  },
+  {
+    "name": "watermark",
+    "group": "反馈",
+    "batch": 8,
+    "version": "v1.9",
+    "enabled": false
+  },
+  {
+    "name": "affix",
+    "group": "其他",
+    "batch": 9,
+    "version": "v2.0",
+    "enabled": false
+  },
+  {
+    "name": "app",
+    "group": "其他",
+    "batch": 9,
+    "version": "v2.0",
+    "enabled": false
+  },
+  {
+    "name": "border-beam",
+    "group": "其他",
+    "batch": 9,
+    "version": "v2.0",
+    "enabled": false
+  },
+  {
+    "name": "config-provider",
+    "group": "其他",
+    "batch": 9,
+    "version": "v2.0",
+    "enabled": false
+  }
+]
