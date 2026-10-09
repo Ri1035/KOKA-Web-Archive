@@ -1,6 +1,6 @@
 {
   "name": "antd-button-mirror",
-  "version": "1.6",
+  "version": "1.7",
   "description": "Ant Design Button 组件文档与演示的可溯源镜像复刻",
   "main": "index.js",
   "scripts": {
@@ -23,15 +23,20 @@
     "@dnd-kit/modifiers": "^9.0.0",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
+    "@rc-component/image": "^1.10.0",
     "@rc-component/mentions": "^1.13.0",
+    "@rc-component/util": "^1.13.0",
+    "@rc-component/virtual-list": "^1.5.2",
     "antd": "^6.6.5",
     "antd-img-crop": "^4.30.0",
     "antd-style": "^4.1.0",
     "clsx": "^2.1.1",
     "lodash": "^4.18.1",
+    "lunar-typescript": "^1.8.6",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "react-icons": "^5.7.0",
+    "react-infinite-scroll-component": "^7.2.1",
     "react-sticky-box": "^2.0.5",
     "runes2": "^1.1.10"
   },

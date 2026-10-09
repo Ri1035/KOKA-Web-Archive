@@ -3,14 +3,14 @@
     "repo": "https://github.com/ant-design/ant-design",
     "docBase": "https://ant.design/components",
     "commit": "699e5b8b1a6a811e35f0cc1426c7f593b1f51a2a",
-    "syncedAt": "2026-10-09T10:25:04.907Z",
+    "syncedAt": "2026-10-09T10:51:20.565Z",
     "license": "MIT"
   },
   "stats": {
-    "components": 36,
-    "demosTotal": 642,
-    "demosVisible": 476,
-    "files": 1283
+    "components": 47,
+    "demosTotal": 784,
+    "demosVisible": 579,
+    "files": 1566
   },
   "components": [
     {
@@ -480,6 +480,149 @@
       "docUrl": "https://ant.design/components/upload-cn",
       "demosTotal": 25,
       "demosVisible": 21
+    },
+    {
+      "name": "avatar",
+      "group": "数据展示",
+      "batch": 6,
+      "version": "v1.7",
+      "title": "Avatar",
+      "subtitle": "头像",
+      "description": "用来代表用户或事物，支持图片、图标或字符展示。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*JJBSS5lBG4IAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/avatar-cn",
+      "demosTotal": 10,
+      "demosVisible": 7
+    },
+    {
+      "name": "badge",
+      "group": "数据展示",
+      "batch": 6,
+      "version": "v1.7",
+      "title": "Badge",
+      "subtitle": "徽标数",
+      "description": "图标右上角的圆形徽标数字。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*e0qITYqF394AAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/badge-cn",
+      "demosTotal": 19,
+      "demosVisible": 12
+    },
+    {
+      "name": "calendar",
+      "group": "数据展示",
+      "batch": 6,
+      "version": "v1.7",
+      "title": "Calendar",
+      "subtitle": "日历",
+      "description": "按照日历形式展示数据的容器。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*nF6_To7pDSAAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/calendar-cn",
+      "demosTotal": 11,
+      "demosVisible": 9
+    },
+    {
+      "name": "card",
+      "group": "数据展示",
+      "batch": 6,
+      "version": "v1.7",
+      "title": "Card",
+      "subtitle": "卡片",
+      "description": "通用卡片容器。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*QXO1SKEdIzYAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/card-cn",
+      "demosTotal": 16,
+      "demosVisible": 11
+    },
+    {
+      "name": "carousel",
+      "group": "数据展示",
+      "batch": 6,
+      "version": "v1.7",
+      "title": "Carousel",
+      "subtitle": "走马灯",
+      "description": "一组轮播的区域。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*bPMSSqbaTMkAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/carousel-cn",
+      "demosTotal": 7,
+      "demosVisible": 6
+    },
+    {
+      "name": "collapse",
+      "group": "数据展示",
+      "batch": 6,
+      "version": "v1.7",
+      "title": "Collapse",
+      "subtitle": "折叠面板",
+      "description": "可以折叠/展开的内容区域。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*B7HKR5OBe8gAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/collapse-cn",
+      "demosTotal": 14,
+      "demosVisible": 12
+    },
+    {
+      "name": "descriptions",
+      "group": "数据展示",
+      "batch": 6,
+      "version": "v1.7",
+      "title": "Descriptions",
+      "subtitle": "描述列表",
+      "description": "展示多个只读字段的组合。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*fHdlTpif6XQAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/descriptions-cn",
+      "demosTotal": 14,
+      "demosVisible": 8
+    },
+    {
+      "name": "empty",
+      "group": "数据展示",
+      "batch": 6,
+      "version": "v1.7",
+      "title": "Empty",
+      "subtitle": "空状态",
+      "description": "空状态时的展示占位图。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*ZdiZSLzEV0wAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/empty-cn",
+      "demosTotal": 7,
+      "demosVisible": 6
+    },
+    {
+      "name": "image",
+      "group": "数据展示",
+      "batch": 6,
+      "version": "v1.7",
+      "title": "Image",
+      "subtitle": "图片",
+      "description": "可预览的图片。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*FbOCS6aFMeUAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/image-cn",
+      "demosTotal": 18,
+      "demosVisible": 12
+    },
+    {
+      "name": "list",
+      "group": "数据展示",
+      "batch": 6,
+      "version": "v1.7",
+      "title": "List",
+      "subtitle": "列表",
+      "description": "最基础的列表展示，可承载文字、列表、图片、段落。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*EYuhSpw1iSwAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/list-cn",
+      "demosTotal": 17,
+      "demosVisible": 13
+    },
+    {
+      "name": "listy",
+      "group": "数据展示",
+      "batch": 6,
+      "version": "v1.7",
+      "title": "Listy",
+      "subtitle": "虚拟列表",
+      "description": "高性能列表，支持分组，并可为长列表开启虚拟滚动。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*EYuhSpw1iSwAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/listy-cn",
+      "demosTotal": 9,
+      "demosVisible": 7
     }
   ]
 }

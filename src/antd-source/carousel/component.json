@@ -1,0 +1,113 @@
+{
+  "name": "carousel",
+  "group": "数据展示",
+  "meta": {
+    "title": "Carousel",
+    "subtitle": "走马灯",
+    "description": "一组轮播的区域。",
+    "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*bPMSSqbaTMkAAAAAAAAAAAAADrJ8AQ/original"
+  },
+  "docUrl": "https://ant.design/components/carousel-cn",
+  "stats": {
+    "demosTotal": 7,
+    "demosVisible": 6,
+    "demosDebug": 1,
+    "files": 15
+  },
+  "demos": [
+    {
+      "id": "basic",
+      "file": "carousel/demo/basic.tsx",
+      "title": "基本",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "最简单的用法。"
+    },
+    {
+      "id": "placement",
+      "file": "carousel/demo/placement.tsx",
+      "title": "位置",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "位置有 4 个方向。"
+    },
+    {
+      "id": "autoplay",
+      "file": "carousel/demo/autoplay.tsx",
+      "title": "自动切换",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "定时切换下一张。"
+    },
+    {
+      "id": "fade",
+      "file": "carousel/demo/fade.tsx",
+      "title": "渐显",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "切换效果为渐显。"
+    },
+    {
+      "id": "arrows",
+      "file": "carousel/demo/arrows.tsx",
+      "title": "切换箭头",
+      "version": "5.17.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "显示切换箭头。"
+    },
+    {
+      "id": "dot-duration",
+      "file": "carousel/demo/dot-duration.tsx",
+      "title": "进度条",
+      "version": "5.24.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "展示指示点的进度。"
+    },
+    {
+      "id": "component-token",
+      "file": "carousel/demo/component-token.tsx",
+      "title": "组件 Token",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "Component Token Debug."
+    }
+  ],
+  "files": {
+    "carousel/demo/arrows.md": "501e304aa88111a7c5ceb1c712f094fff34cb84f244f6b649060a3ebedadd5a0",
+    "carousel/demo/arrows.tsx": "1927a46eb783f3b447e8c63cbe440c483506532887eb61777e649fb41fb4260c",
+    "carousel/demo/autoplay.md": "d3a909821980cd970a03639279d3bda99bab564897bbda17cd67443243b011f0",
+    "carousel/demo/autoplay.tsx": "63c0e42f76ccf68bc90457f260972df150233efc353b621f8be2e157a4353efa",
+    "carousel/demo/basic.md": "43a3173b94d3289e607731fce2d90459b3fd62401ecb4242d947582848aaaecc",
+    "carousel/demo/basic.tsx": "f4b963c863010b74c36b4a8a5abc4c415daa42085991240048e5bdd60c062e17",
+    "carousel/demo/component-token.md": "51d1296357852347d754e80bd627c5f4019a2c5384ae59f4862b78b391c76174",
+    "carousel/demo/component-token.tsx": "c7ada4db42432611fd182902cf43138c3f9f870451c2019ad78b75812c1c04c3",
+    "carousel/demo/dot-duration.md": "f1476242d3373e2c0c282e24eeb0679280fe54b188c6bf06a52b053532b2c7dd",
+    "carousel/demo/dot-duration.tsx": "03b1bd1ccfeb27f8d36eda0d4e833ff794c9129584643f889dfacc2457bc447b",
+    "carousel/demo/fade.md": "782624e9eaff6ecc9cb599aac7cfd65f6eeee83df85c7b63a67849448ef8f0a1",
+    "carousel/demo/fade.tsx": "a975b2ece5182f038a5a753056f591ed094460078c04801cc00c20346f040b28",
+    "carousel/demo/placement.md": "25ef3888962109ede72f7c573d813469108145c9b91eabc79c8d5655e356a97d",
+    "carousel/demo/placement.tsx": "48554f40def16ac4e32f5db05a307084894f5b68284e58cfa425d7aadef4385c",
+    "carousel/docs/index.zh-CN.md": "85e6bf1d039c37da64c1519dbd4c86511683684bba90d9b4a9e5139d109bb0f9"
+  }
+}

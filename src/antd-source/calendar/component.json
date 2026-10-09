@@ -1,0 +1,164 @@
+{
+  "name": "calendar",
+  "group": "数据展示",
+  "meta": {
+    "title": "Calendar",
+    "subtitle": "日历",
+    "description": "按照日历形式展示数据的容器。",
+    "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*nF6_To7pDSAAAAAAAAAAAAAADrJ8AQ/original"
+  },
+  "docUrl": "https://ant.design/components/calendar-cn",
+  "stats": {
+    "demosTotal": 11,
+    "demosVisible": 9,
+    "demosDebug": 1,
+    "files": 22
+  },
+  "demos": [
+    {
+      "id": "basic",
+      "file": "calendar/demo/basic.tsx",
+      "title": "基本",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "一个通用的日历面板，支持年/月切换。"
+    },
+    {
+      "id": "notice-calendar",
+      "file": "calendar/demo/notice-calendar.tsx",
+      "title": "通知事项日历",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "一个复杂的应用示例，用 `dateCellRender` 和 `monthCellRender` 函数来自定义需要渲染的数据。"
+    },
+    {
+      "id": "event-range",
+      "file": "calendar/demo/event-range.tsx",
+      "title": "跨日期事件",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `cellRender` 渲染跨日期事件范围。示例根据日期判断事件的开始、持续、结束或单日状态，并用连续色条展示。"
+    },
+    {
+      "id": "card",
+      "file": "calendar/demo/card.tsx",
+      "title": "卡片模式",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "用于嵌套在空间有限的容器中。"
+    },
+    {
+      "id": "select",
+      "file": "calendar/demo/select.tsx",
+      "title": "选择功能",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "一个通用的日历面板，支持年/月切换。"
+    },
+    {
+      "id": "lunar",
+      "file": "calendar/demo/lunar.tsx",
+      "title": "农历日历",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "展示农历、节气等信息。"
+    },
+    {
+      "id": "week",
+      "file": "calendar/demo/week.tsx",
+      "title": "周数",
+      "version": "5.23.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过将 `showWeek` 属性设置为 `true`，在全屏日历中显示周数。"
+    },
+    {
+      "id": "customize-header",
+      "file": "calendar/demo/customize-header.tsx",
+      "title": "自定义头部",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "自定义日历头部内容。"
+    },
+    {
+      "id": "style-class",
+      "file": "calendar/demo/style-class.tsx",
+      "title": "自定义语义结构的样式和类",
+      "version": "6.0.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `classNames` 和 `styles` 传入对象/函数可以自定义 Calendar 的[语义化结构](#semantic-dom)样式。"
+    },
+    {
+      "id": "component-token",
+      "file": "calendar/demo/component-token.tsx",
+      "title": "组件 Token",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "Component Token Debug."
+    },
+    {
+      "id": "_semantic",
+      "file": "calendar/demo/_semantic.tsx",
+      "title": "",
+      "version": null,
+      "debug": false,
+      "simplify": true,
+      "rendered": true,
+      "visible": false,
+      "description": ""
+    }
+  ],
+  "files": {
+    "calendar/demo/_semantic.tsx": "83641691960d97ab65f6a1b10c59f057453d6c9c09833b29f6532a9d6f8c982d",
+    "calendar/demo/basic.md": "87fcf3905770b4a5392497a0f39e88315677974410c8bd60c3c285cbf444fcae",
+    "calendar/demo/basic.tsx": "1d60e56c7cf535665e4cc4d619b384c974d5b54b41079df1933061d1e590f038",
+    "calendar/demo/card.md": "4a2b8decf72555a3f0d5bf8653a52a85fb62a8752ec1bc26fbbae234e1950c27",
+    "calendar/demo/card.tsx": "e2e2af2d89054f38e87340622ebe863089e270447ac7d492ad34fbdaae1f1e38",
+    "calendar/demo/component-token.md": "51d1296357852347d754e80bd627c5f4019a2c5384ae59f4862b78b391c76174",
+    "calendar/demo/component-token.tsx": "ce6f8d18d44e087741c24177566e54449506a1ddf9c2b31937bb86f75ab5c55c",
+    "calendar/demo/customize-header.md": "4aac52994036ebd0ee40b3f4b7f9adb05903b611c6053f8c2b06246fa16e21c9",
+    "calendar/demo/customize-header.tsx": "ce998dedbde92a5ed25421b366b55c6032efcbfaf102e2ac1d04ac692c0e68e8",
+    "calendar/demo/event-range.md": "d2b187be7a7a823bdf1fecac72e5fd5616d02375b13e987ed0365e21b2c7dcac",
+    "calendar/demo/event-range.tsx": "23b1e04b53bcdc95090c3e99f77e85e85e8f2a3ab010b86fe80c9dd6f97c2658",
+    "calendar/demo/lunar.md": "0256c560c3b0bc022eeab33f3107476e87fc33faae5204c0c02b519719808ea6",
+    "calendar/demo/lunar.tsx": "0afd40547662441f1add8dfe03513a116fa35a4fad4cd92b21af0bb890fac3a0",
+    "calendar/demo/notice-calendar.md": "cd830a31d09be7525362c285cf43a3c14f3ee259509a7a7bad5c012ad726991f",
+    "calendar/demo/notice-calendar.tsx": "7dbba6c6aa4e5a77697d14d61bdb7b22ed57207f8faaa396a76bb60a3cff1be9",
+    "calendar/demo/select.md": "87fcf3905770b4a5392497a0f39e88315677974410c8bd60c3c285cbf444fcae",
+    "calendar/demo/select.tsx": "640d8b795f417b97d226e853c734e9c81876206a09eae1ba3da006acc0032da7",
+    "calendar/demo/style-class.md": "65c61c2a0dff8620f498b32b80e31c0b659158780082b6512946b0b5e84a2ab1",
+    "calendar/demo/style-class.tsx": "04a2e13c9878ca0365f2cc627f54c0e55c4357a378407cfd65b380a589b623cd",
+    "calendar/demo/week.md": "15af67ad1973ac71341fffd55153cebe75161421078d9b9937c4bd92a4883835",
+    "calendar/demo/week.tsx": "5a16c5f6e2d455cf731f6bf843e613c9f5ae8a9442d6d23d338dc1bf529c1e57",
+    "calendar/docs/index.zh-CN.md": "3363b246a3f2a0a5df84723b196ab00e20eaa8671e136b365e5131dcd9014275"
+  }
+}

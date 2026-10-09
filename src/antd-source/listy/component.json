@@ -1,0 +1,138 @@
+{
+  "name": "listy",
+  "group": "数据展示",
+  "meta": {
+    "title": "Listy",
+    "subtitle": "虚拟列表",
+    "description": "高性能列表，支持分组，并可为长列表开启虚拟滚动。",
+    "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*EYuhSpw1iSwAAAAAAAAAAAAADrJ8AQ/original"
+  },
+  "docUrl": "https://ant.design/components/listy-cn",
+  "stats": {
+    "demosTotal": 9,
+    "demosVisible": 7,
+    "demosDebug": 1,
+    "files": 18
+  },
+  "demos": [
+    {
+      "id": "basic",
+      "file": "listy/demo/basic.tsx",
+      "title": "基础用法",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "基础示例，渲染一个简单的列表。"
+    },
+    {
+      "id": "virtual",
+      "file": "listy/demo/virtual.tsx",
+      "title": "虚拟滚动",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "一万条数据的长列表。通过设置 `virtual` 和 `height` 开启虚拟滚动，仅渲染视口内的行。"
+    },
+    {
+      "id": "group",
+      "file": "listy/demo/group.tsx",
+      "title": "分组与吸顶",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `group` 从数据项中取出分组键并渲染分组标题，开启 `sticky` 后分组标题会在滚动时吸顶。"
+    },
+    {
+      "id": "rich",
+      "file": "listy/demo/rich.tsx",
+      "title": "复杂内容",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "`itemRender` 可以渲染任意复杂的内容，行高不必相同。"
+    },
+    {
+      "id": "drag-sorting",
+      "file": "listy/demo/drag-sorting.tsx",
+      "title": "拖拽排序",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过集成第三方库 [dnd-kit](https://github.com/clauderic/dnd-kit)，实现列表项的拖拽排序。"
+    },
+    {
+      "id": "infinite",
+      "file": "listy/demo/infinite.tsx",
+      "title": "无限加载",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "在 `onScroll` 中判断列表即将滚动到底部时，按需加载下一页数据，实现无限滚动。配合 `virtual`，数据积累也只渲染视口内的行。"
+    },
+    {
+      "id": "style-class",
+      "file": "listy/demo/style-class.tsx",
+      "title": "自定义语义结构的样式和类",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `classNames` 和 `styles` 自定义 Listy 的[语义化结构](#semantic-dom)样式。"
+    },
+    {
+      "id": "scroll-to",
+      "file": "listy/demo/scroll-to.tsx",
+      "title": "滚动控制",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "通过 ref 的 `scrollTo` 滚动到指定像素位置、数据项或分组，`align` 与 `offset` 控制对齐方式。`onScroll` 可以监听原生滚动事件。"
+    },
+    {
+      "id": "_semantic",
+      "file": "listy/demo/_semantic.tsx",
+      "title": "",
+      "version": null,
+      "debug": false,
+      "simplify": true,
+      "rendered": true,
+      "visible": false,
+      "description": ""
+    }
+  ],
+  "files": {
+    "listy/demo/_semantic.tsx": "11045e304fb79f02652ad8d290bd996f955a75d2c297b3357b6c9f5dcfe485f2",
+    "listy/demo/basic.md": "c923dbb08b10eb3a205636f5492deca427aed186b2df4ecaadcfd1ef95b5061c",
+    "listy/demo/basic.tsx": "8a7833f0961a6439a76e9b93f9b43817838fa34cc7c244db6bc86d5f456216ac",
+    "listy/demo/drag-sorting.md": "a6bfbfdf72f4c2fa069a880dec973941ce9675b549c797bbfa1d22f702ac0f9a",
+    "listy/demo/drag-sorting.tsx": "9a0423d024984917ae298216e952fd83c9da526c7f4eaa3e3b458d1a6df09b44",
+    "listy/demo/group.md": "168323c86f75baa113c03e6be0fb9e97ac19762e99422f78b749368572b44c72",
+    "listy/demo/group.tsx": "8136a42221eba2db9152af128ef129f8c4d5277d7a4eddcd25efb8fa0e55eafb",
+    "listy/demo/infinite.md": "a50f99273d39cd9cab9998e267e4d68e68ad56de3696cde93e305ab6eeb2a8e4",
+    "listy/demo/infinite.tsx": "17401e11b64d71e606c88b5b843fbd1cae0aeff84dc4c562e7cb434c5e05f71c",
+    "listy/demo/rich.md": "c2052236fe7abdcc578714ee4b161aa29a02c85778a7f6d3f23402e681dd128a",
+    "listy/demo/rich.tsx": "51487971750d3e1b9208f5b72d0739019b4628034565b93ffdd88eb7a904eecd",
+    "listy/demo/scroll-to.md": "747badd0f1becb8c56fe1ed64c0a9705175dc9e04673c2c44f78bf76079735bc",
+    "listy/demo/scroll-to.tsx": "4742151fa8674882a7f9b4663a57359cf7e15ed2ade5a68f0ff1858e0954b2ca",
+    "listy/demo/style-class.md": "3144fa9c897b500128ab0d26c1ac9fcbc647d1cebd1888555f144becf3c299d0",
+    "listy/demo/style-class.tsx": "fe28fc418b43606890fd1523229767131bec4f39062fd8f483fbe76ecdc8b70e",
+    "listy/demo/virtual.md": "3f93860fbedadc5b15efd341b7d9b7fa69269596585aaf4a2c13dddda639dc8b",
+    "listy/demo/virtual.tsx": "11368763b7778700e65a06381078948c9f22db76e8b1762978dba7ee5c35535c",
+    "listy/docs/index.zh-CN.md": "bc0a1eac2cf3f948d58a540d24c077dfe306a4ac2893c06c1fe65a96558eb0f7"
+  }
+}

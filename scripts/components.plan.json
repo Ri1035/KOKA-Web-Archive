@@ -256,77 +256,77 @@
     "group": "数据展示",
     "batch": 6,
     "version": "v1.7",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "badge",
     "group": "数据展示",
     "batch": 6,
     "version": "v1.7",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "calendar",
     "group": "数据展示",
     "batch": 6,
     "version": "v1.7",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "card",
     "group": "数据展示",
     "batch": 6,
     "version": "v1.7",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "carousel",
     "group": "数据展示",
     "batch": 6,
     "version": "v1.7",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "collapse",
     "group": "数据展示",
     "batch": 6,
     "version": "v1.7",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "descriptions",
     "group": "数据展示",
     "batch": 6,
     "version": "v1.7",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "empty",
     "group": "数据展示",
     "batch": 6,
     "version": "v1.7",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "image",
     "group": "数据展示",
     "batch": 6,
     "version": "v1.7",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "list",
     "group": "数据展示",
     "batch": 6,
     "version": "v1.7",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "listy",
     "group": "数据展示",
     "batch": 6,
     "version": "v1.7",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "popover",

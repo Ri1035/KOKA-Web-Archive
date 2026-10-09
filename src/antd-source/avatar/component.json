@@ -1,0 +1,152 @@
+{
+  "name": "avatar",
+  "group": "数据展示",
+  "meta": {
+    "title": "Avatar",
+    "subtitle": "头像",
+    "description": "用来代表用户或事物，支持图片、图标或字符展示。",
+    "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*JJBSS5lBG4IAAAAAAAAAAAAADrJ8AQ/original"
+  },
+  "docUrl": "https://ant.design/components/avatar-cn",
+  "stats": {
+    "demosTotal": 10,
+    "demosVisible": 7,
+    "demosDebug": 3,
+    "files": 21
+  },
+  "demos": [
+    {
+      "id": "basic",
+      "file": "avatar/demo/basic.tsx",
+      "title": "基本",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "头像有三种尺寸，两种形状可选。"
+    },
+    {
+      "id": "type",
+      "file": "avatar/demo/type.tsx",
+      "title": "类型",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "支持三种类型：图片、Icon 以及字符，其中 Icon 和字符型可以自定义图标颜色及背景色。"
+    },
+    {
+      "id": "dynamic",
+      "file": "avatar/demo/dynamic.tsx",
+      "title": "自动调整字符大小",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "对于字符型的头像，当字符串较长时，字体大小可以根据头像宽度自动调整。也可使用 `gap` 来设置字符距离左右两侧边界单位像素。"
+    },
+    {
+      "id": "badge",
+      "file": "avatar/demo/badge.tsx",
+      "title": "带徽标的头像",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通常用于消息提示。"
+    },
+    {
+      "id": "group",
+      "file": "avatar/demo/group.tsx",
+      "title": "Avatar.Group",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "头像组合展现。"
+    },
+    {
+      "id": "max-count",
+      "file": "avatar/demo/max-count.tsx",
+      "title": "maxCount 包含溢出元素",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "使用 HOC 封装 `Avatar.Group`，添加 `overflowInFinal` 属性。开启后 `max.count` 表示总共显示的元素数量，会预留 1 个位置给溢出指示器。"
+    },
+    {
+      "id": "toggle-debug",
+      "file": "avatar/demo/toggle-debug.tsx",
+      "title": "隐藏情况下计算字符对齐",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "切换 Avatar 显示的时候，文本样式应该居中并正确调整字体大小。"
+    },
+    {
+      "id": "responsive",
+      "file": "avatar/demo/responsive.tsx",
+      "title": "响应式尺寸",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "头像大小可以根据屏幕大小自动调整。"
+    },
+    {
+      "id": "fallback",
+      "file": "avatar/demo/fallback.tsx",
+      "title": "图片不存在时",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "图片不存在时，如果 `src` 本身是个 ReactElement，会尝试回退到 `src`，否则尝试回退到 `icon`，最后回退到显示 `children`。"
+    },
+    {
+      "id": "component-token",
+      "file": "avatar/demo/component-token.tsx",
+      "title": "组件 Token",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "Component Token Debug."
+    }
+  ],
+  "files": {
+    "avatar/demo/badge.md": "f38ab22900d3271201831e7c7e45f4e262d039c2d34aae2255b78fb0b877c697",
+    "avatar/demo/badge.tsx": "322435b0b8a6465065b37cf3709b0c2743a4a25c6e0d8472bd1e1832ac9c16a2",
+    "avatar/demo/basic.md": "e6e47b277c015e0a252b79deb317d10f982d7b9e23bdff40f286132147862365",
+    "avatar/demo/basic.tsx": "7ab93436e06b8b4b5a7eb87a318960cc2f921bab5df73357315ad66fb8853c91",
+    "avatar/demo/component-token.md": "dfbad8c18a53b0712bc59c470e82c370e91a26a76f05434ddbe51c550dd21143",
+    "avatar/demo/component-token.tsx": "1719ba978d636684433c69bb034be60da7b530e5a45b6112a2db6e3893d7594a",
+    "avatar/demo/dynamic.md": "91accf393f597b01470597b4227ec5a81bc772af91172d5c261017982d6787ff",
+    "avatar/demo/dynamic.tsx": "02202eecd81c665f716d72a7ffb1a70bb55be85ef87afa864db3d85b593220af",
+    "avatar/demo/fallback.md": "8bcda5111943514fe70737a19a089cc8859cf23d27309e890595b170703c861d",
+    "avatar/demo/fallback.tsx": "07f013137815887c6f8fb6a2512dc5b13d65014556725a4dc31c500dcd056593",
+    "avatar/demo/group.md": "bbe5bdedf3f7a18c27ef55935292c7764f66e0cccd125d47debc6c9fba619c59",
+    "avatar/demo/group.tsx": "57052c1241da8d7e94d38b5c5b7b49420f211b1db3e5899d0dea13b405806588",
+    "avatar/demo/max-count.md": "971b4b233654b6e945060a4872cefdc9c05d97d804f48283f76fe3620ace0386",
+    "avatar/demo/max-count.tsx": "d818a7dc004384e64ca9a544e037e5c124c825406da7aa9cc317302c99816194",
+    "avatar/demo/responsive.md": "3d6b2d9eacd6aa31e9468a255d724901a215d6bd5840006b7522de55ca85ad16",
+    "avatar/demo/responsive.tsx": "cdc81fe96aaac67a7bef964272dec39b284ef2b337ccc0cf0a933577911c2e71",
+    "avatar/demo/toggle-debug.md": "ff19b93923435f1e6a50038c1735742934298afffb1b11ec28cd08722c7c0c84",
+    "avatar/demo/toggle-debug.tsx": "b6c46da15527287ee7316f46e393abd91c6cadf35db4e1743bdc3bb89e8fee1b",
+    "avatar/demo/type.md": "f954e5421b5cd324b9dcc2d4a986d67d724ce89add8dfa003dd9ae179e94a12d",
+    "avatar/demo/type.tsx": "e5dacb902f9bce35411ae1c618db2045025faf9edfb86fb93e24e31ef530083d",
+    "avatar/docs/index.zh-CN.md": "5f0a496c7a29dd15e4b56f974b94ca056996142a10b6dc2fd5fbedd38c66f92e"
+  }
+}

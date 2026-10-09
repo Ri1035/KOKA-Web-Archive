@@ -1,0 +1,203 @@
+{
+  "name": "collapse",
+  "group": "数据展示",
+  "meta": {
+    "title": "Collapse",
+    "subtitle": "折叠面板",
+    "description": "可以折叠/展开的内容区域。",
+    "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*B7HKR5OBe8gAAAAAAAAAAAAADrJ8AQ/original"
+  },
+  "docUrl": "https://ant.design/components/collapse-cn",
+  "stats": {
+    "demosTotal": 14,
+    "demosVisible": 12,
+    "demosDebug": 1,
+    "files": 28
+  },
+  "demos": [
+    {
+      "id": "basic",
+      "file": "collapse/demo/basic.tsx",
+      "title": "折叠面板",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "可以同时展开多个面板，这个例子默认展开了第一个。"
+    },
+    {
+      "id": "size",
+      "file": "collapse/demo/size.tsx",
+      "title": "面板尺寸",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "折叠面板有大、中、小三种尺寸。\n\n通过设置 `size` 为 `large` `small` 分别把折叠面板设为大、小尺寸。若不设置 `size`，则尺寸默认为中。"
+    },
+    {
+      "id": "accordion",
+      "file": "collapse/demo/accordion.tsx",
+      "title": "手风琴",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "手风琴模式，始终只有一个面板处在激活状态。"
+    },
+    {
+      "id": "mix",
+      "file": "collapse/demo/mix.tsx",
+      "title": "面板嵌套",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "嵌套折叠面板。"
+    },
+    {
+      "id": "borderless",
+      "file": "collapse/demo/borderless.tsx",
+      "title": "简洁风格",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "一套没有边框的简洁样式。"
+    },
+    {
+      "id": "custom",
+      "file": "collapse/demo/custom.tsx",
+      "title": "自定义面板",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "自定义各个面板的背景色、圆角、边距和图标。"
+    },
+    {
+      "id": "icon",
+      "file": "collapse/demo/icon.tsx",
+      "title": "面板图标",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "在面板标题中加入图标。第三方图标库（如 lucide、react-icons）渲染出的裸 `<svg>` 也会与标题文字垂直居中对齐。"
+    },
+    {
+      "id": "noarrow",
+      "file": "collapse/demo/noarrow.tsx",
+      "title": "隐藏箭头",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "你可以通过 `showArrow={false}` 隐藏 `CollapsePanel` 组件的箭头图标。"
+    },
+    {
+      "id": "extra",
+      "file": "collapse/demo/extra.tsx",
+      "title": "额外节点",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "自定义渲染每个面板右上角的内容。"
+    },
+    {
+      "id": "ghost",
+      "file": "collapse/demo/ghost.tsx",
+      "title": "幽灵折叠面板",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "将折叠面板的背景变成透明。"
+    },
+    {
+      "id": "collapsible",
+      "file": "collapse/demo/collapsible.tsx",
+      "title": "可折叠触发区域",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `collapsible` 属性，可以设置面板的可折叠触发区域。"
+    },
+    {
+      "id": "style-class",
+      "file": "collapse/demo/style-class.tsx",
+      "title": "自定义语义结构的样式和类",
+      "version": "6.0.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `classNames` 和 `styles` 传入对象/函数可以自定义 Collapse 的[语义化结构](#semantic-dom)样式。"
+    },
+    {
+      "id": "component-token",
+      "file": "collapse/demo/component-token.tsx",
+      "title": "组件 Token",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "Component Token Debug."
+    },
+    {
+      "id": "_semantic",
+      "file": "collapse/demo/_semantic.tsx",
+      "title": "",
+      "version": null,
+      "debug": false,
+      "simplify": true,
+      "rendered": true,
+      "visible": false,
+      "description": ""
+    }
+  ],
+  "files": {
+    "collapse/demo/_semantic.tsx": "38d46c45f8243b56c66130ab2736bfb8b14260e46cf454b534aef5bc7a4299cc",
+    "collapse/demo/accordion.md": "da652d497f3e830570279fd45b1ebb19f8978b6ee74c833bd36a98f51a2c5bdf",
+    "collapse/demo/accordion.tsx": "9e7ee13f75f88de8577605a501794e8db0ff3f502e43bf7300253a18ac40bfc6",
+    "collapse/demo/basic.md": "a6ddff9975e62335f75afdfa8bd42710770f851d535902ffce2eb2d5403b10b9",
+    "collapse/demo/basic.tsx": "30addb9f6aa854c243223878a7b5f3205ccbf7b305b3d60d9655682c8216200b",
+    "collapse/demo/borderless.md": "8cc576369d4b22622a89a7c5d3b57bae5adf96809e6a242efd2102461d73e957",
+    "collapse/demo/borderless.tsx": "462b25c133eb61f25f715b5dd99bcb6970f8cab0dd3303a6ab428d3fb393025b",
+    "collapse/demo/collapsible.md": "3844b68578b3ce694cd081697cd04775c04a37b83098a734fcf2ee736e34e341",
+    "collapse/demo/collapsible.tsx": "7de8e57307cc9af28e7b97d61bcfd568728ac2cab873a413d9dfefc82b9e846e",
+    "collapse/demo/component-token.md": "dfbad8c18a53b0712bc59c470e82c370e91a26a76f05434ddbe51c550dd21143",
+    "collapse/demo/component-token.tsx": "82cc94fdd65f6b47b980e26ef4ea682cd7d3d4b195f3fb5ed4f8f3048503e3b1",
+    "collapse/demo/custom.md": "d80886d2e3340a819f6ae7031cf8b975b072e49f244be026eed86b19e39bf2b2",
+    "collapse/demo/custom.tsx": "28a760fea747905d6381451ee14db3455a037cb5ba87b82af2a47fd16aede0d4",
+    "collapse/demo/extra.md": "5d167a7408321260e49f2d550bc063e88b123e4698a3034b92ebda7d050dfdb3",
+    "collapse/demo/extra.tsx": "b0ec2768355c87429ca9d762b2274319a1c49c31f122d49b91acde7f2ecbdd58",
+    "collapse/demo/ghost.md": "7fb5ea96cceb6c28c98772310bb6ddba66e39977340362d21f019c27b408fa4f",
+    "collapse/demo/ghost.tsx": "cd7127389084189e4d5332cd6fd53dc574a0702dc12df85a43a726b1fdeeb19f",
+    "collapse/demo/icon.md": "937da3ef6e976c17afe84ace7d04d3d21ffbb233a12b5e909527f3b387d36513",
+    "collapse/demo/icon.tsx": "9582bea89c4b2abfedbdbee8040eca8b5660a4d3502d8093e3647f1fb2fc8da8",
+    "collapse/demo/mix.md": "ea1f22bedff33c37e278bd3b9b2e5e6e670a6f30349376eb47b2135512391c51",
+    "collapse/demo/mix.tsx": "0eaf4d2fa2f937bad0f36b8ddcdad3df9fc322c9f65fc8e50ed88df8558a67ce",
+    "collapse/demo/noarrow.md": "cd51a95a4df82247df364da90379a501e020993143cc7be7b9d2e449fa7c8ff3",
+    "collapse/demo/noarrow.tsx": "e2963205070c4340ecf006611b2626d8cd4a89e0ba2d390ebac00d182f6c8aa2",
+    "collapse/demo/size.md": "6d8cb3814d34dd08a573d9a09a934e7861e501472fed4570e1756cc5ef957b94",
+    "collapse/demo/size.tsx": "813f987d0bbf1a3781fa8a9406349b19c23a6ee9cc1772c573433fc8ebd09027",
+    "collapse/demo/style-class.md": "99a757c28bb06a340f93ac0e5b4009af836ff2ad6d621e76bfddd5f1d747a8f4",
+    "collapse/demo/style-class.tsx": "01a17327c57b7b85f1e3a0d50b270f582b7e19882f81e3d7f67bbacaf822c068",
+    "collapse/docs/index.zh-CN.md": "77f45c0bb6d1d5f29056bc318a7a07783dc2ad1a8dc431c6e06fb14bbce96827"
+  }
+}

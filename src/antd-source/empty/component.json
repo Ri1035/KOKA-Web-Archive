@@ -1,0 +1,112 @@
+{
+  "name": "empty",
+  "group": "数据展示",
+  "meta": {
+    "title": "Empty",
+    "subtitle": "空状态",
+    "description": "空状态时的展示占位图。",
+    "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*ZdiZSLzEV0wAAAAAAAAAAAAADrJ8AQ/original"
+  },
+  "docUrl": "https://ant.design/components/empty-cn",
+  "stats": {
+    "demosTotal": 7,
+    "demosVisible": 6,
+    "demosDebug": 0,
+    "files": 14
+  },
+  "demos": [
+    {
+      "id": "basic",
+      "file": "empty/demo/basic.tsx",
+      "title": "基本",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "简单的展示。"
+    },
+    {
+      "id": "simple",
+      "file": "empty/demo/simple.tsx",
+      "title": "选择图片",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "可以通过设置 `image` 为 `Empty.PRESENTED_IMAGE_SIMPLE` 选择另一种风格的图片。"
+    },
+    {
+      "id": "customize",
+      "file": "empty/demo/customize.tsx",
+      "title": "自定义",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "自定义图片链接、图片大小、描述、附属内容。"
+    },
+    {
+      "id": "config-provider",
+      "file": "empty/demo/config-provider.tsx",
+      "title": "全局化配置",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "自定义全局组件的 Empty 样式。"
+    },
+    {
+      "id": "style-class",
+      "file": "empty/demo/style-class.tsx",
+      "title": "自定义语义结构的样式和类",
+      "version": "6.0.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `classNames` 和 `styles` 传入对象/函数可以自定义 Empty 的[语义化结构](#semantic-dom)样式。"
+    },
+    {
+      "id": "description",
+      "file": "empty/demo/description.tsx",
+      "title": "无描述",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "无描述展示。"
+    },
+    {
+      "id": "_semantic",
+      "file": "empty/demo/_semantic.tsx",
+      "title": "",
+      "version": null,
+      "debug": false,
+      "simplify": true,
+      "rendered": true,
+      "visible": false,
+      "description": ""
+    }
+  ],
+  "files": {
+    "empty/demo/_semantic.tsx": "cb9648631a1d42e03adb8ab8785e94b29229a358828ddbb1643fc1ae1231890f",
+    "empty/demo/basic.md": "eae1b90f8e98240858786258f87238b2ee678bdff303903ce098c1cf08ac45a6",
+    "empty/demo/basic.tsx": "60d353996a9e3d1b983565e00d8c12199467e5e4474b3185c1fea6d72bddc2d5",
+    "empty/demo/config-provider.md": "e7794258f936e650372b931e74bfc8b9dceed43b11b913bf968acff6497b99ef",
+    "empty/demo/config-provider.tsx": "5a2366e599f451f2d8f9b172647db55389d1e23887b955c1059b43cc2736e995",
+    "empty/demo/customize.md": "eb1d7b0b4dfcd46bf67828458d19b58b67e48b818f7121b8bc035fe6b7c2960b",
+    "empty/demo/customize.tsx": "8c536178702867ac4d55b2da53ae121aa4c2d98428ca0a8f7de520d448ba254f",
+    "empty/demo/description.md": "6c1c7e92300a6d03cf10a8b9c9e2c21bd0167ad76faa7df8e092caac7071bcf0",
+    "empty/demo/description.tsx": "a3d2b1c7ecb7ce31be8a275e802615ab76d03288c076d2365ee151cc2946ebf2",
+    "empty/demo/simple.md": "40996f9d90dd5687bb076967ff179e5724c13966692e2205450be1a63b8c0c1f",
+    "empty/demo/simple.tsx": "7779f4e05f49835fb1aaf328da6341e4e143d87ee40f6eadc3ffd55f3f97d2ac",
+    "empty/demo/style-class.md": "83e6f50e76e80d594867d6ebd0b3e2b9ec02c60047ad7e9aa45db5c0c9f3fd62",
+    "empty/demo/style-class.tsx": "6c6b8bf6527b3c8018bba66a514034e2ed193abc871a9a9618a228383e17140c",
+    "empty/docs/index.zh-CN.md": "590781978aecccac1fad35b7d262986dd32d7ac1ad562621a3142ab55c553607"
+  }
+}

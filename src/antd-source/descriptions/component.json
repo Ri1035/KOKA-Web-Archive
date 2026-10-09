@@ -1,0 +1,203 @@
+{
+  "name": "descriptions",
+  "group": "数据展示",
+  "meta": {
+    "title": "Descriptions",
+    "subtitle": "描述列表",
+    "description": "展示多个只读字段的组合。",
+    "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*fHdlTpif6XQAAAAAAAAAAAAADrJ8AQ/original"
+  },
+  "docUrl": "https://ant.design/components/descriptions-cn",
+  "stats": {
+    "demosTotal": 14,
+    "demosVisible": 8,
+    "demosDebug": 5,
+    "files": 28
+  },
+  "demos": [
+    {
+      "id": "basic",
+      "file": "descriptions/demo/basic.tsx",
+      "title": "基本",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "简单的展示。"
+    },
+    {
+      "id": "border",
+      "file": "descriptions/demo/border.tsx",
+      "title": "带边框的",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "带边框和背景颜色列表。"
+    },
+    {
+      "id": "text",
+      "file": "descriptions/demo/text.tsx",
+      "title": "复杂文本的情况",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "复杂文本的情况。"
+    },
+    {
+      "id": "padding",
+      "file": "descriptions/demo/padding.tsx",
+      "title": "间距",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "间距"
+    },
+    {
+      "id": "size",
+      "file": "descriptions/demo/size.tsx",
+      "title": "自定义尺寸",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "自定义尺寸，适应在各种容器中展示。"
+    },
+    {
+      "id": "responsive",
+      "file": "descriptions/demo/responsive.tsx",
+      "title": "响应式",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过响应式的配置可以实现在小屏幕设备上的完美呈现。"
+    },
+    {
+      "id": "vertical",
+      "file": "descriptions/demo/vertical.tsx",
+      "title": "垂直",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "垂直的列表。"
+    },
+    {
+      "id": "vertical-border",
+      "file": "descriptions/demo/vertical-border.tsx",
+      "title": "垂直带边框的",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "垂直带边框和背景颜色的列表。"
+    },
+    {
+      "id": "style",
+      "file": "descriptions/demo/style.tsx",
+      "title": "自定义 label & wrapper 样式",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "自定义 label & wrapper 样式"
+    },
+    {
+      "id": "style-class",
+      "file": "descriptions/demo/style-class.tsx",
+      "title": "自定义语义结构的样式和类",
+      "version": "6.0.0",
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `classNames` 和 `styles` 传入对象/函数可以自定义 Descriptions 的[语义化结构](#semantic-dom)样式。"
+    },
+    {
+      "id": "jsx",
+      "file": "descriptions/demo/jsx.tsx",
+      "title": "JSX demo",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "JSX 风格演示。"
+    },
+    {
+      "id": "component-token",
+      "file": "descriptions/demo/component-token.tsx",
+      "title": "组件 Token",
+      "version": null,
+      "debug": true,
+      "simplify": false,
+      "rendered": false,
+      "visible": false,
+      "description": "Component Token Debug."
+    },
+    {
+      "id": "block",
+      "file": "descriptions/demo/block.tsx",
+      "title": "整行",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "整行的展示。"
+    },
+    {
+      "id": "_semantic",
+      "file": "descriptions/demo/_semantic.tsx",
+      "title": "",
+      "version": null,
+      "debug": false,
+      "simplify": true,
+      "rendered": true,
+      "visible": false,
+      "description": ""
+    }
+  ],
+  "files": {
+    "descriptions/demo/_semantic.tsx": "7c663ceb262cc70eea531d6d29cd77baf311ffaee227dc640e4f77394903dbba",
+    "descriptions/demo/basic.md": "eae1b90f8e98240858786258f87238b2ee678bdff303903ce098c1cf08ac45a6",
+    "descriptions/demo/basic.tsx": "7b5a5d0fa1015c349e859811e79935b53fd639f0c119a6a3fad25e421eae18a1",
+    "descriptions/demo/block.md": "4296f1bb1a8a3934cd253fb5e5bcee5905c73d087077ddd6d218cbf4f9a040b1",
+    "descriptions/demo/block.tsx": "4533b3b1c7d6d020e8e90f2303f7315b9a088ddd55763d00674e4a821cf821b7",
+    "descriptions/demo/border.md": "bc28d6c2bfb5d1f9a899e3ac76880052719ed57ec1392d41af6d1c6819cbdc55",
+    "descriptions/demo/border.tsx": "68d16ca620bfde94161d2fc7b0d1f3c0d2ec3ede52b9c6ccdd6d36c4d591f2e7",
+    "descriptions/demo/component-token.md": "51d1296357852347d754e80bd627c5f4019a2c5384ae59f4862b78b391c76174",
+    "descriptions/demo/component-token.tsx": "c8817e17253d6b528cc2f37f7847c70d758a63a677fde50b5d34ec322996fb2c",
+    "descriptions/demo/jsx.md": "3483c5a5a4c39100443b325bfbe76d3953fce114463ea76a045c6ee1f5b20e99",
+    "descriptions/demo/jsx.tsx": "32a36d31da5d8cd6aaf6600bf3002e4bc28a8aea429bcf91db425f9c6c82e385",
+    "descriptions/demo/padding.md": "a344c54b8379711300a20dbffbd066ac7a280ba2c646e802447e12cb3cb1d853",
+    "descriptions/demo/padding.tsx": "32f97b25375cd0e7a9423d8cf0fc799718f9a29049c624ce55fcbde02eb58737",
+    "descriptions/demo/responsive.md": "746f80f82417fbc152ea26b564dbb1a9b2d26fbd771cccf3ef47711cae17d047",
+    "descriptions/demo/responsive.tsx": "3f656779b280ce70c5ffb5b9d843cb6842964d16e1af6e40085c2d278a24a0a6",
+    "descriptions/demo/size.md": "64c962096ab91874001c088a7949a51069a585a797335c1de49cd4ce4613717e",
+    "descriptions/demo/size.tsx": "43b3cc8de70b307e342dcc6f6ef29eafc9c2387643a6418e9737ec347ed220f5",
+    "descriptions/demo/style-class.md": "e8249364ba280226fd8e82184b7757141aa4d0374494a3943defae5d8127fdf3",
+    "descriptions/demo/style-class.tsx": "d6bf8b74ae0da28c1d3bfe7b8a721e67eec62ea8340e84c886214e1e3ebd3074",
+    "descriptions/demo/style.md": "ba87a087ebe79ecdc27823821bb8aee312a75c01e7e4530c758edd8b3af9ff0a",
+    "descriptions/demo/style.tsx": "29ed3a75c96b0c1f6046c38aea5f6c5cba99fcbe7a1b0a521678caf59b01f181",
+    "descriptions/demo/text.md": "a0a075db12b6586b74710f9f899b1a40f793d6f38d97ca64bd5176b6bb7a99f9",
+    "descriptions/demo/text.tsx": "ebeaae4e8edc3edb870915f8caa83d3f80fc703b8a3accfbff4be9d91cc98dd2",
+    "descriptions/demo/vertical-border.md": "900f44e0e0d9d39a860f4f7b70fa7eaa1b886333eb8758335946ec981416a563",
+    "descriptions/demo/vertical-border.tsx": "e19ffe609f6c06099bd3b0cab7fdfede756af7e798abdb5032403bc4e9f66127",
+    "descriptions/demo/vertical.md": "63d4b42dc1c57fb36865bd7bc033a935ace2a747d4f42ef60d8b2b8559b349b2",
+    "descriptions/demo/vertical.tsx": "0c6eb8c54691ed8cdf96e2cee9fbdbcadecda685be2cff581b5869b816d43eb5",
+    "descriptions/docs/index.zh-CN.md": "dfb89727afdae76dd1690a4a25be852b3517f10bf289873365b9c8b4d61e55dc"
+  }
+}
