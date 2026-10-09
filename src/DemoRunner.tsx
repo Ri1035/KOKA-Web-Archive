@@ -1,4 +1,5 @@
 import React, { Suspense } from 'react';
+import { DemoErrorBoundary } from './DemoErrorBoundary';
 
 const BASE = './antd-source';
 
@@ -28,7 +29,9 @@ export function DemoRunner({ file }: { file: string }) {
   if (!Comp) return null;
   return (
     <Suspense fallback={<div className="demo-loading">加载中…</div>}>
-      <Comp />
+      <DemoErrorBoundary>
+        <Comp />
+      </DemoErrorBoundary>
     </Suspense>
   );
 }

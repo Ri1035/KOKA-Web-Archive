@@ -14,6 +14,8 @@ export interface SemanticPreviewInjectionProps {
   prefixCls?: string;
   className?: string;
   style?: React.CSSProperties;
+  /** antd 6 语义化 classNames 映射（root/item/...） */
+  classNames?: Record<string, string>;
 }
 
 interface Props {
