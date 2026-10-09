@@ -14,3 +14,5 @@
 [2026-10-09T18:14:53+0800] v1.4 perf: demo source switched to on-demand (?raw) lazy load; manualChunks for react/dnd/icons; main chunk 660kB -> 275kB, size warning cleared
 [2026-10-09T18:14:53+0800] v1.4 build PASS zero warnings; deps added @dnd-kit/sortable react-sticky-box; SemanticPreview exports SemanticPreviewInjectionProps + itemsAPI
 [2026-10-09T18:14:53+0800] v1.4 verify: anchor9/breadcrumb8/dropdown17/menu11/pagination13/steps13/tabs16, ph0 empty0 console clean; async view-source 556 chars; cumulative 18 comp / 193 visible
+[2026-10-09T18:23:42+0800] v1.5 build PASS zero warnings; deps @ant-design/colors clsx runes2; shim SelectSemanticTemplate added, SemanticPreview props index signature
+[2026-10-09T18:23:42+0800] v1.5 verify all9: auto-complete10/checkbox7/color-picker14/input18/input-number14/radio11/rate8/slider14/switch6, ph0 empty0 console clean; cumulative 27 comp / 295 visible / 827 files

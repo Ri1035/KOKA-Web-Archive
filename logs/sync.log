@@ -8,3 +8,5 @@
 [2026-10-09T10:02:43.141Z] sync ok commit=699e5b8b1a6a components=18 demos=265 visible=193 files=530 names=[button,float-button,icon,typography,divider,flex,grid,layout,masonry,space,splitter,anchor,breadcrumb,dropdown,menu,pagination,steps,tabs]
 [2026-10-09T10:02:52.306Z] enable requested: anchor, breadcrumb, dropdown, menu, pagination, steps, tabs
 [2026-10-09T10:03:09.668Z] sync ok commit=699e5b8b1a6a components=18 demos=265 visible=193 files=530 names=[button,float-button,icon,typography,divider,flex,grid,layout,masonry,space,splitter,anchor,breadcrumb,dropdown,menu,pagination,steps,tabs]
+[2026-10-09T10:16:49.758Z] enable requested: auto-complete, checkbox, color-picker, input, input-number, radio, rate, slider, switch
+[2026-10-09T10:17:16.525Z] sync ok commit=699e5b8b1a6a components=27 demos=415 visible=295 files=827 names=[button,float-button,icon,typography,divider,flex,grid,layout,masonry,space,splitter,anchor,breadcrumb,dropdown,menu,pagination,steps,tabs,auto-complete,checkbox,color-picker,input,input-number,radio,rate,slider,switch]

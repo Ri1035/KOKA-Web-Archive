@@ -2,6 +2,19 @@
 
 版本号采用 `v主.次`、逢 10 进 1（见 AGENTS.md）。
 
+## v1.5 — 2026-10-09（数据录入·上）
+
+### 新增
+- 收录数据录入组前 9 个组件：AutoComplete、Checkbox、ColorPicker、Input、InputNumber、Radio、Rate、Slider、Switch
+- 新增第三方依赖 `@ant-design/colors`、`clsx`、`runes2`
+- 新增 shim `SelectSemanticTemplate`（Select 类语义演示）；`SemanticPreview` Props 增加索引签名，兼容各组件语义演示的扩展开关
+
+### 收录统计
+- 组件累计 27 个；新增常规演示 102 个，累计可交互演示 295 个、溯源文件 827 个
+
+### 验证
+- 构建零警告；9 个组件详情页逐一实测全部渲染、0 占位、0 空预览、控制台干净
+
 ## v1.4 — 2026-10-09（导航）
 
 ### 新增
