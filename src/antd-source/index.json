@@ -3,14 +3,14 @@
     "repo": "https://github.com/ant-design/ant-design",
     "docBase": "https://ant.design/components",
     "commit": "699e5b8b1a6a811e35f0cc1426c7f593b1f51a2a",
-    "syncedAt": "2026-10-09T09:33:18.919Z",
+    "syncedAt": "2026-10-09T09:48:04.608Z",
     "license": "MIT"
   },
   "stats": {
-    "components": 1,
-    "demosTotal": 23,
-    "demosVisible": 16,
-    "files": 47
+    "components": 4,
+    "demosTotal": 61,
+    "demosVisible": 45,
+    "files": 123
   },
   "components": [
     {
@@ -25,6 +25,45 @@
       "docUrl": "https://ant.design/components/button-cn",
       "demosTotal": 23,
       "demosVisible": 16
+    },
+    {
+      "name": "float-button",
+      "group": "通用",
+      "batch": 1,
+      "version": "v1.2",
+      "title": "FloatButton",
+      "subtitle": "悬浮按钮",
+      "description": "悬浮于页面上方的按钮。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*tXAoQqyr-ioAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/float-button-cn",
+      "demosTotal": 18,
+      "demosVisible": 14
+    },
+    {
+      "name": "icon",
+      "group": "通用",
+      "batch": 1,
+      "version": "v1.2",
+      "title": "Icon",
+      "subtitle": "图标",
+      "description": "语义化的矢量图形。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*PdAYS7anRpoAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/icon-cn",
+      "demosTotal": 5,
+      "demosVisible": 5
+    },
+    {
+      "name": "typography",
+      "group": "通用",
+      "batch": 1,
+      "version": "v1.2",
+      "title": "Typography",
+      "subtitle": "排版",
+      "description": "文本的基本格式。",
+      "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*MLt3R6m9huoAAAAAAAAAAAAADrJ8AQ/original",
+      "docUrl": "https://ant.design/components/typography-cn",
+      "demosTotal": 15,
+      "demosVisible": 10
     }
   ]
 }

@@ -1,0 +1,87 @@
+{
+  "name": "icon",
+  "group": "通用",
+  "meta": {
+    "title": "Icon",
+    "subtitle": "图标",
+    "description": "语义化的矢量图形。",
+    "cover": "https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*PdAYS7anRpoAAAAAAAAAAAAADrJ8AQ/original"
+  },
+  "docUrl": "https://ant.design/components/icon-cn",
+  "stats": {
+    "demosTotal": 5,
+    "demosVisible": 5,
+    "demosDebug": 0,
+    "files": 11
+  },
+  "demos": [
+    {
+      "id": "basic",
+      "file": "icon/demo/basic.tsx",
+      "title": "基本用法",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "通过 `@ant-design/icons` 引用 Icon 组件，不同主题的 Icon 组件名为图标名加主题做为后缀，也可以通过设置 `spin` 属性来实现动画旋转效果。"
+    },
+    {
+      "id": "two-tone",
+      "file": "icon/demo/two-tone.tsx",
+      "title": "多色图标",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "双色图标可以通过 `twoToneColor` 属性设置主题色。"
+    },
+    {
+      "id": "custom",
+      "file": "icon/demo/custom.tsx",
+      "title": "自定义图标",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "利用 `Icon` 组件封装一个可复用的自定义图标。可以通过 `component` 属性传入一个组件来渲染最终的图标，以满足特定的需求。"
+    },
+    {
+      "id": "iconfont",
+      "file": "icon/demo/iconfont.tsx",
+      "title": "使用 iconfont.cn",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "对于使用 [iconfont.cn](https://iconfont.cn/) 的用户，通过设置 `createFromIconfontCN` 方法参数对象中的 `scriptUrl` 字段， 即可轻松地使用已有项目中的图标。"
+    },
+    {
+      "id": "scriptUrl",
+      "file": "icon/demo/scriptUrl.tsx",
+      "title": "使用 iconfont.cn 的多个资源",
+      "version": null,
+      "debug": false,
+      "simplify": false,
+      "rendered": true,
+      "visible": true,
+      "description": "`@ant-design/icons@4.1.0` 以后，`scriptUrl` 可引用多个资源，用户可灵活的管理 [iconfont.cn](https://iconfont.cn/) 图标。如果资源的图标出现重名，会按照数组顺序进行覆盖。"
+    }
+  ],
+  "files": {
+    "icon/demo/basic.md": "08cd128e46805c3459028d1f9f3b28229dff5649ecf5b7c025ff1b7c0f0c3041",
+    "icon/demo/basic.tsx": "2dfb18c57b8f9c1fe710114a9c83c91cbeadbd8e65382676a09a389a2f4e3790",
+    "icon/demo/custom.md": "8157c1a2eb29c5c01daaf54799ca2bbbd03ea3a8154703a54f3ce6d323b64413",
+    "icon/demo/custom.tsx": "dda6c4475d91be3011eceb1e4976839ac7d223f461f030b80e7b3a4c9ab9e066",
+    "icon/demo/iconfont.md": "5c5c7c8085b9eecc2d5a461e6d06363e0a3def05bcc0564c3192ebbde06450bd",
+    "icon/demo/iconfont.tsx": "a001e6889bc9b17d988844faf5731c66a712725d13cd89bda608dc563054355a",
+    "icon/demo/scriptUrl.md": "9bec5282b236f0e06bcd0c9fbb5d7c7b046e527f31131d6004d1d005cefcaa1a",
+    "icon/demo/scriptUrl.tsx": "c2d3f7865a97ceac3079556fd1c8be03cdd61d4e1e59c3516b32fd3bcb2ac817",
+    "icon/demo/two-tone.md": "289e0dccb62ef10140b5193910de3da191692bfbd6df3ca5c4a366f8a363ca2d",
+    "icon/demo/two-tone.tsx": "b7c4a9ebf2515c958a1ff4275c641544dbebed20bd2a974791763d82ffe7ba6c",
+    "icon/docs/index.zh-CN.md": "cb65d12bb20b2059e460ba4ff28f9dedc39040ae62296a63c213540e8297e3c1"
+  }
+}

@@ -11,21 +11,21 @@
     "group": "通用",
     "batch": 1,
     "version": "v1.2",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "icon",
     "group": "通用",
     "batch": 1,
     "version": "v1.2",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "typography",
     "group": "通用",
     "batch": 1,
     "version": "v1.2",
-    "enabled": false
+    "enabled": true
   },
   {
     "name": "divider",
