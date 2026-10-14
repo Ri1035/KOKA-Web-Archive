@@ -127,6 +127,7 @@ export function createHUD(opt = {}) {
   start.setAttribute('aria-label', '开始或暂停');
   start.innerHTML = `
     <div class="game-start__card">
+      <img class="game-start__logo" src="./favicon-192.png" alt="" width="72" height="72" />
       <div class="game-start__title">田园小景 · 采集之旅</div>
       <div class="game-start__sub">接单 → 采集 → 送回木屋门口的木箱</div>
       <div class="game-start__keys">

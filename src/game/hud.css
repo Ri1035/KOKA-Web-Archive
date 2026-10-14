@@ -488,6 +488,22 @@ body.night .game-hud__chip.is-done { color: #a8e0aa; }
 }
 .game-start.is-on .game-start__card { transform: translateY(0) scale(1); }
 
+.game-start__logo {
+  display: block;
+  width: 72px; height: 72px;
+  margin: 0 auto var(--sp-2);
+  border-radius: var(--r-md);
+  background: linear-gradient(150deg, #fdf6e6, #f3e3c8);
+  border: 2px solid rgba(176, 135, 108, 0.35);
+  box-shadow: var(--sh-2);
+  object-fit: cover;
+  animation: logoIn 0.5s var(--ease-out) backwards;
+}
+@keyframes logoIn {
+  from { opacity: 0; transform: scale(0.72) rotate(-8deg); }
+  to   { opacity: 1; transform: scale(1) rotate(0); }
+}
+
 .game-start__title {
   font-size: 24px;
   font-weight: 800;
@@ -831,6 +847,7 @@ body.night .game-hud__chip.is-done { color: #a8e0aa; }
     padding: 3px 3px 3px var(--sp-2);
   }
   .game-start__card { padding: var(--sp-5) var(--sp-4) var(--sp-4); }
+  .game-start__logo { width: 56px; height: 56px; margin-bottom: var(--sp-1); }
   .game-start__title { font-size: 20px; }
   .game-start__keys { font-size: 12px; gap: 6px var(--sp-2); }
   .game-settle__card { padding: var(--sp-5) var(--sp-4) var(--sp-4); }

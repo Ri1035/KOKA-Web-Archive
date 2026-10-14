@@ -5,8 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#dff0fa" />
   <meta name="description" content="Three.js 实时 3D 田园场景：三渲二橡皮手绘风，拖动时间滑块体验昼夜变化。" />
+
+  <!-- Open Graph / 社交卡片 -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="田园小景 · 昼夜时间调节" />
+  <meta property="og:description" content="三渲二实时 3D 田园采集游戏：四季轮转、NPC 订单、母鸡养殖。" />
+  <meta property="og:image" content="./icon-512.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+
   <title>田园小景 · 昼夜时间调节</title>
-  <link rel="icon" href="./favicon.svg" />
+
+  <!--
+    站点图标「小豆子」：戴草帽的卡通角色，与 orders.js 里的客户 child 对应。
+    SVG 为主源，各尺寸 PNG 由 `npm run icon` 从它导出，不要单独手改 PNG。
+  -->
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="./favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="icon" href="./favicon-192.png" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" sizes="180x180" />
+  <link rel="manifest" href="./manifest.webmanifest" />
   <style>
     /* ==========================================================================
      * 页面骨架：铺满视口 + 加载层
@@ -80,14 +97,20 @@
       text-align: center;
     }
     .ld-brand__mark {
-      width: 46px; height: 46px;
-      border-radius: 14px;
-      background: linear-gradient(150deg, #a8d494, #6f9e5c);
-      box-shadow: 0 6px 16px rgba(111, 158, 92, 0.32), inset 0 1px 0 rgba(255,255,255,0.5);
+      width: 54px; height: 54px;
+      border-radius: 16px;
+      background: linear-gradient(150deg, #fdf6e6, #f3e3c8);
+      box-shadow: 0 6px 16px rgba(140, 110, 70, 0.22), inset 0 1px 0 rgba(255,255,255,0.7);
       display: grid;
       place-items: center;
-      font-size: 22px;
+      overflow: hidden;
       animation: ldFloat 2.6s ease-in-out infinite;
+    }
+    /* 站点图标「小豆子」：用 192 PNG 而非内联 86KB SVG，首屏 HTML 体积可控 */
+    .ld-brand__mark img {
+      width: 100%; height: 100%;
+      display: block;
+      object-fit: cover;
     }
     @keyframes ldFloat {
       0%, 100% { transform: translateY(0) rotate(-3deg); }
@@ -211,7 +234,7 @@
 
   <div id="loading" role="status" aria-live="polite">
     <div class="ld-brand">
-      <div class="ld-brand__mark" aria-hidden="true">🌱</div>
+      <div class="ld-brand__mark"><img src="./favicon-192.png" alt="" width="54" height="54"></div>
       <div class="ld-brand__title">田园小景</div>
       <div class="ld-brand__sub">PASTORAL SCENE</div>
     </div>

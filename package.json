@@ -16,7 +16,9 @@
     "verify": "npm run build && npm run check:gltf && node .devtools/visual-regress.cjs",
     "test:visual": "node .devtools/visual-regress.cjs",
     "test:visual:update": "node .devtools/visual-regress.cjs --update",
-    "test:visual:ci": "node .devtools/visual-regress.cjs --ci"
+    "test:visual:ci": "node .devtools/visual-regress.cjs --ci",
+    "icon": "node .devtools/icon-export.cjs public/favicon.svg public",
+    "icon:preview": "node .devtools/icon-preview.cjs"
   },
   "dependencies": {
     "three": "^0.169.0"
