@@ -1,14 +1,14 @@
 {
   "name": "vibeshowcase",
-  "version": "2.1.0",
-  "generatedAt": "2026-10-14T03:08:45.632Z",
+  "version": "2.2.0",
+  "generatedAt": "2026-10-14T03:17:39.900Z",
   "changelog": [
     "## 变更",
-    "**首页重构**：首页只保留 Hero、统计条与搜索框，作品卡片全部移到独立列表页 `works.html` 分页展示",
-    "**性能优化**：预览弹窗改为二次确认加载 iframe（不自动加载重型站点，明显缓解卡顿）",
-    "**多端适配**：新增平板/手机/超小屏断点、Safe Area、触屏 active 反馈、降级动效",
-    "**防爬保护**：`robots.txt` + `_headers`（X-Robots-Tag: noindex）+ 页面 noindex meta，阻止搜索引擎收录",
-    "**简化开发者主页**：移除\"版本记录/变更\"与\"运行日志\"区块（日志只保留在 GitHub 仓库）"
+    "**整站换肤 · KOKA 奶油糖果主题（默认）**：奶油底色 + 糖果色系 + 巧克力棕文字 + 大圆角，风格复用自 Ri1035/koka-family-website",
+    "**素材复用**：KOKA 家族 8 位成员公仔 SVG（`assets/koka-family.json`）与品牌图标（`assets/koka-logo.svg`，站点头像/favicon）",
+    "**Hero 发光登场**：KOKA 公仔 + 渐变光晕 + 漂浮糖果粒子 + 顶部糖果渐变进度发丝线",
+    "**可读性优先**：主按钮采用糖果粉底 + 巧克力深字（对比度优于白字粉底）",
+    "旧「趣味插画」主题保留，可随时切回；尊重系统\"减少动态效果\"设置"
   ],
   "recentLogs": [
     {

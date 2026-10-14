@@ -9,6 +9,12 @@
 
 const THEMES = [
   {
+    id: "koka",
+    label: "KOKA 奶油糖果",
+    desc: "KOKA 家族 · 奶油底糖果色 + Q弹动效",
+    file: "styles/themes/koka.css",
+  },
+  {
     id: "playful",
     label: "趣味插画",
     desc: "活泼角色 + 鲜明配色 + 圆润造型",

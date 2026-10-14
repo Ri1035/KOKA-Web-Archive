@@ -557,6 +557,22 @@
     // renderGrid 里已处理编辑按钮
   }
 
+  /* ---------- KOKA 吉祥物（素材复用自 koka-family-website） ---------- */
+  let kokaData = null;
+  async function loadKoka() {
+    if (kokaData) return kokaData;
+    kokaData = await fetch("assets/koka-family.json").then((r) => r.json());
+    return kokaData;
+  }
+  async function renderMascot(el, member) {
+    if (!el) return;
+    try {
+      const d = (await loadKoka())[member];
+      if (!d) return;
+      el.innerHTML = `<svg viewBox="${d.viewBox}" role="img" aria-label="${d.name}">${d.paths.map((p) => `<path d="${p}" fill="currentColor"/>`).join("")}</svg>`;
+    } catch { /* 素材加载失败时静默降级，不影响功能 */ }
+  }
+
   /* ---------- 版本号显示（读 build 生成的 version.json） ---------- */
   function bindVersion() {
     const chip = $("#version-chip");
@@ -580,6 +596,7 @@
     bindSearch();
     bindWorksPanel();
     bindVersion();
+    renderMascot($("#hero-mascot"), "koka");
     // 单页结构：网格/预览/管理控件都在首页 DOM 中
     if (hasGrid) {
       bindPreview();

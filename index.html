@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="playful">
+<html lang="zh-CN" data-theme="koka">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>作品集 · Vibecoding 创意工坊</title>
   <meta name="description" content="我的 vibecoding web 应用作品集：汇聚 GitHub 仓库与 Cloudflare 部署的一站式预览站。" />
   <meta name="robots" content="noindex, nofollow" />
-  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
-  <link rel="apple-touch-icon" href="assets/logo.svg" />
+  <link rel="icon" type="image/svg+xml" href="assets/koka-logo.svg" />
+  <link rel="apple-touch-icon" href="assets/koka-logo.svg" />
 
   <!-- 设计令牌（风格接口） -->
   <link rel="stylesheet" href="styles/tokens.css" />
   <!-- 主题文件（切换风格时由 themeManager 动态加载覆盖） -->
-  <link rel="stylesheet" href="styles/themes/playful.css" data-theme-file />
+  <link rel="stylesheet" href="styles/themes/koka.css" data-theme-file />
   <!-- 组件主样式 -->
   <link rel="stylesheet" href="styles/main.css" />
 </head>
@@ -22,7 +22,7 @@
   <header class="header">
     <div class="container header-inner">
       <a class="brand" href="#">
-        <img class="logo" src="assets/logo.svg" alt="vibecoding 创意工坊 logo" />
+        <img class="logo" src="assets/koka-logo.svg" alt="vibecoding 创意工坊 logo" />
         <span>vibecoding 创意工坊</span>
       </a>
       <div class="header-actions">
@@ -51,23 +51,10 @@
 
   <!-- Hero -->
   <section class="hero">
+    <div class="candy-field" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
     <div class="container">
-      <div class="hero-mascot" aria-hidden="true">
-        <svg viewBox="0 0 120 120">
-          <ellipse cx="60" cy="106" rx="30" ry="7" fill="rgba(0,0,0,.08)"/>
-          <ellipse cx="60" cy="70" rx="34" ry="32" fill="var(--mascot-body)"/>
-          <path d="M60 48 a26 26 0 0 1 26 22 l11 -8 c-1 -8 -5 -14 -11 -18 z" fill="var(--mascot-body)"/>
-          <path d="M60 48 a26 26 0 0 0 -26 22 l-11 -8 c1 -8 5 -14 11 -18 z" fill="var(--mascot-body)"/>
-          <path d="M60 38 c-4 0 -7 2 -8 5 c1 3 5 5 8 5 c3 0 7 -2 8 -5 c-1 -3 -4 -5 -8 -5 z" fill="var(--mascot-accent)"/>
-          <circle cx="47" cy="70" r="5" fill="var(--mascot-eye)"/>
-          <circle cx="73" cy="70" r="5" fill="var(--mascot-eye)"/>
-          <circle cx="49" cy="66" r="1.6" fill="#fff"/>
-          <circle cx="75" cy="66" r="1.6" fill="#fff"/>
-          <circle cx="60" cy="82" r="7" fill="var(--mascot-cheek)" opacity=".6"/>
-          <path d="M53 88 q7 6 14 0" stroke="var(--mascot-eye)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <circle cx="60" cy="96" r="4.5" fill="var(--mascot-body)" stroke="var(--mascot-body)"/>
-        </svg>
-      </div>
+      <!-- KOKA 公仔（app.js 渲染 assets/koka-family.json 素材） -->
+      <div class="hero-mascot" id="hero-mascot" aria-hidden="true"></div>
       <h1 class="hero-title">汇聚我的 <em>vibecoding</em> 作品</h1>
       <p class="hero-sub">
         一个站点预览所有 Web 应用，统一浏览 GitHub 源码与 Cloudflare 在线部署。
@@ -98,7 +85,7 @@
   <!-- 页脚 -->
   <footer class="footer">
     <div class="container">
-      Made with 趣味插画主题 · 数据由 D1 API 提供（含 GitHub + Cloudflare 聚合）
+      Made with 🍬 KOKA 奶油糖果主题（素材复用自 koka-family-website） · 数据由 D1 API 提供（含 GitHub + Cloudflare 聚合）
     </div>
   </footer>
 
