@@ -254,6 +254,7 @@ img {
   place-items: center;
   overflow: hidden;
   border: 1px solid var(--color-border);
+  position: relative;
 }
 .thumb-glyph {
   display: inline-grid;
@@ -262,6 +263,15 @@ img {
 .card-thumb svg {
   width: 44px;
   height: 44px;
+}
+/* 站点真实图标（静态资源，加载失败回退通用图标） */
+.thumb-img {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
 }
 
 /* ---------- 徽章 ---------- */

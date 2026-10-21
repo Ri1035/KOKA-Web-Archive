@@ -148,9 +148,11 @@
   function projectCard(p) {
     const url = previewUrl(p);
     const deployed = p.status === "deployed";
-    const thumb = deployed
-      ? `<span class="thumb-glyph" style="color:var(--color-primary)">${webIcon}</span>`
-      : `<span class="thumb-glyph" style="color:var(--color-accent)">${gitIconBig}</span>`;
+    const glyph = deployed ? webIcon : gitIconBig;
+    const glyphColor = deployed ? "var(--color-primary)" : "var(--color-accent)";
+    // 已部署站点：优先用静态化的真实站点图标（assets/icons/），加载失败回退通用图标
+    const icon = iconManifest[repoKey(p)];
+    const thumb = `<span class="thumb-glyph" ${icon ? "hidden" : ""} style="color:${glyphColor}">${glyph}</span>${icon ? `<img class="thumb-img" src="${escapeAttr(icon)}" alt="" loading="lazy" onerror="this.previousElementSibling.hidden=false;this.remove()">` : ""}`;
     const tags = (p.tags || []).slice(0, 3).map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join("");
     return `
       <article class="card" data-id="${escapeAttr(p.id || "")}" data-status="${p.status}" data-openurl="${escapeAttr(url)}">
@@ -573,6 +575,18 @@
     } catch { /* 素材加载失败时静默降级，不影响功能 */ }
   }
 
+  /* ---------- 站点图标清单（scripts/favicons.mjs 生成的静态资源） ---------- */
+  let iconManifest = {};
+  async function loadIcons() {
+    try {
+      iconManifest = await fetch("assets/icons/manifest.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {}));
+    } catch { iconManifest = {}; }
+  }
+  function repoKey(p) {
+    const m = /github\.com\/[^/]+\/([^/]+?)(\.git)?$/i.exec(p.repo || p.gh_url || "");
+    return m ? m[1] : "";
+  }
+
   /* ---------- 版本号显示（读 build 生成的 version.json） ---------- */
   function bindVersion() {
     const chip = $("#version-chip");
@@ -603,7 +617,8 @@
       bindPagination();
       bindAdmin();
     }
-    loadProjects(1);
+    // 先取站点图标清单再渲染网格（失败也会兜底渲染）
+    loadIcons().finally(() => loadProjects(1));
     // 若带 ?q= 链接则自动打开作品浮层
     if (new URLSearchParams(location.search).get("q") && $("#grid")) openWorks();
   });

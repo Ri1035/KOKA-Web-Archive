@@ -2,6 +2,13 @@
 
 本项目采用语义化版本（SemVer）。
 
+## [2.3.0] - 2026-10-21
+### 新增
+- **站点图标静态化**：`scripts/favicons.mjs` 抓取每个已部署站点的真实 favicon（HTML 解析 link 图标 → 魔数校验拒绝伪图片 → Google s2 兜底 → 糖果色首字头像最终兜底），存为 `assets/icons/` 静态资源 + `manifest.json`
+- **卡片真实图标**：作品卡片优先显示各站点真实图标，加载失败自动回退通用 SVG 图标
+- **一键同步集成**：`refresh.mjs` 现在依次执行 detect → build → favicons
+- 收录新仓库：koka-paper-pipeline、WordFloat（36 条：22 部署 / 14 源码）
+
 ## [2.2.0] - 2026-10-14
 ### 变更
 - **整站换肤 · KOKA 奶油糖果主题（默认）**：奶油底色 + 糖果色系 + 巧克力棕文字 + 大圆角，风格复用自 Ri1035/koka-family-website

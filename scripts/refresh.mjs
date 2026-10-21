@@ -133,11 +133,13 @@ async function main() {
   writeFileSync(ENTRIES, JSON.stringify({ ...raw, projects: entries }, null, 2) + "\n", "utf8");
   console.log(`\nentries.json：共 ${entries.length} 条（新增 ${added}，补 cfUrl ${cfFilled}）`);
 
-  // 依次执行 detect + build
+  // 依次执行 detect + build + favicons
   console.log("\n== detect（探活生成 projects.json） ==");
   execSync("node scripts/detect.mjs", { cwd: ROOT, stdio: "inherit" });
   console.log("\n== build（生成 version.json） ==");
   execSync("node scripts/build.mjs", { cwd: ROOT, stdio: "inherit" });
+  console.log("\n== favicons（站点图标静态化） ==");
+  execSync("node scripts/favicons.mjs", { cwd: ROOT, stdio: "inherit" });
   console.log("\n== refresh 完成 ==");
   console.log("后续手动步骤：git add/commit/push → npx wrangler pages deploy . --project-name vibeshowcase");
 }
