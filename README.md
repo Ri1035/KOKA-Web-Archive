@@ -61,3 +61,18 @@ npx wrangler pages dev # 本地模拟 Cloudflare 环境
 | --- | --- |
 | 2026-10-05 | README 精简为项目介绍，补充 topics 标签 |
 | 2026-10-05 | README 美化丰富：补充在线体验与参考来源，完善使用说明 |
+
+## 孤儿分支索引
+
+以下分支与本仓库 `main` **无共同祖先**（unrelated histories），项目文件位于分支根目录，历史按原样保留。完整记录见 [MERGE-REPORT.md](MERGE-REPORT.md)。
+
+| 分支 | 来源仓库 | 技术栈 | 验证结果 |
+|---|---|---|---|
+| `orphan/tag-pricing-calculator-vpro` | tag-pricing-calculator-vpro | 纯静态 HTML/CSS/JS | 通过（静态 200） |
+| `orphan/tag-pricing-calculator` | tag-pricing-calculator | 纯静态 HTML/CSS/JS | 通过（静态 200） |
+| `orphan/pdd-workbench` | pdd-workbench | 纯前端原型 HTML/CSS/JS | 通过（静态 200，入口 `app/index.html`） |
+| `orphan/pdd-sku-monitor` | pdd-sku-monitor | Python + 静态前端 | 通过（静态 200，入口 `static/index.html`） |
+
+```bash
+git fetch origin && git checkout orphan/tag-pricing-calculator
+```
