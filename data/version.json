@@ -1,24 +1,23 @@
 {
   "name": "vibeshowcase",
-  "version": "2.3.0",
-  "generatedAt": "2026-10-21T02:11:20.789Z",
+  "version": "2.4.0",
+  "generatedAt": "2026-11-05T02:24:51.976Z",
   "changelog": [
     "## 新增",
-    "**站点图标静态化**：`scripts/favicons.mjs` 抓取每个已部署站点的真实 favicon（HTML 解析 link 图标 → 魔数校验拒绝伪图片 → Google s2 兜底 → 糖果色首字头像最终兜底），存为 `assets/icons/` 静态资源 + `manifest.json`",
-    "**卡片真实图标**：作品卡片优先显示各站点真实图标，加载失败自动回退通用 SVG 图标",
-    "**一键同步集成**：`refresh.mjs` 现在依次执行 detect → build → favicons",
-    "收录新仓库：koka-paper-pipeline、WordFloat（36 条：22 部署 / 14 源码）"
+    "**Gitee 数据源**：`scripts/gitee.mjs` 拉取 Gitee 公开项目（令牌只读环境变量 `GITEE_TOKEN`，不落盘），合并进 entries；`refresh.mjs` 自动串联",
+    "**来源分组展示**：作品网格按 GitHub / Gitee 分组并显示条数，新增「全部来源 / GitHub / Gitee」来源筛选",
+    "**Gitee 标识**：Gitee 卡片使用 Gitee 品牌图标、来源徽章与「前往 Gitee」直达按钮；私有仓库标注「私有」徽章",
+    "收录 Gitee 的 9 个公开项目（KOKA-MKEditor、koka-rolls、ModelLite、RiNote、CDzip、webico-skills、chaldea-splash 等）",
+    "## 变更",
+    "**GitHub 条目对齐真实状态**：移除 19 个已删除仓库，补上 Playtest、caj2pdf、koka-eraser，共 20 条（15 公开 + 5 私有）",
+    "**探活容错**：`detect.mjs` 遇到 DNS 解析失败/超时不再中断整批检测",
+    "清理 `assets/icons/manifest.json` 中已删除仓库的图标映射"
   ],
   "recentLogs": [
     {
-      "file": "2026-10.log",
-      "entries": 6,
-      "last": "[2026-10-21T02:05:57.867Z] [INFO] detect 完成：36 条目，部署 22 / 源码 14"
-    },
-    {
-      "file": "2026-09.log",
-      "entries": 12,
-      "last": "[2026-09-24T11:25:51.349Z] [INFO] detect 完成：14 条目，部署 8 / 源码 6"
+      "file": "2026-11.log",
+      "entries": 4,
+      "last": "[2026-11-05T02:22:01.720Z] [INFO] detect 完成：29 条目，部署 12 / 源码 17"
     }
   ]
 }

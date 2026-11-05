@@ -2,6 +2,18 @@
 
 本项目采用语义化版本（SemVer）。
 
+## [2.4.0] - 2026-11-05
+### 新增
+- **Gitee 数据源**：`scripts/gitee.mjs` 拉取 Gitee 公开项目（令牌只读环境变量 `GITEE_TOKEN`，不落盘），合并进 entries；`refresh.mjs` 自动串联
+- **来源分组展示**：作品网格按 GitHub / Gitee 分组并显示条数，新增「全部来源 / GitHub / Gitee」来源筛选
+- **Gitee 标识**：Gitee 卡片使用 Gitee 品牌图标、来源徽章与「前往 Gitee」直达按钮；私有仓库标注「私有」徽章
+- 收录 Gitee 的 9 个公开项目（KOKA-MKEditor、koka-rolls、ModelLite、RiNote、CDzip、webico-skills、chaldea-splash 等）
+
+### 变更
+- **GitHub 条目对齐真实状态**：移除 19 个已删除仓库，补上 Playtest、caj2pdf、koka-eraser，共 20 条（15 公开 + 5 私有）
+- **探活容错**：`detect.mjs` 遇到 DNS 解析失败/超时不再中断整批检测
+- 清理 `assets/icons/manifest.json` 中已删除仓库的图标映射
+
 ## [2.3.0] - 2026-10-21
 ### 新增
 - **站点图标静态化**：`scripts/favicons.mjs` 抓取每个已部署站点的真实 favicon（HTML 解析 link 图标 → 魔数校验拒绝伪图片 → Google s2 兜底 → 糖果色首字头像最终兜底），存为 `assets/icons/` 静态资源 + `manifest.json`

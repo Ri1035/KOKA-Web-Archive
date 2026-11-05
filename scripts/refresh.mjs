@@ -133,6 +133,14 @@ async function main() {
   writeFileSync(ENTRIES, JSON.stringify({ ...raw, projects: entries }, null, 2) + "\n", "utf8");
   console.log(`\nentries.json：共 ${entries.length} 条（新增 ${added}，补 cfUrl ${cfFilled}）`);
 
+  // Gitee 同步（可选：.env 中提供 GITEE_TOKEN 才会执行）
+  if (process.env.GITEE_TOKEN) {
+    console.log("\n== gitee（同步 Gitee 公开项目） ==");
+    execSync("node scripts/gitee.mjs", { cwd: ROOT, stdio: "inherit" });
+  } else {
+    console.log("\n[gitee] 未配置 GITEE_TOKEN，跳过 Gitee 同步。");
+  }
+
   // 依次执行 detect + build + favicons
   console.log("\n== detect（探活生成 projects.json） ==");
   execSync("node scripts/detect.mjs", { cwd: ROOT, stdio: "inherit" });

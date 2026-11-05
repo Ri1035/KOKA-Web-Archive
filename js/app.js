@@ -16,6 +16,7 @@
 
   let meta = { projects: [], total: 0, page: 1, pageSize: PAGE_SIZE, totalPages: 0 };
   let activeStatus = statusAll;
+  let activeSource = "all"; // 来源筛选：all / github / gitee
   let usingApi = false;
   let adminKey = localStorage.getItem("vibe_admin_key") || "";
 
@@ -81,9 +82,14 @@
     // 搜索
     const q = ($("#search")?.value || "").trim().toLowerCase();
     let list = full;
-    if (q) list = list.filter((p) => (p.title + " " + (p.description || "") + " " + (p.tags || []).join(" ")).toLowerCase().includes(q));
+    if (q) list = list.filter((p) => (p.title + " " + (p.desc || p.description || "") + " " + (p.tags || []).join(" ")).toLowerCase().includes(q));
     // 状态筛选
     if (activeStatus !== statusAll) list = list.filter((p) => p.status === activeStatus);
+    // 来源筛选 + 分组排序（GitHub 在前、Gitee 在后）；计数保留筛选前的口径
+    meta.baseFiltered = list;
+    if (activeSource !== "all") list = list.filter((p) => srcOf(p) === activeSource);
+    else list = [...list].sort((a, b) => srcRank(a) - srcRank(b));
+    meta.filtered = list;
     meta.total = list.length;
     meta.totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
     meta.page = Math.min(Math.max(1, targetPage), meta.totalPages);
@@ -97,30 +103,46 @@
     renderPagination();
   }
 
+  /* ---------- 来源判定 ---------- */
+  const srcOf = (p) => (p.source === "gitee" ? "gitee" : "github");
+  const srcRank = (p) => (srcOf(p) === "gitee" ? 1 : 0);
+
   /* ---------- 统计（基于全量，本地计算） ---------- */
   function renderStats(full) {
     const list = Array.isArray(full) ? full : meta.totalAll ? applyManualOverrides(manualOverrides || []) : meta.projects;
     const deployed = list.filter((p) => p.status === "deployed").length;
     const source = list.filter((p) => p.status === "source").length;
+    const gitee = list.filter((p) => srcOf(p) === "gitee").length;
     if ($("#stat-total")) $("#stat-total").textContent = list.length;
     if ($("#stat-deployed")) $("#stat-deployed").textContent = deployed;
     if ($("#stat-source")) $("#stat-source").textContent = source;
+    if ($("#stat-gitee")) $("#stat-gitee").textContent = gitee;
   }
 
   /* ---------- 筛选（重新拉数据） ---------- */
   let filtersBound = false;
   function renderFilters() {
-    const chips = ["all", "deployed", "source"];
-    const labels = { all: "全部作品", deployed: "已部署", source: "仅源码" };
-    $("#filters").innerHTML = chips
-      .map((s) => `<button class="chip ${activeStatus === s ? "active" : ""}" data-status="${s}">${labels[s]}</button>`)
-      .join("");
+    const list = meta.baseFiltered || [];
+    const ghCount = list.filter((p) => srcOf(p) === "github").length;
+    const giteeCount = list.filter((p) => srcOf(p) === "gitee").length;
+    const statusChips = [["all", "全部作品"], ["deployed", "已部署"], ["source", "仅源码"]];
+    const sourceChips = [["all", "全部来源"], ["github", `GitHub · ${ghCount}`], ["gitee", `Gitee · ${giteeCount}`]];
+    $("#filters").innerHTML =
+      statusChips
+        .map(([s, label]) => `<button class="chip ${activeStatus === s ? "active" : ""}" data-status="${s}">${label}</button>`)
+        .join("") +
+      `<span class="filter-sep" aria-hidden="true"></span>` +
+      sourceChips
+        .map(([s, label]) => `<button class="chip src-chip ${activeSource === s ? "active" : ""}" data-source="${s}">${s === "gitee" ? giteeMark : ""}${label}</button>`)
+        .join("");
     if (filtersBound) return;
     filtersBound = true;
     $("#filters").addEventListener("click", (e) => {
       const chip = e.target.closest(".chip");
       if (!chip) return;
-      activeStatus = chip.dataset.status;
+      if (chip.dataset.source) activeSource = chip.dataset.source;
+      else if (chip.dataset.status) activeStatus = chip.dataset.status;
+      else return;
       renderFilters();
       loadProjects(1);
     });
@@ -131,6 +153,8 @@
   const gitIcon = `<svg class="icon" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.5c-2.24.49-2.71-.95-2.71-.95-.37-.93-.9-1.18-.9-1.18-.73-.5.06-.49.06-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.97 0-.88.31-1.59.83-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82a7.66 7.66 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.1-1.87 3.77-3.66 3.97.29.25.54.74.54 1.49v2.21c0 .21.15.46.55.38A8 8 0 0 0 8 0z"/></svg>`;
   const gitIconBig = `<svg class="icon" width="44" height="44" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.5c-2.24.49-2.71-.95-2.71-.95-.37-.93-.9-1.18-.9-1.18-.73-.5.06-.49.06-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.97 0-.88.31-1.59.83-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82a7.66 7.66 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.1-1.87 3.77-3.66 3.97.29.25.54.74.54 1.49v2.21c0 .21.15.46.55.38A8 8 0 0 0 8 0z"/></svg>`;
   const extIcon = `<svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg>`;
+  // Gitee 品牌标识（assets/icons/gitee.svg，simple-icons 官方路径）
+  const giteeMark = `<img class="gitee-mark" src="assets/icons/gitee.svg" alt="" width="14" height="14" aria-hidden="true">`;
   const editIcon = `<svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
 
   function statusBadge(p) {
@@ -148,26 +172,28 @@
   function projectCard(p) {
     const url = previewUrl(p);
     const deployed = p.status === "deployed";
-    const glyph = deployed ? webIcon : gitIconBig;
-    const glyphColor = deployed ? "var(--color-primary)" : "var(--color-accent)";
-    // 已部署站点：优先用静态化的真实站点图标（assets/icons/），加载失败回退通用图标
-    const icon = iconManifest[repoKey(p)];
+    const isGitee = srcOf(p) === "gitee";
+    const glyph = isGitee ? giteeMark : (deployed ? webIcon : gitIconBig);
+    const glyphColor = isGitee ? "#C71D23" : (deployed ? "var(--color-primary)" : "var(--color-accent)");
+    // 已部署站点：优先用静态化的真实站点图标（assets/icons/）；Gitee 条目统一用 Gitee 标识
+    const icon = isGitee ? "assets/icons/gitee.svg" : iconManifest[repoKey(p)];
     const thumb = `<span class="thumb-glyph" ${icon ? "hidden" : ""} style="color:${glyphColor}">${glyph}</span>${icon ? `<img class="thumb-img" src="${escapeAttr(icon)}" alt="" loading="lazy" onerror="this.previousElementSibling.hidden=false;this.remove()">` : ""}`;
     const tags = (p.tags || []).slice(0, 3).map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join("");
+    const badges = `${isGitee ? `<span class="src-badge gitee">${giteeMark}Gitee</span>` : ""}${p.private ? `<span class="src-badge private">私有</span>` : ""}`;
     return `
-      <article class="card" data-id="${escapeAttr(p.id || "")}" data-status="${p.status}" data-openurl="${escapeAttr(url)}">
+      <article class="card" data-id="${escapeAttr(p.id || "")}" data-status="${p.status}" data-source="${srcOf(p)}" data-openurl="${escapeAttr(url)}">
         <div class="card-top" style="align-items:center">
           <div class="card-thumb">${thumb}</div>
           <div style="flex:1;min-width:0">
             <h3 class="card-title">${escapeHtml(p.title)}</h3>
-            ${tags ? `<div class="card-meta">${tags}</div>` : ""}
+            ${badges || tags ? `<div class="card-meta">${badges}${tags}</div>` : ""}
           </div>
         </div>
         <p class="card-desc">${escapeHtml(p.desc || p.description || "")}</p>
         ${adminKey ? `<div class="card-admin"><button class="btn-admin-edit" data-edit-id="${escapeAttr(p.id || "")}">${editIcon}编辑</button></div>` : ""}
         <div class="card-actions">
           ${deployed && url ? `<button class="btn btn-primary btn-sm" data-preview>${extIcon}在线预览</button>` : ""}
-          ${p.repo || p.gh_url ? `<a class="btn ${deployed ? "btn-ghost" : "btn-accent"} btn-sm" href="${escapeAttr(p.repo || p.gh_url)}" target="_blank" rel="noopener">${gitIcon}${deployed ? "查看源码" : "前往 GitHub"}</a>` : ""}
+          ${p.repo || p.gh_url ? `<a class="btn ${deployed ? "btn-ghost" : "btn-accent"} btn-sm" href="${escapeAttr(p.repo || p.gh_url)}" target="_blank" rel="noopener">${isGitee ? giteeMark : gitIcon}${deployed ? "查看源码" : (isGitee ? "前往 Gitee" : "前往 GitHub")}</a>` : ""}
         </div>
       </article>`;
   }
@@ -181,13 +207,32 @@
   function emptyState(msg) { return `<div class="empty"><span class="big">🫙</span><p>${escapeHtml(msg)}</p></div>`; }
 
   /* ---------- 网格 + 本地搜索（API 已按 q 过滤；本地模式再兜底） ---------- */
+  function groupHeader(source, count) {
+    const label = source === "gitee" ? "Gitee 项目" : "GitHub 项目";
+    return `<div class="grid-group"><span class="grid-group-title">${source === "gitee" ? giteeMark : gitIcon}${label}</span><span class="grid-group-count">${count} 条</span></div>`;
+  }
   function renderGrid() {
     let list = meta.projects;
     if (!usingApi && activeStatus !== statusAll) list = list.filter((p) => p.status === activeStatus);
     const box = $("#grid");
-    box.innerHTML = list.length
-      ? list.map(projectCard).join("")
-      : emptyState(activeStatus === statusAll ? "没有匹配的作品" : "该分类下暂无作品");
+    if (!list.length) {
+      box.innerHTML = emptyState(activeStatus === statusAll ? "没有匹配的作品" : "该分类下暂无作品");
+      return;
+    }
+    if (activeSource !== "all") {
+      box.innerHTML = list.map(projectCard).join("");
+      return;
+    }
+    // 全部来源：按来源分组展示，每组前插入分组标题（跨列占满整行）
+    const counts = { github: 0, gitee: 0 };
+    (meta.filtered || list).forEach((p) => { counts[srcOf(p)] += 1; });
+    let last = "";
+    box.innerHTML = list.map((p) => {
+      const s = srcOf(p);
+      const head = s === last ? "" : groupHeader(s, counts[s]);
+      last = s;
+      return head + projectCard(p);
+    }).join("");
   }
 
   function bindSearch() {

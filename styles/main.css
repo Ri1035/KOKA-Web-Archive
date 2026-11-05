@@ -182,6 +182,23 @@ img {
   border-color: var(--color-primary);
   color: #fff;
 }
+/* 来源筛选：状态筛选与来源筛选之间的分隔 */
+.filter-sep {
+  width: 1px;
+  height: 22px;
+  background: var(--color-border);
+  display: inline-block;
+  margin: 0 var(--space-xs);
+}
+.src-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.src-chip img {
+  width: 14px;
+  height: 14px;
+}
 
 /* ---------- 作品网格 ---------- */
 .grid {
@@ -236,6 +253,67 @@ img {
   font-size: var(--fs-xs);
   color: var(--color-text-faint);
   font-family: var(--font-mono);
+}
+/* 来源/可见性标记 */
+.src-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  line-height: 1.4;
+}
+.src-badge.gitee {
+  color: #c71d23;
+  background: rgba(199, 29, 35, 0.08);
+  border: 1px solid rgba(199, 29, 35, 0.35);
+}
+.src-badge.private {
+  color: var(--color-text-soft);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+}
+.gitee-mark {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}
+/* 作品网格内的来源分组标题（跨满整行） */
+.grid-group {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+  font-family: var(--font-display);
+}
+.grid-group-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  color: var(--color-text);
+  white-space: nowrap;
+}
+.grid-group-title img,
+.grid-group-title svg {
+  width: 16px;
+  height: 16px;
+}
+.grid-group-count {
+  font-size: var(--fs-xs);
+  color: var(--color-text-faint);
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+.grid-group::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
 }
 .card-actions {
   display: flex;

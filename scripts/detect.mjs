@@ -34,9 +34,9 @@ const args = process.argv.slice(2);
 const toIdx = args.indexOf("--timeout");
 const TIMEOUT_MS = (toIdx > -1 ? parseInt(args[toIdx + 1], 10) : 6000) || 6000;
 
-// 从 ghUrl 提取仓库名
+// 从 ghUrl 提取仓库名（兼容 GitHub / Gitee）
 function repoName(ghUrl) {
-  const m = /github\.com\/[^/]+\/([^/]+?)(\.git)?$/.exec(ghUrl || "");
+  const m = /(?:github\.com|gitee\.com)\/[^/]+\/([^/]+?)(\.git)?$/.exec(ghUrl || "");
   return m ? m[1] : "";
 }
 
@@ -51,6 +51,9 @@ async function probe(url) {
     try {
       const res = await fetch(url, { method, redirect: "follow", signal: c.signal, headers: { "User-Agent": "vibeshowcase-detect/1.0" } });
       return { ok: res.ok || res.status < 400, status: res.status, finalUrl: res.url || url };
+    } catch {
+      // DNS 解析失败 / 超时 / 连接重置：视为未部署，不让整批探活中断
+      return { ok: false, status: 0, finalUrl: "" };
     } finally {
       clearTimeout(t);
     }
@@ -86,6 +89,8 @@ async function main() {
       title,
       desc: e.desc || "",
       repo: e.ghUrl || "",
+      source: e.source === "gitee" ? "gitee" : "github",
+      private: !!e.private,
       homepage: e.cfUrl || e.homepage || "",
       preview: isDeployed ? (e.cfUrl || "") : "",
       status: isDeployed ? "deployed" : "source",
@@ -93,7 +98,7 @@ async function main() {
       account: e.account || "手动录入",
       accountUsername: "",
       language: e.language || "",
-      updated_at: new Date().toISOString(),
+      updated_at: e.updatedAt || new Date().toISOString(),
       cfUrl: e.cfUrl || "",
       detectAt: new Date().toISOString(),
       detectStatus: pr.status,

@@ -9,16 +9,5 @@
   "starry-tarot": "assets/icons/starry-tarot.png",
   "graph-studio": "assets/icons/graph-studio.svg",
   "antd-button-mirror": "assets/icons/antd-button-mirror.svg",
-  "toolbox": "assets/icons/toolbox.svg",
-  "pdd-workbench": "assets/icons/pdd-workbench.svg",
-  "rainy-magic-street": "assets/icons/rainy-magic-street.svg",
-  "rainy-convenience-store": "assets/icons/rainy-convenience-store.svg",
-  "rainy-konbini": "assets/icons/rainy-konbini.svg",
-  "Vector-DB": "assets/icons/Vector-DB.svg",
-  "fog-mirror": "assets/icons/fog-mirror.svg",
-  "gsap-skills-demo": "assets/icons/gsap-skills-demo.svg",
-  "GO": "assets/icons/GO.svg",
-  "line-cat": "assets/icons/line-cat.svg",
-  "pop-breaker": "assets/icons/pop-breaker.svg",
-  "pop-island": "assets/icons/pop-island.svg"
+  "toolbox": "assets/icons/toolbox.svg"
 }
