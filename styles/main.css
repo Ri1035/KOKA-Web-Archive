@@ -303,12 +303,6 @@ img {
   width: 16px;
   height: 16px;
 }
-.grid-group-count {
-  font-size: var(--fs-xs);
-  color: var(--color-text-faint);
-  font-family: var(--font-mono);
-  white-space: nowrap;
-}
 .grid-group::after {
   content: "";
   flex: 1;

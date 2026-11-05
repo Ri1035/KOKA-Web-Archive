@@ -85,10 +85,10 @@
     if (q) list = list.filter((p) => (p.title + " " + (p.desc || p.description || "") + " " + (p.tags || []).join(" ")).toLowerCase().includes(q));
     // 状态筛选
     if (activeStatus !== statusAll) list = list.filter((p) => p.status === activeStatus);
-    // 来源筛选 + 分组排序（GitHub 在前、Gitee 在后）；计数保留筛选前的口径
+    // 来源筛选 + 三段排序（已上线 → 仅源码 GitHub → Gitee）；计数保留筛选前的口径
     meta.baseFiltered = list;
     if (activeSource !== "all") list = list.filter((p) => srcOf(p) === activeSource);
-    else list = [...list].sort((a, b) => srcRank(a) - srcRank(b));
+    list = [...list].sort((a, b) => sectionRank(a) - sectionRank(b));
     meta.filtered = list;
     meta.total = list.length;
     meta.totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
@@ -103,19 +103,21 @@
     renderPagination();
   }
 
-  /* ---------- 来源判定 ---------- */
+  /* ---------- 来源/展示段判定 ---------- */
   const srcOf = (p) => (p.source === "gitee" ? "gitee" : "github");
-  const srcRank = (p) => (srcOf(p) === "gitee" ? 1 : 0);
+  // 三段：已上线 → 仅源码 GitHub → Gitee 项目
+  const sectionOf = (p) => (p.status === "deployed" ? "deployed" : (srcOf(p) === "gitee" ? "gitee" : "github"));
+  const sectionRank = (p) => ({ deployed: 0, github: 1, gitee: 2 })[sectionOf(p)];
 
   /* ---------- 统计（基于全量，本地计算） ---------- */
   function renderStats(full) {
     const list = Array.isArray(full) ? full : meta.totalAll ? applyManualOverrides(manualOverrides || []) : meta.projects;
     const deployed = list.filter((p) => p.status === "deployed").length;
-    const source = list.filter((p) => p.status === "source").length;
+    const github = list.filter((p) => p.status !== "deployed" && srcOf(p) === "github").length;
     const gitee = list.filter((p) => srcOf(p) === "gitee").length;
     if ($("#stat-total")) $("#stat-total").textContent = list.length;
     if ($("#stat-deployed")) $("#stat-deployed").textContent = deployed;
-    if ($("#stat-source")) $("#stat-source").textContent = source;
+    if ($("#stat-github")) $("#stat-github").textContent = github;
     if ($("#stat-gitee")) $("#stat-gitee").textContent = gitee;
   }
 
@@ -159,7 +161,7 @@
 
   function statusBadge(p) {
     return p.status === "deployed"
-      ? `<span class="badge deployed"><span class="dot"></span>已部署</span>`
+      ? `<span class="badge deployed"><span class="dot"></span>已上线</span>`
       : `<span class="badge source"><span class="dot"></span>仅源码</span>`;
   }
   function previewUrl(p) {
@@ -179,7 +181,7 @@
     const icon = isGitee ? "assets/icons/gitee.svg" : iconManifest[repoKey(p)];
     const thumb = `<span class="thumb-glyph" ${icon ? "hidden" : ""} style="color:${glyphColor}">${glyph}</span>${icon ? `<img class="thumb-img" src="${escapeAttr(icon)}" alt="" loading="lazy" onerror="this.previousElementSibling.hidden=false;this.remove()">` : ""}`;
     const tags = (p.tags || []).slice(0, 3).map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join("");
-    const badges = `${isGitee ? `<span class="src-badge gitee">${giteeMark}Gitee</span>` : ""}${p.private ? `<span class="src-badge private">私有</span>` : ""}`;
+    const badges = `${statusBadge(p)}${isGitee ? `<span class="src-badge gitee">${giteeMark}Gitee</span>` : ""}${p.private ? `<span class="src-badge private">私有</span>` : ""}`;
     return `
       <article class="card" data-id="${escapeAttr(p.id || "")}" data-status="${p.status}" data-source="${srcOf(p)}" data-openurl="${escapeAttr(url)}">
         <div class="card-top" style="align-items:center">
@@ -192,7 +194,7 @@
         <p class="card-desc">${escapeHtml(p.desc || p.description || "")}</p>
         ${adminKey ? `<div class="card-admin"><button class="btn-admin-edit" data-edit-id="${escapeAttr(p.id || "")}">${editIcon}编辑</button></div>` : ""}
         <div class="card-actions">
-          ${deployed && url ? `<button class="btn btn-primary btn-sm" data-preview>${extIcon}在线预览</button>` : ""}
+          ${deployed && url ? `<a class="btn btn-primary btn-sm" href="${escapeAttr(url)}" target="_blank" rel="noopener">${extIcon}在线预览</a>` : ""}
           ${p.repo || p.gh_url ? `<a class="btn ${deployed ? "btn-ghost" : "btn-accent"} btn-sm" href="${escapeAttr(p.repo || p.gh_url)}" target="_blank" rel="noopener">${isGitee ? giteeMark : gitIcon}${deployed ? "查看源码" : (isGitee ? "前往 Gitee" : "前往 GitHub")}</a>` : ""}
         </div>
       </article>`;
@@ -207,9 +209,14 @@
   function emptyState(msg) { return `<div class="empty"><span class="big">🫙</span><p>${escapeHtml(msg)}</p></div>`; }
 
   /* ---------- 网格 + 本地搜索（API 已按 q 过滤；本地模式再兜底） ---------- */
-  function groupHeader(source, count) {
-    const label = source === "gitee" ? "Gitee 项目" : "GitHub 项目";
-    return `<div class="grid-group"><span class="grid-group-title">${source === "gitee" ? giteeMark : gitIcon}${label}</span><span class="grid-group-count">${count} 条</span></div>`;
+  const SECTION_META = {
+    deployed: { label: "已上线", icon: webIcon },
+    github: { label: "GitHub 仓库", icon: gitIcon },
+    gitee: { label: "Gitee 项目", icon: giteeMark },
+  };
+  function sectionHeader(key, count) {
+    const { label, icon } = SECTION_META[key];
+    return `<div class="grid-group"><span class="grid-group-title">${icon}${label} · ${count}</span></div>`;
   }
   function renderGrid() {
     let list = meta.projects;
@@ -219,17 +226,13 @@
       box.innerHTML = emptyState(activeStatus === statusAll ? "没有匹配的作品" : "该分类下暂无作品");
       return;
     }
-    if (activeSource !== "all") {
-      box.innerHTML = list.map(projectCard).join("");
-      return;
-    }
-    // 全部来源：按来源分组展示，每组前插入分组标题（跨列占满整行）
-    const counts = { github: 0, gitee: 0 };
-    (meta.filtered || list).forEach((p) => { counts[srcOf(p)] += 1; });
+    // 三段展示：已上线 → 仅源码 GitHub → Gitee；空段（当前页没有条目）不渲染
+    const counts = { deployed: 0, github: 0, gitee: 0 };
+    (meta.filtered || list).forEach((p) => { counts[sectionOf(p)] += 1; });
     let last = "";
     box.innerHTML = list.map((p) => {
-      const s = srcOf(p);
-      const head = s === last ? "" : groupHeader(s, counts[s]);
+      const s = sectionOf(p);
+      const head = s === last ? "" : sectionHeader(s, counts[s]);
       last = s;
       return head + projectCard(p);
     }).join("");
