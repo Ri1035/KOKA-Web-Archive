@@ -68,7 +68,7 @@ npx wrangler pages deploy . --project-name chaldeas --branch main
 
 - 本项目为风格化同人复现，未使用《FGO》原始模型、贴图或提取资源；场景几何与材质均由 Blender 程序化生成。
 - 地面徽纹使用项目所有者提供的图标素材。
-- `archive/p7_frames/` 为 8 秒动画的 192 帧中间帧（约 176 MB），仅本地归档、不纳入 Git；成品见 `renders/迦勒底亚斯_8秒动画.mp4`。
+- `archive/p7_frames/` 为 8 秒动画的 192 帧中间帧（约 176 MB），不纳入 Git 历史；已打包为 [v1.0.0 Release 附件](https://github.com/Ri1035/chaldeas/releases/tag/v1.0.0)，成品见 `renders/迦勒底亚斯_8秒动画.mp4`。
 - `webcc/node_modules/` 不纳入 Git，按上面的构建步骤安装依赖即可。
 
 ## 许可
