@@ -44,14 +44,17 @@ python -m http.server 8080
 cd webcc
 npm install
 npm run build      # esbuild 打包 src/app.js -> dist/app.js
+npm run stage      # 生成 dist-site/（仅含 index.html、assets、dist）
 npm run shot       # 可选：本机 Chrome 截图检查
 ```
 
 ### 部署到 Cloudflare Pages
 
 ```powershell
-# 仅上传 index.html、assets/、dist/（不要上传 node_modules）
-npx wrangler pages deploy . --project-name chaldeas --branch main
+cd webcc
+npm run build
+npm run stage
+npx wrangler pages deploy dist-site --project-name chaldeas --branch main
 ```
 
 当前线上地址：<https://chaldeas.pages.dev>
