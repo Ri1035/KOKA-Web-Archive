@@ -1,0 +1,1779 @@
+{
+  "set_scene_property": {
+    "description": "Set a scene property such as frame_start, frame_end, frame_current, fps, unit_system, or render_engine.\n\nArgs:\n    property: The scene property to set. Must be one of: frame_start, frame_end,\n              frame_current, frame_step, fps, unit_system, render_engine, use_gravity, gravity.\n    value: The value to set the property to. Type depends on the property.\n\nReturns:\n    Confirmation dict with the property name and new value.\n",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "property": {
+          "enum": [
+            "fps",
+            "frame_current",
+            "frame_end",
+            "frame_start",
+            "frame_step",
+            "gravity",
+            "render_engine",
+            "unit_system",
+            "use_gravity"
+          ],
+          "title": "Property",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value"
+        }
+      },
+      "required": [
+        "property",
+        "value"
+      ],
+      "title": "set_scene_propertyArguments",
+      "type": "object"
+    }
+  },
+  "create_object": {
+    "description": "Create a primitive object in the scene.\n\nArgs:\n    type: Primitive type. One of: CUBE, SPHERE, UV_SPHERE, ICO_SPHERE, CYLINDER,\n          CONE, TORUS, PLANE, CIRCLE, MONKEY, EMPTY.\n    name: Optional name for the object. Auto-generated if empty.\n    location: XYZ position as a 3-element list/tuple. Defaults to origin.\n    rotation: XYZ Euler rotation in radians as a 3-element list/tuple.\n    scale: XYZ scale as a 3-element list/tuple. Defaults to (1,1,1). Use\n        positive values; a negative component on a symmetric primitive is\n        applied as the equivalent rotation and noted in the result.\n\nReturns:\n    Dict with the created object's name, type, location, dimensions, and\n    world-space bounds (min and max corner). Place the next part from the\n    bounds: a nose cone sits at bounds.max z plus half its own height.\n",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "CIRCLE",
+            "CONE",
+            "CUBE",
+            "CYLINDER",
+            "EMPTY",
+            "ICO_SPHERE",
+            "MONKEY",
+            "PLANE",
+            "SPHERE",
+            "TORUS",
+            "UV_SPHERE"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "location": {
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "items": {
+            "type": "number"
+          },
+          "title": "Location",
+          "type": "array"
+        },
+        "rotation": {
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "items": {
+            "type": "number"
+          },
+          "title": "Rotation",
+          "type": "array"
+        },
+        "scale": {
+          "default": [
+            1,
+            1,
+            1
+          ],
+          "items": {
+            "type": "number"
+          },
+          "title": "Scale",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "create_objectArguments",
+      "type": "object"
+    }
+  },
+  "create_polygon_prism": {
+    "description": "Create an N-sided regular prism (polygon-based cylinder).\n\nUseful for hex sockets, octagonal columns, triangular prisms, or any\nstraight-sided geometry where a 32-sided round cylinder is the wrong\nprimitive. For a hex socket cutter on an M3 button-head screw, use\nsides=6.\n\nArgs:\n    sides: Number of sides for the polygon base. Range: 3-64.\n    radius: Circumscribed radius (center to vertex). Must be > 0.\n    depth: Height of the prism along its Z axis. Must be > 0.\n    name: Optional name for the object. Auto-generated if empty.\n    location: XYZ position as a 3-element list/tuple. Defaults to origin.\n    rotation: XYZ Euler rotation in radians as a 3-element list/tuple.\n    scale: XYZ scale as a 3-element list/tuple. Defaults to (1,1,1).\n\nReturns:\n    Dict with the created object's name, type, location, and sides.\n",
+    "inputSchema": {
+      "properties": {
+        "sides": {
+          "title": "Sides",
+          "type": "integer"
+        },
+        "radius": {
+          "default": 1.0,
+          "title": "Radius",
+          "type": "number"
+        },
+        "depth": {
+          "default": 2.0,
+          "title": "Depth",
+          "type": "number"
+        },
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "location": {
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "items": {
+            "type": "number"
+          },
+          "title": "Location",
+          "type": "array"
+        },
+        "rotation": {
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "items": {
+            "type": "number"
+          },
+          "title": "Rotation",
+          "type": "array"
+        },
+        "scale": {
+          "default": [
+            1,
+            1,
+            1
+          ],
+          "items": {
+            "type": "number"
+          },
+          "title": "Scale",
+          "type": "array"
+        }
+      },
+      "required": [
+        "sides"
+      ],
+      "title": "create_polygon_prismArguments",
+      "type": "object"
+    }
+  },
+  "delete_object": {
+    "description": "Delete an object from the scene by name.\n\nArgs:\n    object_name: Name of the object to delete.\n\nReturns:\n    Confirmation dict.\n",
+    "inputSchema": {
+      "properties": {
+        "object_name": {
+          "title": "Object Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "object_name"
+      ],
+      "title": "delete_objectArguments",
+      "type": "object"
+    }
+  },
+  "duplicate_object": {
+    "description": "Duplicate an object.\n\nArgs:\n    object_name: Name of the object to duplicate.\n    linked: If True, create a linked duplicate (shares mesh data). Defaults to False.\n\nReturns:\n    Dict with the new object's name.\n",
+    "inputSchema": {
+      "properties": {
+        "object_name": {
+          "title": "Object Name",
+          "type": "string"
+        },
+        "linked": {
+          "default": false,
+          "title": "Linked",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "object_name"
+      ],
+      "title": "duplicate_objectArguments",
+      "type": "object"
+    }
+  },
+  "rename_object": {
+    "description": "Rename an object.\n\nArgs:\n    old_name: Current name of the object.\n    new_name: New name for the object.\n\nReturns:\n    Dict with old and new names.\n",
+    "inputSchema": {
+      "properties": {
+        "old_name": {
+          "title": "Old Name",
+          "type": "string"
+        },
+        "new_name": {
+          "title": "New Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "old_name",
+        "new_name"
+      ],
+      "title": "rename_objectArguments",
+      "type": "object"
+    }
+  },
+  "get_object_info": {
+    "description": "Get detailed information about an object.\n\nArgs:\n    object_name: Name of the object.\n\nReturns:\n    Dict with type, location (as set), world_location (where it really\n    is after parents, constraints and simulation), rotation, scale,\n    dimensions, modifiers, materials, parent, children, and visibility.\n",
+    "inputSchema": {
+      "properties": {
+        "object_name": {
+          "title": "Object Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "object_name"
+      ],
+      "title": "get_object_infoArguments",
+      "type": "object"
+    }
+  },
+  "list_objects": {
+    "description": "List all objects in the scene, optionally filtered by type.\n\nArgs:\n    type_filter: Filter by object type (e.g., MESH, LIGHT, CAMERA, EMPTY).\n                 Empty string returns all objects.\n\nReturns:\n    List of dicts with object name, type, and location.\n",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "type_filter": {
+          "default": "",
+          "enum": [
+            "ARMATURE",
+            "CAMERA",
+            "CURVE",
+            "EMPTY",
+            "FONT",
+            "GPENCIL",
+            "LATTICE",
+            "LIGHT",
+            "LIGHT_PROBE",
+            "MESH",
+            "META",
+            "SPEAKER",
+            "SURFACE",
+            "VOLUME"
+          ],
+          "title": "Type Filter",
+          "type": "string"
+        }
+      },
+      "title": "list_objectsArguments",
+      "type": "object"
+    }
+  },
+  "join_objects": {
+    "description": "Join multiple mesh objects into one (keeps all geometry as-is).\n\nThis merges objects into a single datablock without modifying geometry.\nThe meshes remain separate inside the object (no boolean merge).\n\nTIP: If you want to truly fuse overlapping meshes into one solid shape,\nuse booltool_auto_union instead: it performs a boolean union that merges\nthe geometry and removes internal faces.\n\nArgs:\n    names: List of object names to join. The first name becomes the active object.\n\nReturns:\n    Dict with the resulting object's name, the names that no longer\n    exist, and a note saying so.\n",
+    "inputSchema": {
+      "properties": {
+        "names": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Names",
+          "type": "array"
+        }
+      },
+      "required": [
+        "names"
+      ],
+      "title": "join_objectsArguments",
+      "type": "object"
+    }
+  },
+  "shade_auto_smooth": {
+    "description": "Apply angle-based auto-smooth shading to an object.\n\nSmooths faces only where the angle between adjacent face normals is\nbelow the given threshold, giving clean results on hard-surface models.\n\nArgs:\n    object_name: Name of the mesh object.\n    angle: Auto-smooth angle threshold in radians (0.0 to pi). Defaults\n           to ~30 degrees (0.523599 rad).\n\nReturns:\n    Confirmation dict.\n",
+    "inputSchema": {
+      "properties": {
+        "object_name": {
+          "title": "Object Name",
+          "type": "string"
+        },
+        "angle": {
+          "default": 0.523599,
+          "title": "Angle",
+          "type": "number"
+        }
+      },
+      "required": [
+        "object_name"
+      ],
+      "title": "shade_auto_smoothArguments",
+      "type": "object"
+    }
+  },
+  "set_location": {
+    "description": "Set the position of an object.\n\nArgs:\n    object_name: Name of the object.\n    location: XYZ position as a 3-element list/tuple.\n\nReturns:\n    Dict with the object name and new location.\n",
+    "inputSchema": {
+      "properties": {
+        "object_name": {
+          "title": "Object Name",
+          "type": "string"
+        },
+        "location": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "Location",
+          "type": "array"
+        }
+      },
+      "required": [
+        "object_name",
+        "location"
+      ],
+      "title": "set_locationArguments",
+      "type": "object"
+    }
+  },
+  "set_rotation": {
+    "description": "Set the rotation of an object.\n\nArgs:\n    object_name: Name of the object.\n    rotation: Rotation values. For EULER mode, XYZ angles in radians (3 elements).\n              For QUATERNION mode, WXYZ values (4 elements).\n    mode: Rotation mode, either EULER or QUATERNION. Defaults to EULER.\n\nReturns:\n    Dict with the object name and new rotation.\n",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "object_name": {
+          "title": "Object Name",
+          "type": "string"
+        },
+        "rotation": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "Rotation",
+          "type": "array"
+        },
+        "mode": {
+          "default": "EULER",
+          "enum": [
+            "EULER",
+            "QUATERNION"
+          ],
+          "title": "Mode",
+          "type": "string"
+        }
+      },
+      "required": [
+        "object_name",
+        "rotation"
+      ],
+      "title": "set_rotationArguments",
+      "type": "object"
+    }
+  },
+  "set_scale": {
+    "description": "Set the scale of an object.\n\nArgs:\n    object_name: Name of the object.\n    scale: XYZ scale as a 3-element list/tuple.\n\nReturns:\n    Dict with the object name and new scale.\n",
+    "inputSchema": {
+      "properties": {
+        "object_name": {
+          "title": "Object Name",
+          "type": "string"
+        },
+        "scale": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "Scale",
+          "type": "array"
+        }
+      },
+      "required": [
+        "object_name",
+        "scale"
+      ],
+      "title": "set_scaleArguments",
+      "type": "object"
+    }
+  },
+  "boolean_operation": {
+    "description": "Perform a boolean operation between two objects using a modifier.\n\nNOTE: For destructive booleans, prefer the booltool_auto_* tools instead\n(booltool_auto_union, booltool_auto_difference, booltool_auto_intersect,\nbooltool_auto_slice). They handle selection and cutter cleanup automatically.\nUse this tool only when you need a non-destructive boolean modifier workflow.\n\nArgs:\n    object_name: Name of the object to apply the boolean to.\n    target_name: Name of the target/cutter object.\n    operation: Boolean operation type. One of: UNION, DIFFERENCE, INTERSECT.\n\nReturns:\n    Confirmation dict with operation details.\n",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "object_name": {
+          "title": "Object Name",
+          "type": "string"
+        },
+        "target_name": {
+          "title": "Target Name",
+          "type": "string"
+        },
+        "operation": {
+          "default": "DIFFERENCE",
+          "enum": [
+            "DIFFERENCE",
+            "INTERSECT",
+            "UNION"
+          ],
+          "title": "Operation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "object_name",
+        "target_name"
+      ],
+      "title": "boolean_operationArguments",
+      "type": "object"
+    }
+  },
+  "assign_material": {
+    "description": "Assign a material to an object.\n\nAn object with no material, or a single one (like the default cube's\n\"Material\"), takes the new material on every face. An object that\nalready has several materials keeps them and gains an extra slot that\nno face uses yet.\n\nArgs:\n    object_name: Name of the target object.\n    material_name: Name of the material to assign.\n\nReturns:\n    Dict with the slot used and the action: \"assigned\", \"replaced\" (with\n    the replaced material's name), \"added_slot\" or \"already_assigned\".\n",
+    "inputSchema": {
+      "properties": {
+        "object_name": {
+          "title": "Object Name",
+          "type": "string"
+        },
+        "material_name": {
+          "title": "Material Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "object_name",
+        "material_name"
+      ],
+      "title": "assign_materialArguments",
+      "type": "object"
+    }
+  },
+  "set_material_property": {
+    "description": "Set a property on a material's Principled BSDF node.\n\nArgs:\n    material_name: Name of the material.\n    property: Property to set. One of: metallic, roughness, specular_ior_level,\n              emission_strength, alpha, transmission_weight, ior, coat_weight,\n              coat_roughness, sheen_weight, sheen_roughness, anisotropic,\n              anisotropic_rotation, subsurface_weight, emission_color.\n    value: The value to set. Float for most properties, list for color properties.\n\nReturns:\n    Confirmation dict.\n",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "material_name": {
+          "title": "Material Name",
+          "type": "string"
+        },
+        "property": {
+          "enum": [
+            "alpha",
+            "anisotropic",
+            "anisotropic_rotation",
+            "coat_roughness",
+            "coat_weight",
+            "emission_color",
+            "emission_strength",
+            "ior",
+            "metallic",
+            "roughness",
+            "sheen_roughness",
+            "sheen_weight",
+            "specular_ior_level",
+            "subsurface_weight",
+            "transmission_weight"
+          ],
+          "title": "Property",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value"
+        }
+      },
+      "required": [
+        "material_name",
+        "property",
+        "value"
+      ],
+      "title": "set_material_propertyArguments",
+      "type": "object"
+    }
+  },
+  "add_texture_node": {
+    "description": "Add an image texture node to a material and connect it to the Principled BSDF Base Color.\n\nArgs:\n    material_name: Name of the material.\n    image_path: Absolute path to the image file. Must exist on disk.\n    label: Label for the texture node, default \"Image Texture\".\n\nReturns:\n    Confirmation dict.\n",
+    "inputSchema": {
+      "properties": {
+        "material_name": {
+          "title": "Material Name",
+          "type": "string"
+        },
+        "image_path": {
+          "title": "Image Path",
+          "type": "string"
+        },
+        "label": {
+          "default": "Image Texture",
+          "title": "Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "material_name",
+        "image_path"
+      ],
+      "title": "add_texture_nodeArguments",
+      "type": "object"
+    }
+  },
+  "set_material_blend_mode": {
+    "description": "Set the blend mode of a material (EEVEE).\n\nArgs:\n    material_name: Name of the material.\n    mode: Blend mode. One of: OPAQUE, CLIP, HASHED, BLEND.\n\nReturns:\n    Confirmation dict.\n",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "material_name": {
+          "title": "Material Name",
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "BLEND",
+            "CLIP",
+            "HASHED",
+            "OPAQUE"
+          ],
+          "title": "Mode",
+          "type": "string"
+        }
+      },
+      "required": [
+        "material_name",
+        "mode"
+      ],
+      "title": "set_material_blend_modeArguments",
+      "type": "object"
+    }
+  },
+  "add_shader_node": {
+    "description": "Add a shader node to a material's node tree.\n\nArgs:\n    material_name: Name of the material.\n    node_type: Blender shader node type (e.g. ShaderNodeBsdfPrincipled).\n    location: Node location as [x, y], default [0, 0].\n\nReturns:\n    Dict with material, node_name, and node_type.\n",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "material_name": {
+          "title": "Material Name",
+          "type": "string"
+        },
+        "node_type": {
+          "enum": [
+            "ShaderNodeAddShader",
+            "ShaderNodeAmbientOcclusion",
+            "ShaderNodeAttribute",
+            "ShaderNodeBackground",
+            "ShaderNodeBevel",
+            "ShaderNodeBlackbody",
+            "ShaderNodeBrightContrast",
+            "ShaderNodeBsdfDiffuse",
+            "ShaderNodeBsdfGlass",
+            "ShaderNodeBsdfGlossy",
+            "ShaderNodeBsdfHair",
+            "ShaderNodeBsdfHairPrincipled",
+            "ShaderNodeBsdfMetallic",
+            "ShaderNodeBsdfPrincipled",
+            "ShaderNodeBsdfRayPortal",
+            "ShaderNodeBsdfRefraction",
+            "ShaderNodeBsdfSheen",
+            "ShaderNodeBsdfToon",
+            "ShaderNodeBsdfTranslucent",
+            "ShaderNodeBsdfTransparent",
+            "ShaderNodeBump",
+            "ShaderNodeCameraData",
+            "ShaderNodeClamp",
+            "ShaderNodeCombineColor",
+            "ShaderNodeCombineXYZ",
+            "ShaderNodeDisplacement",
+            "ShaderNodeEmission",
+            "ShaderNodeFloatCurve",
+            "ShaderNodeFresnel",
+            "ShaderNodeGamma",
+            "ShaderNodeHairInfo",
+            "ShaderNodeHoldout",
+            "ShaderNodeHueSaturation",
+            "ShaderNodeInvert",
+            "ShaderNodeLayerWeight",
+            "ShaderNodeLightFalloff",
+            "ShaderNodeLightPath",
+            "ShaderNodeMapRange",
+            "ShaderNodeMapping",
+            "ShaderNodeMath",
+            "ShaderNodeMix",
+            "ShaderNodeMixShader",
+            "ShaderNodeNewGeometry",
+            "ShaderNodeNormal",
+            "ShaderNodeNormalMap",
+            "ShaderNodeObjectInfo",
+            "ShaderNodeOutputAOV",
+            "ShaderNodeOutputLight",
+            "ShaderNodeOutputMaterial",
+            "ShaderNodeOutputWorld",
+            "ShaderNodeParticleInfo",
+            "ShaderNodePointInfo",
+            "ShaderNodeRGB",
+            "ShaderNodeRGBCurve",
+            "ShaderNodeRGBToBW",
+            "ShaderNodeRadialTiling",
+            "ShaderNodeRaycast",
+            "ShaderNodeSeparateColor",
+            "ShaderNodeSeparateXYZ",
+            "ShaderNodeShaderToRGB",
+            "ShaderNodeSqueeze",
+            "ShaderNodeSubsurfaceScattering",
+            "ShaderNodeTangent",
+            "ShaderNodeTexBrick",
+            "ShaderNodeTexChecker",
+            "ShaderNodeTexCoord",
+            "ShaderNodeTexEnvironment",
+            "ShaderNodeTexGabor",
+            "ShaderNodeTexGradient",
+            "ShaderNodeTexIES",
+            "ShaderNodeTexImage",
+            "ShaderNodeTexMagic",
+            "ShaderNodeTexNoise",
+            "ShaderNodeTexSky",
+            "ShaderNodeTexVoronoi",
+            "ShaderNodeTexWave",
+            "ShaderNodeTexWhiteNoise",
+            "ShaderNodeUVMap",
+            "ShaderNodeValToRGB",
+            "ShaderNodeValue",
+            "ShaderNodeVectorCurve",
+            "ShaderNodeVectorDisplacement",
+            "ShaderNodeVectorMath",
+            "ShaderNodeVectorRotate",
+            "ShaderNodeVectorTransform",
+            "ShaderNodeVertexColor",
+            "ShaderNodeVolumeAbsorption",
+            "ShaderNodeVolumeCoefficients",
+            "ShaderNodeVolumeInfo",
+            "ShaderNodeVolumePrincipled",
+            "ShaderNodeVolumeScatter",
+            "ShaderNodeWavelength",
+            "ShaderNodeWireframe"
+          ],
+          "title": "Node Type",
+          "type": "string"
+        },
+        "location": {
+          "default": [
+            0,
+            0
+          ],
+          "items": {},
+          "title": "Location",
+          "type": "array"
+        }
+      },
+      "required": [
+        "material_name",
+        "node_type"
+      ],
+      "title": "add_shader_nodeArguments",
+      "type": "object"
+    }
+  },
+  "connect_shader_nodes": {
+    "description": "Connect two shader nodes in a material's node tree.\n\nArgs:\n    material_name: Name of the material.\n    from_node: Name of the source node.\n    from_socket: Name of the output socket on the source node.\n    to_node: Name of the destination node.\n    to_socket: Name of the input socket on the destination node.\n\nReturns:\n    Confirmation dict.\n",
+    "inputSchema": {
+      "properties": {
+        "material_name": {
+          "title": "Material Name",
+          "type": "string"
+        },
+        "from_node": {
+          "title": "From Node",
+          "type": "string"
+        },
+        "from_socket": {
+          "title": "From Socket",
+          "type": "string"
+        },
+        "to_node": {
+          "title": "To Node",
+          "type": "string"
+        },
+        "to_socket": {
+          "title": "To Socket",
+          "type": "string"
+        }
+      },
+      "required": [
+        "material_name",
+        "from_node",
+        "from_socket",
+        "to_node",
+        "to_socket"
+      ],
+      "title": "connect_shader_nodesArguments",
+      "type": "object"
+    }
+  },
+  "set_shader_node_input": {
+    "description": "Set the default value of an unconnected input socket on a shader node.\n\nThis is how you dial in a procedural texture: Noise 'Scale' and 'Detail',\nMapping 'Scale' and 'Rotation', a Principled BSDF 'Roughness', and so on.\nA socket that has a link into it ignores its default value, so disconnect\nit first if you want the default to take effect.\n\nArgs:\n    material_name: Name of the material.\n    node_name: Name of the node.\n    socket: Socket name, or a zero-based index. Use the index when names\n        are ambiguous: a Math node has two inputs both called 'Value'.\n    value: A number, a boolean, or a 2-4 component list for vectors and\n        colors (colors are RGBA).\n\nReturns:\n    Dict with the node, socket, and the value that was applied.\n",
+    "inputSchema": {
+      "properties": {
+        "material_name": {
+          "title": "Material Name",
+          "type": "string"
+        },
+        "node_name": {
+          "title": "Node Name",
+          "type": "string"
+        },
+        "socket": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Socket"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "items": {},
+              "type": "array"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "material_name",
+        "node_name",
+        "socket",
+        "value"
+      ],
+      "title": "set_shader_node_inputArguments",
+      "type": "object"
+    }
+  },
+  "create_light": {
+    "description": "Create a new light in the scene.\n\nArgs:\n    type: Light type. One of: POINT, SUN, SPOT, AREA.\n    name: Optional name for the light.\n    location: XYZ location as [x, y, z], default [0, 0, 0].\n    energy: Light energy/power, default 1000.\n    color: RGB color as [r, g, b], default [1.0, 1.0, 1.0].\n\nReturns:\n    Confirmation dict with light name and properties.\n",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "AREA",
+            "POINT",
+            "SPOT",
+            "SUN"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "location": {
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "items": {},
+          "title": "Location",
+          "type": "array"
+        },
+        "energy": {
+          "default": 1000.0,
+          "title": "Energy",
+          "type": "number"
+        },
+        "color": {
+          "default": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "items": {},
+          "title": "Color",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "create_lightArguments",
+      "type": "object"
+    }
+  },
+  "set_light_property": {
+    "description": "Set a property on a light object.\n\nArgs:\n    object_name: Name of the light object.\n    property: Property to set. One of: energy, color, shadow_soft_size, spot_size,\n              spot_blend, area_size, area_size_y, use_shadow, angle,\n              specular_factor, diffuse_factor, volume_factor.\n    value: The value to set. Type depends on the property.\n\nReturns:\n    Confirmation dict.\n",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "object_name": {
+          "title": "Object Name",
+          "type": "string"
+        },
+        "property": {
+          "enum": [
+            "angle",
+            "area_size",
+            "area_size_y",
+            "color",
+            "diffuse_factor",
+            "energy",
+            "shadow_soft_size",
+            "specular_factor",
+            "spot_blend",
+            "spot_size",
+            "use_shadow",
+            "volume_factor"
+          ],
+          "title": "Property",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value"
+        }
+      },
+      "required": [
+        "object_name",
+        "property",
+        "value"
+      ],
+      "title": "set_light_propertyArguments",
+      "type": "object"
+    }
+  },
+  "set_world_background": {
+    "description": "Set the world background to a solid colour or an HDRI environment.\n\nAn HDRI lights the whole scene and gives metal and glass something to\nreflect; without one, metals look dull. Give exactly one of color,\nhdri_path or builtin_hdri.\n\nArgs:\n    color: RGB colour [r, g, b] for a plain background.\n    hdri_path: Absolute path to an HDRI image (.hdr, .exr, ...).\n    builtin_hdri: One of the HDRIs that ship with Blender: city,\n        courtyard, forest, interior, night, studio, sunrise, sunset.\n    strength: Background strength, 0 to 1000, default 1.0.\n    rotation: HDRI turn around the vertical axis in radians, to move\n        where the light comes from. -6.283 to 6.283.\n\nReturns:\n    Confirmation dict.\n",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "color": {
+          "anyOf": [
+            {
+              "items": {},
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Color"
+        },
+        "hdri_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Hdri Path"
+        },
+        "builtin_hdri": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "enum": [
+            "city",
+            "courtyard",
+            "forest",
+            "interior",
+            "night",
+            "studio",
+            "sunrise",
+            "sunset"
+          ],
+          "title": "Builtin Hdri"
+        },
+        "strength": {
+          "default": 1.0,
+          "title": "Strength",
+          "type": "number"
+        },
+        "rotation": {
+          "default": 0.0,
+          "title": "Rotation",
+          "type": "number"
+        }
+      },
+      "title": "set_world_backgroundArguments",
+      "type": "object"
+    }
+  },
+  "create_camera": {
+    "description": "Create a new camera in the scene.\n\nArgs:\n    name: Name for the camera, default \"Camera\".\n    location: XYZ location as [x, y, z], default [0, 0, 0].\n    rotation: XYZ Euler rotation in radians as [x, y, z], default [0, 0, 0].\n    lens: Focal length in mm, default 50.\n\nReturns:\n    Confirmation dict with camera name and properties.\n",
+    "inputSchema": {
+      "properties": {
+        "name": {
+          "default": "Camera",
+          "title": "Name",
+          "type": "string"
+        },
+        "location": {
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "items": {},
+          "title": "Location",
+          "type": "array"
+        },
+        "rotation": {
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "items": {},
+          "title": "Rotation",
+          "type": "array"
+        },
+        "lens": {
+          "default": 50.0,
+          "title": "Lens",
+          "type": "number"
+        }
+      },
+      "title": "create_cameraArguments",
+      "type": "object"
+    }
+  },
+  "set_camera_property": {
+    "description": "Set a property on a camera.\n\nArgs:\n    object_name: Name of the camera object.\n    property: Property to set. One of: lens, clip_start, clip_end, sensor_width,\n              sensor_height, dof.use_dof, dof.focus_distance, dof.aperture_fstop,\n              ortho_scale, shift_x, shift_y, type, sensor_fit.\n    value: The value to set.\n\nReturns:\n    Confirmation dict.\n",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "object_name": {
+          "title": "Object Name",
+          "type": "string"
+        },
+        "property": {
+          "enum": [
+            "clip_end",
+            "clip_start",
+            "dof.aperture_fstop",
+            "dof.focus_distance",
+            "dof.use_dof",
+            "lens",
+            "ortho_scale",
+            "sensor_fit",
+            "sensor_height",
+            "sensor_width",
+            "shift_x",
+            "shift_y",
+            "type"
+          ],
+          "title": "Property",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value"
+        }
+      },
+      "required": [
+        "object_name",
+        "property",
+        "value"
+      ],
+      "title": "set_camera_propertyArguments",
+      "type": "object"
+    }
+  },
+  "set_active_camera": {
+    "description": "Set the active scene camera.\n\nArgs:\n    object_name: Name of the camera object to make active.\n\nReturns:\n    Confirmation dict.\n",
+    "inputSchema": {
+      "properties": {
+        "object_name": {
+          "title": "Object Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "object_name"
+      ],
+      "title": "set_active_cameraArguments",
+      "type": "object"
+    }
+  },
+  "point_camera_at": {
+    "description": "Point a camera at an object or a specific location using a Track To constraint.\n\nArgs:\n    camera_name: Name of the camera object.\n    target: Name of an existing object to point at, as a string. For\n        coordinates use `location` instead. Mutually exclusive with location.\n    location: XYZ location to point at as [x, y, z]. Mutually exclusive with target.\n\nReturns:\n    Confirmation dict.\n",
+    "inputSchema": {
+      "properties": {
+        "camera_name": {
+          "title": "Camera Name",
+          "type": "string"
+        },
+        "target": {
+          "default": "",
+          "title": "Target",
+          "type": "string"
+        },
+        "location": {
+          "anyOf": [
+            {
+              "items": {},
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Location"
+        }
+      },
+      "required": [
+        "camera_name"
+      ],
+      "title": "point_camera_atArguments",
+      "type": "object"
+    }
+  },
+  "capture_viewport": {
+    "description": "Render the viewport to a file or return as base64.\n\nArgs:\n    filepath: Optional absolute path for output image. If empty, returns base64-encoded image.\n    width: Render width in pixels, default 1920.\n    height: Render height in pixels, default 1080.\n\nReturns:\n    Dict with filepath or base64 image data.\n",
+    "inputSchema": {
+      "properties": {
+        "filepath": {
+          "default": "",
+          "title": "Filepath",
+          "type": "string"
+        },
+        "width": {
+          "default": 1920,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "default": 1080,
+          "title": "Height",
+          "type": "integer"
+        }
+      },
+      "title": "capture_viewportArguments",
+      "type": "object"
+    }
+  },
+  "set_render_resolution": {
+    "description": "Set the render resolution.\n\nArgs:\n    width: Render width in pixels. Range: 1-8192.\n    height: Render height in pixels. Range: 1-8192.\n    percentage: Resolution percentage scale. Range: 1-100.\n\nReturns:\n    Confirmation dict with the new resolution settings.\n",
+    "inputSchema": {
+      "properties": {
+        "width": {
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "title": "Height",
+          "type": "integer"
+        },
+        "percentage": {
+          "default": 100,
+          "title": "Percentage",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "width",
+        "height"
+      ],
+      "title": "set_render_resolutionArguments",
+      "type": "object"
+    }
+  },
+  "set_render_samples": {
+    "description": "Set the number of render samples.\n\nArgs:\n    samples: Number of samples. Range: 1-10000.\n\nReturns:\n    Confirmation dict with the new sample count.\n",
+    "inputSchema": {
+      "properties": {
+        "samples": {
+          "title": "Samples",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "samples"
+      ],
+      "title": "set_render_samplesArguments",
+      "type": "object"
+    }
+  },
+  "set_output_format": {
+    "description": "Set the render output format and optionally the output file path.\n\nArgs:\n    format: Output format. One of: PNG, JPEG, OPEN_EXR, TIFF, BMP.\n    filepath: Optional output file path. Must be an absolute path.\n\nReturns:\n    Confirmation dict with the new output settings.\n",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "enum": [
+            "BMP",
+            "JPEG",
+            "OPEN_EXR",
+            "PNG",
+            "TIFF"
+          ],
+          "title": "Format",
+          "type": "string"
+        },
+        "filepath": {
+          "default": "",
+          "title": "Filepath",
+          "type": "string"
+        }
+      },
+      "required": [
+        "format"
+      ],
+      "title": "set_output_formatArguments",
+      "type": "object"
+    }
+  },
+  "render_image": {
+    "description": "Render the current scene to an image file.\n\nArgs:\n    filepath: Output file path for the rendered image. Must be an absolute path\n        with a valid image extension (.png, .jpg, .exr, .tiff, .bmp) in a\n        directory that exists. Empty means render.png in the system temp\n        directory.\n\nReturns:\n    Confirmation dict with the output file path.\n",
+    "inputSchema": {
+      "properties": {
+        "filepath": {
+          "default": "",
+          "title": "Filepath",
+          "type": "string"
+        }
+      },
+      "title": "render_imageArguments",
+      "type": "object"
+    }
+  },
+  "create_curve": {
+    "description": "Create a new curve object.\n\nArgs:\n    type: Curve type - BEZIER, NURBS, or PATH.\n    name: Optional name for the curve object.\n    location: 3D location as (x, y, z).\n\nReturns:\n    Dict with created curve name and type.\n",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "default": "BEZIER",
+          "enum": [
+            "BEZIER",
+            "NURBS",
+            "PATH"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "name": {
+          "default": "",
+          "title": "Name",
+          "type": "string"
+        },
+        "location": {
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "items": {
+            "type": "number"
+          },
+          "title": "Location",
+          "type": "array"
+        }
+      },
+      "title": "create_curveArguments",
+      "type": "object"
+    }
+  },
+  "add_curve_point": {
+    "description": "Add a control point to an existing curve.\n\nArgs:\n    curve_name: Name of the curve object to add a point to.\n    location: 3D location for the new point as (x, y, z).\n    handle_type: Handle type - AUTO, VECTOR, ALIGNED, or FREE.\n\nReturns:\n    Dict with curve name and new point count.\n",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "curve_name": {
+          "title": "Curve Name",
+          "type": "string"
+        },
+        "location": {
+          "default": [
+            0,
+            0,
+            0
+          ],
+          "items": {
+            "type": "number"
+          },
+          "title": "Location",
+          "type": "array"
+        },
+        "handle_type": {
+          "default": "AUTOMATIC",
+          "enum": [
+            "ALIGNED",
+            "AUTO",
+            "AUTOMATIC",
+            "FREE",
+            "FREE_ALIGN",
+            "TOGGLE_FREE_ALIGN",
+            "VECTOR"
+          ],
+          "title": "Handle Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "curve_name"
+      ],
+      "title": "add_curve_pointArguments",
+      "type": "object"
+    }
+  },
+  "set_curve_property": {
+    "description": "Set a property on a curve object.\n\nArgs:\n    curve_name: Name of the curve object.\n    property: Property to set - resolution_u, fill_mode, bevel_depth,\n              bevel_resolution, extrude, twist_mode, or use_fill_caps.\n    value: Value to set. Type depends on property.\n\nReturns:\n    Confirmation dict with property name and new value.\n",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "curve_name": {
+          "title": "Curve Name",
+          "type": "string"
+        },
+        "property": {
+          "enum": [
+            "bevel_depth",
+            "bevel_resolution",
+            "extrude",
+            "fill_mode",
+            "resolution_u",
+            "twist_mode",
+            "use_fill_caps"
+          ],
+          "title": "Property",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value"
+        }
+      },
+      "required": [
+        "curve_name",
+        "property",
+        "value"
+      ],
+      "title": "set_curve_propertyArguments",
+      "type": "object"
+    }
+  },
+  "create_collection": {
+    "description": "Create a new collection, optionally nested under a parent collection.\n\nArgs:\n    name: Name for the new collection.\n    parent: Optional name of parent collection to nest under.\n            Empty string uses the scene's root collection.\n\nReturns:\n    Dict with the created collection's name and parent.\n",
+    "inputSchema": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "parent": {
+          "default": "",
+          "title": "Parent",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "create_collectionArguments",
+      "type": "object"
+    }
+  },
+  "move_to_collection": {
+    "description": "Move objects to a collection, unlinking them from their current collections.\n\nArgs:\n    object_names: List of object names to move.\n    collection_name: Name of the destination collection.\n\nReturns:\n    Dict with the moved objects and destination collection.\n",
+    "inputSchema": {
+      "properties": {
+        "object_names": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Object Names",
+          "type": "array"
+        },
+        "collection_name": {
+          "title": "Collection Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "object_names",
+        "collection_name"
+      ],
+      "title": "move_to_collectionArguments",
+      "type": "object"
+    }
+  },
+  "save_file": {
+    "description": "Save the current Blender file.\n\nIf filepath is empty, saves to the current file path (overwrite).\nIf filepath is provided, performs a \"Save As\" to the given path.\n\nArgs:\n    filepath: Optional absolute path to save as. Must have .blend extension.\n              Empty string saves to current file.\n\nReturns:\n    Dict with the saved file path.\n",
+    "inputSchema": {
+      "properties": {
+        "filepath": {
+          "default": "",
+          "title": "Filepath",
+          "type": "string"
+        }
+      },
+      "title": "save_fileArguments",
+      "type": "object"
+    }
+  },
+  "sweep_profile_along_path": {
+    "description": "Sweep a closed profile along a 3D path to make a solid tube, pipe, cable or rope.\n\nUse this for anything that follows a route: hoses, handrails, wires, vines,\ntentacles, roads. It orients the profile with parallel transport, so the\ntube never creases or folds where the path turns vertical, and it reports\nwhether any bend is too tight for the profile to fit around.\n\nArgs:\n    path_points: Centreline as a list of [x, y, z] points, in order. At\n        least 2, at most 2000. Consecutive points must differ.\n    profile: Cross-section shape - CIRCLE, SQUARE, HEXAGON, or TRIANGLE.\n    radius: Distance from the centreline to the furthest point of the\n        profile, in Blender units. Must be positive.\n    sides: Number of sides for a CIRCLE profile (3-1024). Ignored by the\n        fixed-sided profiles.\n    resolution: Samples generated between each pair of path points, which\n        smooths the path with a centripetal Catmull-Rom spline. 0 uses the\n        points exactly as given. 8-16 gives a smooth curve.\n    twist: Total rotation of the profile about the path from start to end,\n        in radians. Spreads evenly along the path.\n    caps: Close both ends. Leave True for a printable solid.\n    name: Name for the created object.\n\nReturns:\n    Dict with the object name, vertex and face counts, and a validity\n    report: min_clearance_ratio (path curvature radius over profile radius\n    at the tightest point), tightest_point, and self_intersects. A ratio\n    below 1.0 means rings overlap inside the bend, so the result is\n    watertight but is not a solid.\n",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "path_points": {
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "title": "Path Points",
+          "type": "array"
+        },
+        "profile": {
+          "default": "CIRCLE",
+          "enum": [
+            "CIRCLE",
+            "HEXAGON",
+            "SQUARE",
+            "TRIANGLE"
+          ],
+          "title": "Profile",
+          "type": "string"
+        },
+        "radius": {
+          "default": 1.0,
+          "title": "Radius",
+          "type": "number"
+        },
+        "sides": {
+          "default": 16,
+          "title": "Sides",
+          "type": "integer"
+        },
+        "resolution": {
+          "default": 0,
+          "title": "Resolution",
+          "type": "integer"
+        },
+        "twist": {
+          "default": 0.0,
+          "title": "Twist",
+          "type": "number"
+        },
+        "caps": {
+          "default": true,
+          "title": "Caps",
+          "type": "boolean"
+        },
+        "name": {
+          "default": "Sweep",
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path_points"
+      ],
+      "title": "sweep_profile_along_pathArguments",
+      "type": "object"
+    }
+  },
+  "add_compositor_effect": {
+    "description": "Add a post-processing effect at the end of the compositor chain.\n\nEffects apply to every render in order, so add glare before film grain.\n\nArgs:\n    effect: One of:\n        glare (inputs: Type Bloom/Fog Glow/Streaks/Ghosts/Simple Star/\n            Sun Beams, Quality High/Medium/Low, Threshold, Strength, Size,\n            Saturation, Tint, Streaks, Streaks Angle),\n        lens_distortion (Type Radial/Horizontal, Distortion -1..1,\n            Dispersion, Fit),\n        color_balance (Type Lift/Gamma/Gain or\n            \"Offset/Power/Slope (ASC-CDL)\" or White Point, Factor, Lift,\n            Gamma, Gain as RGBA lists, Temperature, Tint),\n        denoise (Prefilter, Quality, HDR), blur (Size [x, y] in pixels,\n            Type Gaussian...), exposure (Exposure), brightness_contrast\n            (Brightness, Contrast), hue_saturation (Hue, Saturation, Value,\n            Factor), kuwahara (painterly), pixelate, posterize,\n            anti_aliasing,\n        vignette (Factor, Feather, Corner Roundness, Scale [x, y]),\n        film_grain (Preset, ISO 50..3200, Animated, Softness),\n        chromatic_aberration (Factor, Type, Samples), sepia (Tone,\n            Saturation, Contrast), split_toning (Highlights, Shadows as\n            RGBA, Balance), sensor_noise (Luminance Noise, Chroma Noise),\n        unsharp_mask (Radius, Factor), tune_image (Contrast, Color\n        Boost, Clarity, Sharpen).\n    settings: Input name to value, e.g. {\"Type\": \"Fog Glow\",\n        \"Strength\": 0.6}. Names are the node's input labels.\n\nReturns:\n    Dict with the new node's name (use it to edit or remove the effect)\n    and its input names.\n",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "effect": {
+          "enum": [
+            "anti_aliasing",
+            "blur",
+            "brightness_contrast",
+            "chromatic_aberration",
+            "color_balance",
+            "denoise",
+            "exposure",
+            "film_grain",
+            "glare",
+            "hue_saturation",
+            "kuwahara",
+            "lens_distortion",
+            "pixelate",
+            "posterize",
+            "sensor_noise",
+            "sepia",
+            "split_toning",
+            "tune_image",
+            "unsharp_mask",
+            "vignette"
+          ],
+          "title": "Effect",
+          "type": "string"
+        },
+        "settings": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Settings"
+        }
+      },
+      "required": [
+        "effect"
+      ],
+      "title": "add_compositor_effectArguments",
+      "type": "object"
+    }
+  },
+  "set_compositor_effect": {
+    "description": "Change the settings of an effect already in the compositor.\n\nArgs:\n    node_name: The node name returned by add_compositor_effect or\n        list_compositor, e.g. \"Glare\".\n    settings: Input name to value, as for add_compositor_effect.\n\nReturns:\n    Dict with the node name and its inputs after the change.\n",
+    "inputSchema": {
+      "properties": {
+        "node_name": {
+          "title": "Node Name",
+          "type": "string"
+        },
+        "settings": {
+          "additionalProperties": true,
+          "title": "Settings",
+          "type": "object"
+        }
+      },
+      "required": [
+        "node_name",
+        "settings"
+      ],
+      "title": "set_compositor_effectArguments",
+      "type": "object"
+    }
+  },
+  "set_color_management": {
+    "description": "Set how the scene's light becomes final pixel colours.\n\nAgX (the default) handles bright highlights gracefully; Standard is for\nflat graphics and UI shots; Khronos PBR Neutral keeps product colours\ntrue. A look adds contrast on top. Leave anything unset to keep it.\n\nArgs:\n    view_transform: One of: AgX, Standard, Filmic, Filmic Log,\n        Khronos PBR Neutral, ACES 1.3, ACES 2.0, False Color, Raw.\n    look: Contrast look, short name. AgX and False Color offer Punchy,\n        Greyscale, Base Contrast and Very Low to Very High Contrast; most\n        others offer Very Low to Very High Contrast; ACES offers\n        Reference Gamut Compression. \"None\" clears it. Applies to the\n        view transform being set, or the current one.\n    exposure: Brightness in stops. Range -10.0 to 10.0; 0 is unchanged.\n    gamma: Extra gamma. Range 0.0 to 5.0; 1.0 is unchanged.\n    display_device: One of: sRGB, Display P3, Rec.1886, Rec.2020,\n        Rec.2100-PQ, Rec.2100-HLG.\n    white_balance_temperature: Kelvin, 1800 to 100000. Lower warms the\n        image, higher cools it. Setting it turns white balance on.\n    working_space: Color space the file renders and mixes colours in:\n        Linear Rec.709 (default), Linear Rec.2020 or ACEScg (wide gamut,\n        for VFX pipelines).\n    convert_colors: With working_space: convert existing colours so they\n        look the same; false keeps the raw numbers.\n\nReturns:\n    Dict with the full colour management state after the change.\n",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "view_transform": {
+          "default": "",
+          "enum": [
+            "ACES 1.3",
+            "ACES 2.0",
+            "AgX",
+            "False Color",
+            "Filmic",
+            "Filmic Log",
+            "Khronos PBR Neutral",
+            "Raw",
+            "Standard"
+          ],
+          "title": "View Transform",
+          "type": "string"
+        },
+        "look": {
+          "default": "",
+          "enum": [
+            "Base Contrast",
+            "Greyscale",
+            "High Contrast",
+            "Low Contrast",
+            "Medium Contrast",
+            "Medium High Contrast",
+            "Medium Low Contrast",
+            "None",
+            "Punchy",
+            "Reference Gamut Compression",
+            "Very High Contrast",
+            "Very Low Contrast"
+          ],
+          "title": "Look",
+          "type": "string"
+        },
+        "exposure": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Exposure"
+        },
+        "gamma": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gamma"
+        },
+        "display_device": {
+          "default": "",
+          "enum": [
+            "Display P3",
+            "Rec.1886",
+            "Rec.2020",
+            "Rec.2100-HLG",
+            "Rec.2100-PQ",
+            "sRGB"
+          ],
+          "title": "Display Device",
+          "type": "string"
+        },
+        "white_balance_temperature": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "White Balance Temperature"
+        },
+        "working_space": {
+          "default": "",
+          "enum": [
+            "ACEScg",
+            "Linear Rec.2020",
+            "Linear Rec.709"
+          ],
+          "title": "Working Space",
+          "type": "string"
+        },
+        "convert_colors": {
+          "default": true,
+          "title": "Convert Colors",
+          "type": "boolean"
+        }
+      },
+      "title": "set_color_managementArguments",
+      "type": "object"
+    }
+  },
+  "set_film": {
+    "description": "Set film options: transparent background and pixel filter.\n\nArgs:\n    transparent: Render the world background as transparent, for\n        compositing or product cut-outs. Needs PNG or EXR output to keep\n        the alpha.\n    transparent_glass: Cycles only. Let the background show through glass\n        and other transmissive surfaces when transparent is on.\n    filter_width: Cycles pixel filter width in pixels, 0.01 to 10.0.\n        1.5 is Blender's default; lower is sharper, higher is softer.\n\nReturns:\n    Dict with the film settings after the change.\n",
+    "inputSchema": {
+      "properties": {
+        "transparent": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Transparent"
+        },
+        "transparent_glass": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Transparent Glass"
+        },
+        "filter_width": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Filter Width"
+        }
+      },
+      "title": "set_filmArguments",
+      "type": "object"
+    }
+  },
+  "set_eevee_quality": {
+    "description": "Tune EEVEE's reflections, global illumination, shadows and volumes.\n\nLeave anything unset to keep it.\n\nArgs:\n    raytracing: Screen-space ray traced reflections and refraction.\n    ray_tracing_method: PROBE (fast, uses light probes) or SCREEN\n        (accurate for what is on screen).\n    fast_gi: Approximate bounced light.\n    fast_gi_method: GLOBAL_ILLUMINATION or AMBIENT_OCCLUSION_ONLY.\n    shadow_pool_size: Shadow memory in MB: 16 to 2048 in powers of two,\n        plus 1536 (new in 5.2). Raise it if shadows go blocky.\n    shadow_rays: Soft shadow rays per light, 1 to 4.\n    shadow_steps: Soft shadow steps, 1 to 16.\n    volumetric_samples: Fog and smoke slices, 1 to 256.\n    volumetric_tile_size: Volume detail in pixels: 1, 2, 4, 8 or 16\n        (smaller is sharper and slower).\n    volumetric_shadows: Volumes cast shadows on themselves.\n    clamp_direct: Cap on direct light per sample, 0 for none.\n    clamp_indirect: Cap on bounced light per sample, 0 for none.\n\nReturns:\n    Dict with the EEVEE settings after the change.\n",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "raytracing": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Raytracing"
+        },
+        "ray_tracing_method": {
+          "default": "",
+          "enum": [
+            "PROBE",
+            "SCREEN"
+          ],
+          "title": "Ray Tracing Method",
+          "type": "string"
+        },
+        "fast_gi": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fast Gi"
+        },
+        "fast_gi_method": {
+          "default": "",
+          "enum": [
+            "AMBIENT_OCCLUSION_ONLY",
+            "GLOBAL_ILLUMINATION"
+          ],
+          "title": "Fast Gi Method",
+          "type": "string"
+        },
+        "shadow_pool_size": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Shadow Pool Size"
+        },
+        "shadow_rays": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Shadow Rays"
+        },
+        "shadow_steps": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Shadow Steps"
+        },
+        "volumetric_samples": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Volumetric Samples"
+        },
+        "volumetric_tile_size": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Volumetric Tile Size"
+        },
+        "volumetric_shadows": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Volumetric Shadows"
+        },
+        "clamp_direct": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Clamp Direct"
+        },
+        "clamp_indirect": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Clamp Indirect"
+        }
+      },
+      "title": "set_eevee_qualityArguments",
+      "type": "object"
+    }
+  }
+}

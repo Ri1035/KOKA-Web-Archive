@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Build/deploy staging
+dist-site/
+_deploy/
+
+# Local archives (too heavy for git; kept on disk)
+archive/p7_frames/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+
+# Blender temp
+*.blend@
+*.blend2

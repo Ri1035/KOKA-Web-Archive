@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#01040f">
+<title>CHALDEAS · 迦勒底亚斯 中央观测室</title>
+<style>
+  :root {
+    --bg: #01040f;
+    --ink: #e8f7ff;
+    --ink-2: rgba(212, 238, 255, .82);
+    --ink-3: rgba(178, 220, 252, .62);
+    --cyan: #62dcff;
+    --cyan-hot: #bff3ff;
+    --line: rgba(120, 205, 255, .20);
+    --line-2: rgba(120, 205, 255, .38);
+    --glass: rgba(3, 12, 30, .52);
+    --f-en: "Bahnschrift", "DIN Alternate", "Segoe UI", system-ui, sans-serif;
+    --f-zh: "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    --ease: cubic-bezier(.2, .7, .1, 1);
+    --pad: clamp(16px, 2.4vw, 34px);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overflow: hidden;
+    font: 13px/1.5 var(--f-en), var(--f-zh); -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent; user-select: none; }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none;
+    cursor: grab; outline: none; }
+  #view:active { cursor: grabbing; }
+
+  /* ------------------------------------------------ HUD 通用 */
+  .hud { position: fixed; z-index: 3; transition: opacity .6s var(--ease), transform .6s var(--ease); }
+  body:not(.ready) .hud { opacity: 0; }
+  body.no-hud .hud { opacity: 0; pointer-events: none; }
+  body.no-hud #frame { opacity: 0; }
+  .en { font-family: var(--f-en); letter-spacing: .18em; text-transform: uppercase; }
+  .zh { font-family: var(--f-zh); }
+  .num { font-variant-numeric: tabular-nums; font-family: var(--f-en); }
+
+  /* 屏幕四角取景框 */
+  #frame { position: fixed; inset: 12px; z-index: 2; pointer-events: none; transition: opacity .6s; }
+  #frame i { position: absolute; width: 18px; height: 18px; border: 1px solid var(--line-2); }
+  #frame i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; }
+  #frame i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; }
+  #frame i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; }
+  #frame i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; }
+
+  /* 边缘暗角与四角柔光压暗，保证 HUD 文字在亮墙上清晰可读 */
+  #shade { position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background:
+      radial-gradient(ellipse 36% 28% at 0% 0%, rgba(1, 4, 15, .72) 0%, transparent 72%),
+      radial-gradient(ellipse 36% 30% at 100% 0%, rgba(1, 4, 15, .76) 0%, transparent 72%),
+      linear-gradient(180deg, rgba(1, 4, 15, .58) 0%, rgba(1, 4, 15, 0) 20%),
+      linear-gradient(0deg, rgba(1, 4, 15, .68) 0%, rgba(1, 4, 15, 0) 28%);
+    transition: opacity .6s; }
+  body.no-hud #shade { opacity: 0; }
+  #brand, #readout, #heading, #caption, #hint {
+    text-shadow: 0 1px 10px rgba(1, 4, 15, .92), 0 0 22px rgba(1, 4, 15, .75); }
+
+  /* ------------------------------------------------ 左上：标识 */
+  #brand { top: var(--pad); left: var(--pad); display: flex; gap: 14px; align-items: center; pointer-events: none; }
+  #brand img { width: 46px; height: auto; filter: drop-shadow(0 0 10px rgba(98, 220, 255, .55)); }
+  #brand h1 { margin: 0; font: 400 22px/1 var(--f-en); letter-spacing: .42em; color: #fff;
+    text-shadow: 0 0 18px rgba(98, 220, 255, .45); }
+  #brand p { margin: 7px 0 0; font: 12px/1 var(--f-zh); letter-spacing: .32em; color: var(--ink-2); }
+  #brand .sys { margin-top: 9px; display: flex; align-items: center; gap: 8px; font-size: 10px; color: var(--ink-3); }
+  #brand .sys::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--cyan);
+    box-shadow: 0 0 8px var(--cyan); animation: blink 2.4s infinite; }
+  #brand .sys::after { content: ""; width: 64px; height: 1px; background: linear-gradient(90deg, var(--line-2), transparent); }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+
+  /* ------------------------------------------------ 顶部居中：方位刻度 */
+  #heading { top: calc(var(--pad) + 2px); left: 50%; transform: translateX(-50%); width: min(340px, 34vw);
+    pointer-events: none; text-align: center; }
+  #heading .ruler { position: relative; height: 14px; overflow: hidden;
+    -webkit-mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+            mask: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); }
+  #heading .ticks { position: absolute; inset: 0 -200px; background:
+      repeating-linear-gradient(90deg, var(--line-2) 0 1px, transparent 1px 10px) 0 9px / 100% 5px no-repeat,
+      repeating-linear-gradient(90deg, var(--ink-2) 0 1px, transparent 1px 50px) 0 4px / 100% 10px no-repeat; }
+  #heading .needle { position: absolute; left: 50%; top: 0; width: 1px; height: 14px; background: var(--cyan);
+    box-shadow: 0 0 6px var(--cyan); }
+  #heading .az { margin-top: 6px; font-size: 10px; color: var(--ink-3); letter-spacing: .3em; }
+  #heading .az b { color: var(--ink); font-weight: 400; letter-spacing: .12em; }
+
+  /* ------------------------------------------------ 右上：读数 */
+  #readout { top: var(--pad); right: var(--pad); pointer-events: none; display: grid; gap: 9px; min-width: 210px; }
+  .row { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 14px;
+    padding-bottom: 7px; border-bottom: 1px solid var(--line); }
+  .row:last-child { border-bottom: 0; }
+  .row .k { font: 11px/1 var(--f-zh); letter-spacing: .2em; color: var(--ink-2); }
+  .row .k small { display: block; margin-top: 4px; font: 9px/1 var(--f-en); letter-spacing: .22em; color: rgba(178, 220, 252, .48); }
+  .row .v { text-align: right; font: 400 15px/1 var(--f-en); letter-spacing: .08em; color: var(--ink); }
+  .row .v em { font-style: normal; font-size: 10px; color: var(--ink-3); margin-left: 4px; letter-spacing: .14em; }
+  .meter { margin-top: 6px; height: 2px; background: var(--line); position: relative; overflow: hidden; }
+  .meter i { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, rgba(98, 220, 255, .3), var(--cyan));
+    box-shadow: 0 0 8px var(--cyan); transition: width .8s var(--ease); }
+
+  /* ------------------------------------------------ 左下：镜头字幕 */
+  #caption { left: var(--pad); bottom: calc(var(--pad) + 92px); pointer-events: none; max-width: 440px; }
+  #caption .no { display: flex; align-items: center; gap: 12px; font: 300 12px/1 var(--f-en); letter-spacing: .3em; color: var(--cyan); }
+  #caption .no::after { content: ""; width: 54px; height: 1px; background: linear-gradient(90deg, var(--cyan), transparent); }
+  #caption h2 { margin: 12px 0 0; display: flex; align-items: baseline; gap: 14px; font-weight: 400; }
+  #caption h2 .zh { font-size: 30px; letter-spacing: .26em; color: #fff; text-shadow: 0 0 22px rgba(98, 220, 255, .35); }
+  #caption h2 .en { font-size: 12px; color: var(--ink-2); letter-spacing: .34em; }
+  #caption p { margin: 10px 0 0; font: 12px/1.7 var(--f-zh); letter-spacing: .14em; color: var(--ink-2); }
+  #caption > * { transition: opacity .5s var(--ease), transform .7s var(--ease), filter .5s; }
+  #caption.swap > * { opacity: 0; transform: translateX(-14px); filter: blur(4px); }
+  #caption.swap > :nth-child(2) { transition-delay: .04s; }
+
+  /* ------------------------------------------------ 底部：控制坞 */
+  #dock { left: 50%; bottom: var(--pad); transform: translateX(-50%); display: flex; align-items: stretch;
+    background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+    width: max-content; max-width: calc(100vw - 2 * var(--pad)); white-space: nowrap; }
+  #dock::before { content: ""; position: absolute; left: 0; top: 0; width: 12px; height: 12px;
+    background: linear-gradient(135deg, var(--cyan) 0 1px, transparent 1px); opacity: .7; }
+  .seg { display: flex; align-items: stretch; }
+  .seg + .seg { border-left: 1px solid var(--line); }
+  button { appearance: none; font: inherit; color: var(--ink-2); background: none; border: 0; cursor: pointer;
+    position: relative; transition: color .25s, background .25s; }
+  button:hover { color: #fff; background: rgba(98, 220, 255, .06); }
+  button:focus-visible { outline: 1px solid var(--cyan); outline-offset: -3px; }
+
+  .view { padding: 11px 16px 12px; display: grid; justify-items: center; gap: 5px; min-width: 64px; }
+  .view .n { font: 300 9px/1 var(--f-en); letter-spacing: .2em; color: var(--ink-3); transition: color .25s; }
+  .view .l { font: 13px/1 var(--f-zh); letter-spacing: .2em; padding-left: .2em; }
+  .view::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 0; height: 2px; background: var(--cyan);
+    box-shadow: 0 0 10px var(--cyan); transform: translateX(-50%); transition: width .45s var(--ease); }
+  .view.on { color: #fff; }
+  .view.on .n { color: var(--cyan); }
+  .view.on::after { width: 26px; }
+  .view .prog { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: rgba(98, 220, 255, .28); }
+
+  .tool { width: 50px; display: grid; place-items: center; }
+  .tool svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  .tool.on { color: var(--cyan); }
+  .tool.on svg { filter: drop-shadow(0 0 5px rgba(98, 220, 255, .8)); }
+  .tool .tip { position: absolute; bottom: calc(100% + 12px); left: 50%; transform: translate(-50%, 4px); white-space: nowrap;
+    font: 11px/1 var(--f-zh); letter-spacing: .14em; color: var(--ink); background: rgba(3, 12, 30, .86);
+    border: 1px solid var(--line); padding: 7px 10px; opacity: 0; pointer-events: none; transition: .2s; }
+  .tool .tip kbd { font: 10px var(--f-en); color: var(--cyan); margin-left: 8px; }
+  .tool:hover .tip { opacity: 1; transform: translate(-50%, 0); }
+
+  .speed { display: flex; align-items: center; gap: 10px; padding: 0 16px 0 14px; }
+  .speed span { font: 10px/1 var(--f-zh); letter-spacing: .2em; color: var(--ink-3); }
+  .speed output { width: 34px; font: 12px/1 var(--f-en); color: var(--ink); text-align: right; }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 96px; height: 18px; background: none; cursor: pointer; margin: 0; }
+  input[type=range]::-webkit-slider-runnable-track { height: 1px; background: linear-gradient(90deg, var(--cyan) var(--p, 33%), var(--line-2) var(--p, 33%)); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 9px; height: 9px; margin-top: -4px; background: var(--bg);
+    border: 1px solid var(--cyan); transform: rotate(45deg); box-shadow: 0 0 8px rgba(98, 220, 255, .7); }
+  input[type=range]::-moz-range-track { height: 1px; background: var(--line-2); }
+  input[type=range]::-moz-range-progress { height: 1px; background: var(--cyan); }
+  input[type=range]::-moz-range-thumb { width: 8px; height: 8px; border-radius: 0; background: var(--bg); border: 1px solid var(--cyan); transform: rotate(45deg); }
+
+  /* ------------------------------------------------ 右下：提示 / 显隐 */
+  #hint { right: var(--pad); bottom: calc(var(--pad) + 92px); pointer-events: none; text-align: right;
+    font: 11px/2 var(--f-zh); letter-spacing: .14em; color: var(--ink-3); }
+  #hint kbd { font: 10px/1 var(--f-en); color: var(--ink-2); border: 1px solid var(--line); padding: 2px 5px; margin: 0 2px; }
+  #restore { position: fixed; z-index: 4; right: var(--pad); bottom: var(--pad); width: 40px; height: 40px;
+    display: grid; place-items: center; border: 1px solid var(--line); background: var(--glass); opacity: 0;
+    pointer-events: none; transition: opacity .4s; color: var(--ink-2); }
+  #restore svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.4; }
+  body.no-hud #restore { opacity: .55; pointer-events: auto; }
+  body.no-hud #restore:hover { opacity: 1; }
+
+  /* ------------------------------------------------ 启动画面 */
+  #boot { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background:
+      radial-gradient(ellipse at 50% 46%, #062048 0%, #020a1e 42%, #01040f 75%);
+    transition: opacity 1.4s var(--ease), visibility 1.4s; }
+  body.ready #boot { opacity: 0; visibility: hidden; }
+  #boot .core { position: relative; display: grid; justify-items: center; }
+  #boot .seal { position: relative; width: 168px; height: 168px; display: grid; place-items: center; }
+  #boot .seal img { width: 78px; filter: drop-shadow(0 0 14px rgba(98, 220, 255, .7)); animation: breathe 3s ease-in-out infinite; }
+  #boot .seal svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #boot .seal .r1 { animation: spin 14s linear infinite; transform-origin: 50% 50%; }
+  #boot .seal .r2 { animation: spin 22s linear infinite reverse; transform-origin: 50% 50%; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes breathe { 0%, 100% { opacity: .85; } 50% { opacity: 1; } }
+  #boot h3 { margin: 26px 0 0; font: 300 20px/1 var(--f-en); letter-spacing: .6em; padding-left: .6em; color: #fff; }
+  #boot .sub { margin-top: 10px; font: 11px/1 var(--f-zh); letter-spacing: .4em; padding-left: .4em; color: var(--ink-3); }
+  #boot .bar { margin-top: 26px; width: 240px; height: 1px; background: var(--line); position: relative; }
+  #boot .bar i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); transition: width .5s var(--ease); }
+  #boot .log { margin-top: 16px; width: 240px; height: 72px; overflow: hidden; font: 10px/18px var(--f-en); letter-spacing: .12em; color: var(--ink-3);
+    display: flex; flex-direction: column; justify-content: flex-end; }
+  #boot .log div { display: flex; justify-content: space-between; animation: in .4s var(--ease); }
+  #boot .log div b { font-weight: 400; color: var(--cyan); }
+  #boot .log .err { color: #ff8a8a; }
+  @keyframes in { from { opacity: 0; transform: translateY(6px); } }
+
+  /* ------------------------------------------------ 窄屏 */
+  @media (max-width: 900px) {
+    #heading, #hint { display: none; }
+    #readout { min-width: 0; }
+    #readout .row:nth-child(n+3) { display: none; }
+  }
+  @media (max-width: 720px) {
+    #brand img { width: 34px; }
+    #brand h1 { font-size: 16px; letter-spacing: .28em; }
+    #brand p { font-size: 11px; letter-spacing: .2em; }
+    #brand .sys { display: none; }
+    #readout { display: none; }
+    #caption { bottom: calc(var(--pad) + 114px); }
+    #caption h2 .zh { font-size: 21px; }
+    #caption p { display: none; }
+    #dock { flex-wrap: wrap; justify-content: center; width: calc(100vw - 2 * var(--pad)); white-space: normal; }
+    .seg.views { width: 100%; justify-content: space-between; border-bottom: 1px solid var(--line); }
+    .seg + .seg { border-left: 0; }
+    .view { min-width: 0; flex: 1; padding: 9px 2px 10px; }
+    .view .l { font-size: 12px; letter-spacing: .1em; padding-left: .1em; }
+    .tool { width: 36px; height: 42px; }
+    .tool .tip { display: none; }
+    .speed { padding: 0 6px; gap: 6px; }
+    .speed span { display: none; }
+    input[type=range] { width: 58px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0"></canvas>
+<div id="shade"></div>
+<div id="frame"><i></i><i></i><i></i><i></i></div>
+
+<!-- 启动画面 -->
+<div id="boot">
+  <div class="core">
+    <div class="seal">
+      <svg viewBox="0 0 168 168" aria-hidden="true">
+        <g class="r1" fill="none" stroke="rgba(98,220,255,.55)">
+          <circle cx="84" cy="84" r="80" stroke-width="1" stroke-dasharray="2 6"/>
+          <circle cx="84" cy="84" r="72" stroke-width="1" stroke-dasharray="60 24 8 24" stroke="rgba(98,220,255,.35)"/>
+        </g>
+        <g class="r2" fill="none">
+          <circle cx="84" cy="84" r="64" stroke="rgba(190,240,255,.5)" stroke-width="1.2" stroke-dasharray="120 282"/>
+        </g>
+      </svg>
+      <img src="./assets/emblem-hud.png" alt="">
+    </div>
+    <h3>CHALDEAS</h3>
+    <div class="sub">近未来观测透镜 · 启动中</div>
+    <div class="bar"><i id="bootBar"></i></div>
+    <div class="log" id="bootLog"></div>
+  </div>
+</div>
+<script>
+  // 启动日志：在主程序加载前就可用，任何错误都显示在启动画面上
+  window.__boot = function (text, state, pct) {
+    var log = document.getElementById('bootLog');
+    if (!log) return;
+    var d = document.createElement('div');
+    d.innerHTML = '<span></span><b></b>';
+    d.firstChild.textContent = text;
+    d.lastChild.textContent = state || '';
+    if (state === 'ERR') d.className = 'err';
+    log.appendChild(d);
+    while (log.children.length > 4) log.removeChild(log.firstChild);
+    if (pct != null) document.getElementById('bootBar').style.width = pct + '%';
+  };
+  window.__boot('SYSTEM BOOT', 'OK', 6);
+  window.__boot('载入观测数据', '…', 12);
+  window.addEventListener('error', function (e) {
+    if (!document.body.classList.contains('ready')) window.__boot(e.message || '未知错误', 'ERR');
+  }, true);
+  window.addEventListener('unhandledrejection', function (e) {
+    if (!document.body.classList.contains('ready')) window.__boot((e.reason && e.reason.message) || String(e.reason), 'ERR');
+  });
+</script>
+
+<!-- 左上：标识 -->
+<div id="brand" class="hud">
+  <img src="./assets/emblem-hud.png" alt="">
+  <div>
+    <h1>CHALDEAS</h1>
+    <p>迦勒底亚斯 · 中央观测室</p>
+    <div class="sys en">Near-future observation lens</div>
+  </div>
+</div>
+
+<!-- 顶部：方位 -->
+<div id="heading" class="hud">
+  <div class="ruler"><div class="ticks" id="ticks"></div><div class="needle"></div></div>
+  <div class="az en">AZ <b class="num" id="az">000.0°</b> &nbsp; EL <b class="num" id="el">+00.0°</b></div>
+</div>
+
+<!-- 右上：读数 -->
+<div id="readout" class="hud">
+  <div class="row">
+    <div class="k">观测对象<small>TARGET</small></div>
+    <div class="v">A.D. 2016<em>EARTH</em></div>
+  </div>
+  <div class="row">
+    <div class="k">人理定础值<small>FOUNDATION</small></div>
+    <div class="v"><span class="num" id="found">0.000</span><div class="meter"><i id="foundBar"></i></div></div>
+  </div>
+  <div class="row">
+    <div class="k">灵子演算<small>RENDER</small></div>
+    <div class="v"><span class="num" id="fps">—</span><em>FPS</em></div>
+  </div>
+  <div class="row">
+    <div class="k">观测时刻<small>LOCAL</small></div>
+    <div class="v num" id="clock">--:--:--</div>
+  </div>
+</div>
+
+<!-- 左下：镜头字幕 -->
+<div id="caption" class="hud swap">
+  <div class="no en" id="capNo">01 / 06</div>
+  <h2><span class="zh" id="capZh">主视</span><span class="en" id="capEn">Main hall</span></h2>
+  <p id="capDesc">中央通道正视 · 球仪悬浮于圆台上方</p>
+</div>
+
+<!-- 右下：提示 -->
+<div id="hint" class="hud">
+  拖动旋转 · 滚轮缩放 · 右键平移<br>
+  <kbd>1</kbd>–<kbd>6</kbd> 视角 &nbsp;<kbd>T</kbd> 巡游 &nbsp;<kbd>␣</kbd> 暂停 &nbsp;<kbd>H</kbd> 隐藏
+</div>
+
+<!-- 底部：控制坞 -->
+<nav id="dock" class="hud">
+  <div class="seg views" id="views"></div>
+  <div class="seg">
+    <button class="tool on" id="tour" aria-label="自动巡游">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.6v6.8l5.6-3.4z"/></svg>
+      <span class="tip">自动巡游<kbd>T</kbd></span>
+    </button>
+    <button class="tool" id="pause" aria-label="暂停">
+      <svg viewBox="0 0 24 24"><path d="M9 6.5v11M15 6.5v11"/></svg>
+      <span class="tip">暂停时间<kbd>SPACE</kbd></span>
+    </button>
+    <button class="tool on" id="bloom" aria-label="光效">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg>
+      <span class="tip">泛光与光束<kbd>B</kbd></span>
+    </button>
+  </div>
+  <div class="seg speed">
+    <span>流速</span>
+    <input id="speed" type="range" min="0" max="3" step="0.1" value="1" aria-label="流速">
+    <output id="speedVal" class="num">1.0×</output>
+  </div>
+  <div class="seg">
+    <button class="tool" id="full" aria-label="全屏">
+      <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      <span class="tip">全屏<kbd>F</kbd></span>
+    </button>
+    <button class="tool" id="toggleHud" aria-label="隐藏界面">
+      <svg viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.6"/></svg>
+      <span class="tip">隐藏界面<kbd>H</kbd></span>
+    </button>
+  </div>
+</nav>
+<button id="restore" aria-label="显示界面"><svg viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.6"/></svg></button>
+
+<script src="./assets/model-data.js"></script>
+<script src="./dist/app.js"></script>
+</body>
+</html>

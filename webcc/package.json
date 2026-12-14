@@ -1,0 +1,1 @@
+{"name":"chaldeas-webcc","private":true,"type":"module","scripts":{"build":"node scripts/build.mjs","shot":"node scripts/shot.mjs"},"dependencies":{"esbuild":"^0.28.2","puppeteer-core":"^26.0.0","three":"^0.170.0"}}
